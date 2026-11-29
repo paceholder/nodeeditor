@@ -300,7 +300,11 @@ void BasicGraphicsScene::setOrientation(Qt::Orientation const orientation)
             break;
         }
 
-        onModelReset();
+        // Only the geometry changes. Keep the graphics objects, so that the embedded widgets,
+        // the groups and the selection stay as they are.
+        for (NodeId const nodeId : _graphModel.allNodeIds()) {
+            onNodeUpdated(nodeId);
+        }
     }
 }
 
