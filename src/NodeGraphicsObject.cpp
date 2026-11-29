@@ -327,13 +327,13 @@ void NodeGraphicsObject::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
             auto diff = event->pos() - event->lastPos();
 
             // The model moves the nodes, the scene follows its signals.
+            // itemChange() then moves the connections of each moved node.
             nodeScene()->undoStack().push(new MoveNodeCommand(nodeScene(), diff));
 
             if (nodeScene()->groupingEnabled()) {
                 if (auto nodeGroup = _nodeGroup.lock(); nodeGroup) {
                     nodeGroup->groupGraphicsObject().moveConnections();
                 } else {
-                    moveConnections();
                     // if it intersects with a group, expand group
                     QList<QGraphicsItem *> overlapItems = collidingItems();
                     for (auto &item : overlapItems) {
@@ -361,8 +361,6 @@ void NodeGraphicsObject::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
                         }
                     }
                 }
-            } else {
-                moveConnections();
             }
         }
         event->ignore();

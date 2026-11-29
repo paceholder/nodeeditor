@@ -2,7 +2,9 @@
 #include "TestGraphModel.hpp"
 #include "UITestHelper.hpp"
 
+#include <QtNodes/internal/AbstractNodeGeometry.hpp>
 #include <QtNodes/internal/BasicGraphicsScene.hpp>
+#include <QtNodes/internal/ConnectionGraphicsObject.hpp>
 #include <QtNodes/internal/GraphicsView.hpp>
 #include <QtNodes/internal/NodeGraphicsObject.hpp>
 #include <QtNodes/Definitions>
@@ -12,10 +14,32 @@
 #include <QUndoStack>
 
 using QtNodes::BasicGraphicsScene;
+using QtNodes::ConnectionId;
 using QtNodes::GraphicsView;
 using QtNodes::NodeGraphicsObject;
 using QtNodes::NodeId;
 using QtNodes::NodeRole;
+using QtNodes::PortType;
+
+namespace {
+
+/// Counts how often the scene asks for the connections of one node.
+class ConnectionLookupCountingModel : public TestGraphModel
+{
+public:
+    std::unordered_set<ConnectionId> allConnectionIds(NodeId const nodeId) const override
+    {
+        if (nodeId == countedNodeId)
+            ++lookups;
+
+        return TestGraphModel::allConnectionIds(nodeId);
+    }
+
+    NodeId countedNodeId = QtNodes::InvalidNodeId;
+    mutable int lookups = 0;
+};
+
+} // namespace
 
 TEST_CASE("Interactive node drag syncs the model", "[ui][visual][drag]")
 {
@@ -138,5 +162,75 @@ TEST_CASE("Interactive node drag syncs the model", "[ui][visual][drag]")
         CHECK(model->nodeData(other, NodeRole::Position).value<QPointF>() == otherItem->pos());
         CHECK(otherItem->pos() == QPointF(300, 0) + delta);
         CHECK(scene.undoStack().count() == 1);
+    }
+}
+
+TEST_CASE("A node drag moves the connections of the node once per mouse move", "[ui][visual][drag]")
+{
+    auto app = applicationSetup();
+
+    ConnectionLookupCountingModel model;
+    BasicGraphicsScene scene(model);
+    GraphicsView view(&scene);
+    view.resize(800, 600);
+    view.show();
+    REQUIRE(QTest::qWaitForWindowExposed(&view));
+
+    NodeId const source = model.addNode("TestNode");
+    NodeId const target = model.addNode("TestNode");
+    model.setNodeData(target, NodeRole::Position, QPointF(300, 0));
+    model.addConnection(ConnectionId{source, 0, target, 0});
+    UITestHelper::waitForUI();
+
+    auto *item = scene.nodeGraphicsObject(source);
+    REQUIRE(item != nullptr);
+    item->setOpacity(1.0);
+
+    auto *connection = scene.connectionGraphicsObject(ConnectionId{source, 0, target, 0});
+    REQUIRE(connection != nullptr);
+
+    QPointF const start = item->mapToScene(item->boundingRect().center());
+    QPointF const delta(0, 40);
+
+    int lookups = -1;
+    bool connectionFollows = false;
+
+    // The release moves the connections again. Check them before the release.
+    auto dragOneMove = [&] {
+        UITestHelper::simulateMousePress(&view, start);
+
+        model.countedNodeId = source;
+        model.lookups = 0;
+        UITestHelper::simulateMouseMove(&view, start + delta);
+        lookups = model.lookups;
+        model.countedNodeId = QtNodes::InvalidNodeId;
+
+        QPointF const port = scene.nodeGeometry().portScenePosition(source,
+                                                                    PortType::Out,
+                                                                    0,
+                                                                    item->sceneTransform());
+        connectionFollows = connection->mapToScene(connection->endPoint(PortType::Out)) == port;
+
+        UITestHelper::simulateMouseRelease(&view, start + delta);
+    };
+
+    SECTION("With grouping enabled")
+    {
+        scene.setGroupingEnabled(true);
+        dragOneMove();
+
+        CHECK(item->pos() == delta);
+        CHECK(connectionFollows);
+        CHECK(lookups == 1);
+    }
+
+    SECTION("With grouping disabled")
+    {
+        scene.setGroupingEnabled(false);
+        dragOneMove();
+
+        CHECK(item->pos() == delta);
+        CHECK(connectionFollows);
+        CHECK(lookups == 1);
     }
 }
