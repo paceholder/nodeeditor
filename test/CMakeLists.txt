@@ -30,6 +30,7 @@ add_executable(test_nodes
   src/TestVersion.cpp
   src/TestZoomFeatures.cpp
   src/TestLoopDetection.cpp
+  src/TestEmbeddedWidgetKeys.cpp
   include/ApplicationSetup.hpp
   include/TestGraphModel.hpp
   include/UITestHelper.hpp

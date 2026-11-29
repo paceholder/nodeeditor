@@ -370,6 +370,14 @@ void GraphicsView::onPasteObjects()
 
 void GraphicsView::keyPressEvent(QKeyEvent *event)
 {
+    // An embedded widget with the focus gets the key first. Backspace and Delete edit its text.
+    if (auto *focusItem = scene() ? scene()->focusItem() : nullptr) {
+        if (qgraphicsitem_cast<QGraphicsProxyWidget *>(focusItem)) {
+            QGraphicsView::keyPressEvent(event);
+            return;
+        }
+    }
+
     switch (event->key()) {
 #ifdef Q_OS_MACOS
     case Qt::Key_Backspace:
