@@ -574,8 +574,7 @@ TEST_CASE("A model reset with a group does not leave dangling group items", "[no
                                             scene->nodeGraphicsObject(b)};
     REQUIRE(scene->createGroup(nodes, QStringLiteral("Reset")).lock());
 
-    // Changing the orientation resets the model view of the scene.
-    scene->setOrientation(Qt::Vertical);
+    Q_EMIT model.modelReset();
 
     CHECK(scene->groups().empty());
 
