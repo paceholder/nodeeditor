@@ -99,6 +99,10 @@ private:
 class NODE_EDITOR_PUBLIC MoveNodeCommand : public QUndoCommand
 {
 public:
+    /// Starts a new move, for example when a drag begins. Every command that is created
+    /// afterwards belongs to this move. It does not merge with the commands of earlier moves.
+    static void beginMove();
+
     /// Moves the currently selected nodes.
     MoveNodeCommand(BasicGraphicsScene *scene, QPointF const &diff);
 
@@ -117,7 +121,8 @@ public:
     int id() const override;
 
     /**
-   * Several sequential movements could be merged into one command.
+   * Several sequential movements of one move are merged into one command.
+   * Movements from different moves, see beginMove(), are not merged.
    */
     bool mergeWith(QUndoCommand const *c) override;
 
@@ -125,6 +130,10 @@ private:
     BasicGraphicsScene *_scene;
     std::unordered_set<NodeId> _nodeIds;
     QPointF _diff;
+    /// QUndoStack merges commands that follow each other and have the same id(). It does not
+    /// know where a drag ends. Without this id, two drags of the same nodes merged into one
+    /// undo step. The commands of one move have the same _moveId. See beginMove().
+    unsigned int _moveId;
 };
 
 } // namespace QtNodes

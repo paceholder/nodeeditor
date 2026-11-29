@@ -180,6 +180,9 @@ protected:
     /** @copydoc QGraphicsItem::hoverLeaveEvent() */
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override;
 
+    /** @copydoc QGraphicsItem::mousePressEvent() */
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
+
     /** @copydoc QGraphicsItem::mouseMoveEvent() */
     void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
 

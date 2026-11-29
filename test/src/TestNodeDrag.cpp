@@ -68,6 +68,38 @@ TEST_CASE("Interactive node drag syncs the model", "[ui][visual][drag]")
         CHECK(item->pos() == delta);
     }
 
+    SECTION("Two separate drags of the same node are two undo steps")
+    {
+        UITestHelper::simulateMouseDrag(&view, start, start + delta);
+        QPointF const second = start + delta;
+        UITestHelper::simulateMouseDrag(&view, second, second + delta);
+
+        REQUIRE(scene.undoStack().count() == 2);
+        CHECK(item->pos() == delta + delta);
+
+        scene.undoStack().undo();
+        CHECK(item->pos() == delta);
+        CHECK(model->nodeData(nodeId, NodeRole::Position).value<QPointF>() == delta);
+
+        scene.undoStack().undo();
+        CHECK(item->pos() == QPointF(0, 0));
+    }
+
+    SECTION("One drag with many mouse moves is one undo step")
+    {
+        UITestHelper::simulateMousePress(&view, start);
+        for (int i = 1; i <= 10; ++i) {
+            UITestHelper::simulateMouseMove(&view, start + delta * (i / 10.0));
+        }
+        UITestHelper::simulateMouseRelease(&view, start + delta);
+
+        CHECK(scene.undoStack().count() == 1);
+        CHECK(item->pos() == delta);
+
+        scene.undoStack().undo();
+        CHECK(item->pos() == QPointF(0, 0));
+    }
+
     SECTION("A click without movement leaves model and undo stack untouched")
     {
         UITestHelper::simulateMousePress(&view, start);
