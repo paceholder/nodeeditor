@@ -6,6 +6,7 @@
 #include <catch2/catch.hpp>
 
 #include <QGraphicsView>
+#include <QMetaMethod>
 #include <QUndoStack>
 
 using QtNodes::BasicGraphicsScene;
@@ -118,4 +119,36 @@ TEST_CASE("BasicGraphicsScene undo/redo support", "[graphics]")
         // and can be used for undo operations.
         CHECK(undoStack.count() >= 0);
     }
+}
+
+namespace {
+
+/// Tells if anything listens to the signal for the lock state of a node.
+class FlagsListenerModel : public TestGraphModel
+{
+public:
+    bool hasFlagsListener() const
+    {
+        return isSignalConnected(QMetaMethod::fromSignal(&TestGraphModel::nodeFlagsUpdated));
+    }
+};
+
+} // namespace
+
+TEST_CASE("A cleared scene no longer listens to the lock state of the model",
+          "[graphics][lifetime]")
+{
+    auto app = applicationSetup();
+    FlagsListenerModel model;
+    BasicGraphicsScene scene(model);
+
+    NodeId const id = model.addNode("TestNode");
+    REQUIRE(model.hasFlagsListener());
+
+    scene.clearScene();
+    REQUIRE_FALSE(model.nodeExists(id));
+
+    // The deleted node graphics object must not stay connected to the model.
+    CHECK_FALSE(model.hasFlagsListener());
+    Q_EMIT model.nodeFlagsUpdated(id);
 }
