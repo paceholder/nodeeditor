@@ -3,6 +3,7 @@
 
 #include <QtNodes/BasicGraphicsScene>
 #include <QtNodes/Definitions>
+#include <QtNodes/internal/ConnectionGraphicsObject.hpp>
 #include <QtNodes/internal/NodeGraphicsObject.hpp>
 #include <QtNodes/internal/GroupGraphicsObject.hpp>
 #include <QtNodes/internal/NodeGroup.hpp>
@@ -229,6 +230,63 @@ TEST_CASE("Deleting a node removes its connections and undo restores them",
     CHECK_FALSE(model.connectionExists(ab));
     CHECK_FALSE(model.connectionExists(bc));
     CHECK(model.connectionExists(ac));
+}
+
+TEST_CASE("Undo of a delete selects the restored nodes and not their connections",
+          "[undo][serialized]")
+{
+    auto app = applicationSetup();
+
+    RecordingGraphModel model;
+    BasicGraphicsScene scene(model);
+
+    NodeId const a = addNodeAt(model, QPointF(0, 0));
+    NodeId const b = addNodeAt(model, QPointF(100, 0));
+    NodeId const c = addNodeAt(model, QPointF(200, 0));
+
+    ConnectionId const ab{a, 0, b, 0};
+    ConnectionId const bc{b, 0, c, 0};
+    model.addConnection(ab);
+    model.addConnection(bc);
+
+    selectOnly(scene, {b});
+    scene.undoStack().push(new DeleteCommand(&scene));
+    scene.undoStack().undo();
+
+    CHECK(scene.nodeGraphicsObject(b)->isSelected());
+    CHECK_FALSE(scene.nodeGraphicsObject(a)->isSelected());
+    REQUIRE(scene.connectionGraphicsObject(ab) != nullptr);
+    REQUIRE(scene.connectionGraphicsObject(bc) != nullptr);
+    CHECK_FALSE(scene.connectionGraphicsObject(ab)->isSelected());
+    CHECK_FALSE(scene.connectionGraphicsObject(bc)->isSelected());
+}
+
+TEST_CASE("Paste selects the pasted nodes and their connections", "[undo][serialized]")
+{
+    auto app = applicationSetup();
+
+    RecordingGraphModel model;
+    BasicGraphicsScene scene(model);
+
+    NodeId const a = addNodeAt(model, QPointF(0, 0));
+    NodeId const b = addNodeAt(model, QPointF(100, 0));
+    model.addConnection(ConnectionId{a, 0, b, 0});
+
+    selectOnly(scene, {a, b});
+    scene.undoStack().push(new CopyCommand(&scene));
+    scene.undoStack().push(new PasteCommand(&scene, QPointF(500, 500)));
+
+    REQUIRE(model.allNodeIds().size() == 4);
+
+    for (NodeId id : model.allNodeIds()) {
+        bool const pasted = id != a && id != b;
+        CHECK(scene.nodeGraphicsObject(id)->isSelected() == pasted);
+
+        for (ConnectionId const &connectionId : model.allConnectionIds(id)) {
+            REQUIRE(scene.connectionGraphicsObject(connectionId) != nullptr);
+            CHECK(scene.connectionGraphicsObject(connectionId)->isSelected() == pasted);
+        }
+    }
 }
 
 TEST_CASE("CreateCommand adds a node, undo removes it and redo restores it",

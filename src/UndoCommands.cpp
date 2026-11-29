@@ -112,7 +112,9 @@ static QJsonObject serializeSelectedItems(BasicGraphicsScene *scene)
     return serializedScene;
 }
 
-static void insertSerializedItems(QJsonObject const &json, BasicGraphicsScene *scene)
+static void insertSerializedItems(QJsonObject const &json,
+                                  BasicGraphicsScene *scene,
+                                  bool const selectConnections)
 {
     AbstractGraphModel &graphModel = scene->graphModel();
 
@@ -141,8 +143,10 @@ static void insertSerializedItems(QJsonObject const &json, BasicGraphicsScene *s
         // Restore the connection
         graphModel.addConnection(connId);
 
-        if (auto *cgo = scene->connectionGraphicsObject(connId))
-            cgo->setSelected(true);
+        if (selectConnections) {
+            if (auto *cgo = scene->connectionGraphicsObject(connId))
+                cgo->setSelected(true);
+        }
     }
 
     if (json.contains("groups")) {
@@ -236,7 +240,7 @@ void CreateCommand::redo()
     if (_sceneJson.empty() || _sceneJson["nodes"].toArray().empty())
         return;
 
-    insertSerializedItems(_sceneJson, _scene);
+    insertSerializedItems(_sceneJson, _scene, true);
 }
 
 //-------------------------------------
@@ -324,7 +328,9 @@ DeleteCommand::DeleteCommand(BasicGraphicsScene *scene)
 
 void DeleteCommand::undo()
 {
-    insertSerializedItems(_sceneJson, _scene);
+    // The deleted nodes were selected, so they are selected again. Selecting a node does not
+    // select its connections, so the restored connections stay unselected.
+    insertSerializedItems(_sceneJson, _scene, false);
 }
 
 void DeleteCommand::redo()
@@ -416,7 +422,7 @@ void PasteCommand::redo()
 
     // Ignore if pasted in content does not generate nodes.
     try {
-        insertSerializedItems(_newSceneJson, _scene);
+        insertSerializedItems(_newSceneJson, _scene, true);
     } catch (...) {
         // If the paste does not work, delete all selected nodes and connections
         // `deleteNode(...)` implicitly removed connections
