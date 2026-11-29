@@ -96,3 +96,15 @@ that include QtNodes choose their own standard.
 - Versions follow semver. A tag on a later commit must have a higher version than the tags
   before it. Never move or delete a published tag.
 - Branches: `master` (latest dev state) and `v3`. Older versions are tags (`1.0`, `2.*`).
+
+### Version
+
+- The only source of the version is `project(QtNodesLibrary VERSION x.y.z)` in `CMakeLists.txt`.
+  The version header, the package version file, the library version and the docs read it from
+  there. Do not write the version by hand anywhere else.
+- `CITATION.cff` (`version` and `date-released`) and the git tag are copies that cannot be
+  generated. `cmake/CheckVersion.cmake` compares `CITATION.cff` with `project()`, and CTest runs
+  it. Add any new copy to that script.
+- Change the version only to prepare a release, in any commit. Then run
+  `cmake -P cmake/Tag.cmake`. It creates the annotated tag from `project()` and refuses a version
+  that is not higher than every local and remote tag. Tag and push only when asked.

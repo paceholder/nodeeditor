@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use QtNodes, please cite it with the version you used."
+type: software
+title: "QtNodes. Node Editor"
+abstract: "A Qt-based C++ library for building node graph editors and data-flow editors."
+authors:
+  - family-names: "Pinaev"
+    given-names: "Dmitry"
+  - name: "QtNodes contributors"
+repository-code: "https://github.com/paceholder/nodeeditor"
+url: "https://github.com/paceholder/nodeeditor"
+license: BSD-3-Clause
+version: 3.2.1
+date-released: 2026-11-23
+keywords:
+  - Qt
+  - C++
+  - node editor
+  - data flow

@@ -27,6 +27,7 @@ add_executable(test_nodes
   src/TestNodeStyleRole.cpp
   src/TestCopyPaste.cpp
   src/TestSerializedItemCommands.cpp
+  src/TestVersion.cpp
   src/TestZoomFeatures.cpp
   src/TestLoopDetection.cpp
   include/ApplicationSetup.hpp
@@ -54,4 +55,9 @@ add_test(
   COMMAND
     $<TARGET_FILE:test_nodes>
     $<$<BOOL:${NE_FORCE_TEST_COLOR}>:--use-colour=yes>
+)
+
+add_test(
+  NAME version_is_the_same_everywhere
+  COMMAND ${CMAKE_COMMAND} -P ${PROJECT_SOURCE_DIR}/cmake/CheckVersion.cmake
 )

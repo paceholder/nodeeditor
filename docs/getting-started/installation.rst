@@ -139,6 +139,27 @@ After running ``cmake --install .``:
 
 If you installed to a custom prefix, pass it with ``-DCMAKE_PREFIX_PATH=<prefix>``.
 
+Checking the Version
+--------------------
+
+``find_package`` takes a minimum version. ``3.2`` accepts any ``3.x`` from ``3.2`` on and
+rejects ``4.0``:
+
+.. code-block:: cmake
+
+   find_package(QtNodes 3.2 REQUIRED)
+
+In C++, ``QtNodes/Version`` defines ``QTNODES_VERSION_MAJOR``, ``QTNODES_VERSION_MINOR``,
+``QTNODES_VERSION_PATCH``, the string ``QTNODES_VERSION_STR`` and ``QTNODES_VERSION_CHECK``:
+
+.. code-block:: cpp
+
+   #include <QtNodes/Version>
+
+   #if QTNODES_VERSION >= QTNODES_VERSION_CHECK(3, 2, 0)
+   // ...
+   #endif
+
 Verifying Installation
 ----------------------
 

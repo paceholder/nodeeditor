@@ -231,6 +231,9 @@ Contribution
    #. Describe your issue in details
    #. Provide some use cases.
 
+#. Do not change the version number in a pull request. The maintainer sets it at release,
+   see `Releasing`_.
+
 #. I maintain this project in my free time, when I am not busy with my work or
    my family. **If I do not react or do not answer for too long, please ping
    me**.
@@ -239,21 +242,43 @@ Contribution
 Citing
 ======
 
+Use the ``Cite this repository`` button on the GitHub page. It reads ``CITATION.cff``.
+Please cite the version you used.
+
 ::
 
-    Dmitry Pinaev et al, Qt Nodes, (2013-2025), GitHub repository, https://github.com/paceholder/nodeeditor
+    Dmitry Pinaev et al, Qt Nodes, (2013-2026), GitHub repository, https://github.com/paceholder/nodeeditor
 
 BibTeX::
 
-    @misc{Pinaev2025,
+    @misc{Pinaev2026,
       author = {Dmitry Pinaev et al},
       title = {QtNodes. Node Editor},
-      year = {2025},
+      year = {2026},
       publisher = {GitHub},
       journal = {GitHub repository},
-      howpublished = {\url{https://github.com/paceholder/nodeeditor}},
-      commit = {877ddb8c447a7a061a5022e9956a3194132e3dd9}
+      howpublished = {\url{https://github.com/paceholder/nodeeditor}}
     }
+
+Releasing
+=========
+
+The version is written once, in ``project(QtNodesLibrary VERSION x.y.z)`` in
+``CMakeLists.txt``. The version header, the CMake package version, the library version and
+the docs read it from there. ``CITATION.cff`` and the git tag hold copies. To release:
+
+#. Set the new version in ``project()`` and in ``CITATION.cff`` (``version`` and
+   ``date-released``), in any commit.
+#. Run ``cmake -P cmake/Tag.cmake`` on that commit. It creates the annotated tag from the
+   version in ``project()``. It stops if the version is not higher than every tag, local and
+   on the remote, or if ``CITATION.cff`` differs. Use ``-DREMOTE=<name>`` if your remote is
+   not ``origin``.
+#. Push the commit and the tag::
+
+     git push origin master x.y.z
+
+``cmake -P cmake/CheckVersion.cmake`` checks that ``CITATION.cff`` and ``project()`` agree. The
+tests run it.
 
 Support
 =======
