@@ -568,9 +568,22 @@ void ConnectCommand::redo()
 
 //------
 
+namespace {
+
+// Only the equality of two ids matters, so one counter for all scenes is enough.
+unsigned int currentMoveId = 0;
+
+} // namespace
+
+void MoveNodeCommand::beginMove()
+{
+    ++currentMoveId;
+}
+
 MoveNodeCommand::MoveNodeCommand(BasicGraphicsScene *scene, QPointF const &diff)
     : _scene(scene)
     , _diff(diff)
+    , _moveId(currentMoveId)
 {
     for (QGraphicsItem *item : _scene->selectedItems()) {
         if (auto n = qgraphicsitem_cast<NodeGraphicsObject *>(item)) {
@@ -585,6 +598,7 @@ MoveNodeCommand::MoveNodeCommand(BasicGraphicsScene *scene,
     : _scene(scene)
     , _nodeIds(nodeIds)
     , _diff(diff)
+    , _moveId(currentMoveId)
 {}
 
 void MoveNodeCommand::undo()
@@ -626,7 +640,7 @@ bool MoveNodeCommand::mergeWith(QUndoCommand const *c)
 {
     auto mc = static_cast<MoveNodeCommand const *>(c);
 
-    if (_nodeIds == mc->_nodeIds) {
+    if (_nodeIds == mc->_nodeIds && _moveId == mc->_moveId) {
         _diff += mc->_diff;
         return true;
     }

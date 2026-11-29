@@ -190,6 +190,14 @@ void GroupGraphicsObject::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
     setHovered(false);
 }
 
+void GroupGraphicsObject::mousePressEvent(QGraphicsSceneMouseEvent *event)
+{
+    // A new press starts a new drag. Its moves must not merge into an earlier undo step.
+    MoveNodeCommand::beginMove();
+
+    QGraphicsRectItem::mousePressEvent(event);
+}
+
 void GroupGraphicsObject::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
     if (event->lastPos() != event->pos()) {

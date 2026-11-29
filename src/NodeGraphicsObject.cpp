@@ -201,6 +201,9 @@ void NodeGraphicsObject::mousePressEvent(QGraphicsSceneMouseEvent *event)
     // Position updates from setup or undo must not count as a drag.
     nodeScene()->_nodeDrag = false;
 
+    // A new press starts a new drag. Its moves must not merge into an earlier undo step.
+    MoveNodeCommand::beginMove();
+
     if (_graphModel.nodeFlags(_nodeId) & NodeFlag::Locked) {
         return;
     }
