@@ -224,7 +224,8 @@ QPointF DefaultVerticalNodeGeometry::widgetPosition(NodeId const nodeId) const
 {
     QSize size = _graphModel.nodeData<QSize>(nodeId, NodeRole::Size);
 
-    unsigned int captionHeight = captionRect(nodeId).height();
+    // Signed, because the subtraction below can be negative. An unsigned value would wrap.
+    int captionHeight = captionRect(nodeId).height();
     if (_graphModel.nodeData<bool>(nodeId, NodeRole::LabelVisible))
         captionHeight += labelRect(nodeId).height() + _portSpacing / 2;
 
