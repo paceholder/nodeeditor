@@ -34,12 +34,14 @@ add_executable(test_nodes
   src/TestWidgetPosition.cpp
   src/TestOrientationWidgets.cpp
   src/TestViewDragMode.cpp
+  src/TestNodeHover.cpp
   include/ApplicationSetup.hpp
   include/TestGraphModel.hpp
   include/UITestHelper.hpp
   include/TestDataFlowNodes.hpp
   include/TestDelegateModels.hpp
   include/LockableModel.hpp
+  include/StrokeCountingPainter.hpp
 )
 
 target_include_directories(test_nodes
