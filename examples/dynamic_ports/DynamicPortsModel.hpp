@@ -5,6 +5,7 @@
 #include <QtCore/QSize>
 
 #include <QtNodes/AbstractGraphModel>
+#include <QtNodes/ConnectionIdUtils>
 #include <QtNodes/StyleCollection>
 
 using ConnectionId = QtNodes::ConnectionId;
