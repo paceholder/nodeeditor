@@ -397,17 +397,19 @@ void NodeGraphicsObject::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 void NodeGraphicsObject::hoverEnterEvent(QGraphicsSceneHoverEvent *event)
 {
     // bring all the colliding nodes to background
-    QList<QGraphicsItem *> overlapItems = collidingItems();
+    // Only raised items change. Check the z value before the collision test.
+    // A collision test with a connection builds its stroke, and connections are not raised.
+    QList<QGraphicsItem *> const items = scene()->items();
 
-    for (QGraphicsItem *item : overlapItems) {
-        if (auto group = qgraphicsitem_cast<GroupGraphicsObject *>(item)) {
-            Q_UNUSED(group);
+    for (QGraphicsItem *item : items) {
+        if (item == this || item->zValue() <= 0.0)
             continue;
-        }
 
-        if (item->zValue() > 0.0) {
+        if (qgraphicsitem_cast<GroupGraphicsObject *>(item))
+            continue;
+
+        if (collidesWithItem(item))
             item->setZValue(0.0);
-        }
     }
 
     // bring this node forward
