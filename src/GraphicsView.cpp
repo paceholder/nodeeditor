@@ -480,6 +480,11 @@ void GraphicsView::keyReleaseEvent(QKeyEvent *event)
 
 void GraphicsView::mousePressEvent(QMouseEvent *event)
 {
+    // The view may miss the Shift release, for example when another widget has the focus.
+    // The modifiers of the press are always right.
+    bool const shift = (event->modifiers() & Qt::ShiftModifier) != 0;
+    setDragMode(shift ? QGraphicsView::RubberBandDrag : QGraphicsView::ScrollHandDrag);
+
     QGraphicsView::mousePressEvent(event);
     if (event->button() == Qt::LeftButton) {
         _clickPos = mapToScene(event->pos());
