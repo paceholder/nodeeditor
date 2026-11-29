@@ -444,6 +444,10 @@ QJsonObject PasteCommand::takeSceneJsonFromClipboard()
     QClipboard const *clipboard = QApplication::clipboard();
     QMimeData const *mimeData = clipboard->mimeData();
 
+    // Qt returns no mime data on some platforms, for example after a clear.
+    if (!mimeData)
+        return QJsonObject();
+
     QJsonDocument json;
     if (mimeData->hasFormat("application/qt-nodes-graph")) {
         json = QJsonDocument::fromJson(mimeData->data("application/qt-nodes-graph"));

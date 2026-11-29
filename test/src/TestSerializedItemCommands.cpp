@@ -619,3 +619,22 @@ TEST_CASE("Loading serialized items restores a group and a connection for ids ab
     NodeId const first = *otherModel.allNodeIds().begin();
     CHECK(otherModel.allConnectionIds(first).size() == 1);
 }
+
+TEST_CASE("Paste does nothing when the clipboard has no mime data", "[core][clipboard]")
+{
+    auto app = applicationSetup();
+
+    RecordingGraphModel model;
+    BasicGraphicsScene scene(model);
+
+    NodeId const a = addNodeAt(model, QPointF(0, 0));
+
+    // Some platforms, for example offscreen, return no mime data after a clear.
+    QApplication::clipboard()->clear();
+
+    scene.undoStack().push(new PasteCommand(&scene, QPointF(500, 500)));
+
+    CHECK(model.allNodeIds().size() == 1);
+    CHECK(model.nodeExists(a));
+    CHECK(scene.undoStack().count() == 0);
+}
