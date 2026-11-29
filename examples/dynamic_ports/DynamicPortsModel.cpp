@@ -321,7 +321,7 @@ QJsonObject DynamicPortsModel::save() const
 
 void DynamicPortsModel::loadNode(QJsonObject const &nodeJson)
 {
-    NodeId restoredNodeId = static_cast<NodeId>(nodeJson["id"].toInt());
+    NodeId restoredNodeId = QtNodes::jsonValueToUInt32(nodeJson["id"]);
 
     _nextNodeId = std::max(_nextNodeId, restoredNodeId + 1);
 
