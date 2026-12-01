@@ -83,6 +83,12 @@ public:
    */
     QRectF boundingRect() const override;
 
+    /**
+   * @brief Recomputes the group area from the areas of its nodes. It is called
+   * when a node of the group moves, changes its size, joins or leaves.
+   */
+    void updateGeometry();
+
     enum { Type = UserType + 3 };
 
     /**

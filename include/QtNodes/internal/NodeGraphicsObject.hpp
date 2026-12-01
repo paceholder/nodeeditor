@@ -97,6 +97,7 @@ protected:
 private:
     void embedQWidget();
     void setLockedState();
+    void updateGroupGeometry() const;
 
 private:
     NodeId _nodeId;
