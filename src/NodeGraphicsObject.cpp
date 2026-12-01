@@ -33,6 +33,8 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
 
     setFlag(QGraphicsItem::ItemDoesntPropagateOpacityToChildren, true);
     setFlag(QGraphicsItem::ItemIsFocusable, true);
+    // Connections follow the node through itemChange(), also when the node is locked.
+    setFlag(QGraphicsItem::ItemSendsScenePositionChanges, true);
 
     setLockedState();
 
@@ -130,7 +132,6 @@ void NodeGraphicsObject::setLockedState()
     // so that one lock does not undo the other.
     setFlag(QGraphicsItem::ItemIsMovable, !modelLocked);
     setFlag(QGraphicsItem::ItemIsSelectable, !modelLocked && !_locked);
-    setFlag(QGraphicsItem::ItemSendsScenePositionChanges, !modelLocked);
     setFlag(QGraphicsItem::ItemIsFocusable, !_locked);
 }
 
