@@ -680,7 +680,9 @@ std::unordered_map<QUuid, QUuid> BasicGraphicsScene::loadItems(const QByteArray 
             offsetInitialized = true;
         }
         if (usePastePos) {
-            nodeRef.moveBy(offset.x(), offset.y());
+            // Move through the model, so that the model and the item agree.
+            QPointF const pos = _graphModel.nodeData<QPointF>(newNodeId, NodeRole::Position);
+            _graphModel.setNodeData(newNodeId, NodeRole::Position, pos + offset);
         }
         nodeRef.moveConnections();
         nodeRef.setSelected(true);

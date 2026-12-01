@@ -36,6 +36,7 @@ add_executable(test_nodes
   src/TestViewDragMode.cpp
   src/TestNodeSizeUpdates.cpp
   src/TestSceneSetup.cpp
+  src/TestLockAndPaste.cpp
   include/ApplicationSetup.hpp
   include/TestGraphModel.hpp
   include/UITestHelper.hpp
