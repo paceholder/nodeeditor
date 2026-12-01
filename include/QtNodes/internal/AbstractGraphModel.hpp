@@ -120,6 +120,11 @@ public:
      *
      * Sets: Node Caption, Node Caption Visibility,
      * Shyle, State, Node Position etc.
+     *
+     * NodeRole::Size is not such a property. The geometry of the scene computes the layout
+     * size from the content of the node and stores it with this function. The model only
+     * stores the value and returns it. A value that is set from outside is replaced at the
+     * next `nodeUpdated`.
      * @see NodeRole.
      */
     virtual bool setNodeData(NodeId nodeId, NodeRole role, QVariant value) = 0;

@@ -122,7 +122,8 @@ Update at runtime:
 Resizable Nodes
 ---------------
 
-Allow users to resize nodes (useful for embedded widgets):
+Allow users to resize nodes (useful for embedded widgets). A resizable node shows a resize
+handle. The handle resizes the embedded widget, and the node follows its widget:
 
 .. code-block:: cpp
 
@@ -131,7 +132,14 @@ Allow users to resize nodes (useful for embedded widgets):
        return NodeFlag::Resizable;
    }
 
-Handle size changes:
+The scene computes the size of a node from its content: the widget, the caption, the label and
+the ports. It stores the result with ``setNodeData(nodeId, NodeRole::Size, size)``. Your model
+must store this value and return it. It is an output of the layout and not a setting. A value
+that you set from code does not resize the node, and the next ``nodeUpdated`` replaces it. To
+make a node bigger, resize its embedded widget. If the delegate resizes the widget itself, it
+emits ``embeddedWidgetSizeUpdated()`` afterwards.
+
+Store the size:
 
 .. code-block:: cpp
 
@@ -139,11 +147,14 @@ Handle size changes:
    {
        if (role == NodeRole::Size) {
            _nodeSizes[nodeId] = value.toSize();
-           emit nodeUpdated(nodeId);
            return true;
        }
        // ...
    }
+
+Do not emit ``nodeUpdated`` when ``Size`` is set. The scene sets ``Size`` while it handles
+``nodeUpdated``, so the signal would start an endless recursion. See
+:doc:`change-notifications` for the signals that a model must emit.
 
 Non-Detachable Connections
 --------------------------

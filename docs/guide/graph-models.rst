@@ -118,7 +118,8 @@ Implement ``nodeData()`` and ``setNodeData()`` to provide node information:
      - Position on the canvas
    * - ``Size``
      - ``QSize``
-     - Size hint for embedded widgets
+     - Layout size of the node. The geometry computes it, and the model only stores it and
+       returns it. A value set from code is replaced at the next ``nodeUpdated``.
    * - ``Caption``
      - ``QString``
      - Display name shown on the node
