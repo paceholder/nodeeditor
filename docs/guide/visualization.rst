@@ -237,6 +237,15 @@ Connect to user interactions:
        // Show connection info
    });
 
+   // Connection interactions
+   connect(&scene, &BasicGraphicsScene::connectionSelected, [](ConnectionId id) {
+       // Show the connection in a side panel
+   });
+
+   connect(&scene, &BasicGraphicsScene::connectionDoubleClicked, [](ConnectionId id) {
+       // Open an editor for the connection
+   });
+
    // Context menus
    connect(&scene, &BasicGraphicsScene::nodeContextMenu,
            [](NodeId id, QPointF scenePos) {

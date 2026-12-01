@@ -14,6 +14,7 @@
 
 #include <QtWidgets/QGraphicsBlurEffect>
 #include <QtWidgets/QGraphicsDropShadowEffect>
+#include <QtWidgets/QGraphicsSceneContextMenuEvent>
 #include <QtWidgets/QGraphicsSceneMouseEvent>
 #include <QtWidgets/QGraphicsView>
 #include <QtWidgets/QStyleOptionGraphicsItem>
@@ -204,6 +205,17 @@ void ConnectionGraphicsObject::paint(QPainter *painter,
 void ConnectionGraphicsObject::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
     QGraphicsItem::mousePressEvent(event);
+
+    if (isSelected()) {
+        Q_EMIT nodeScene()->connectionSelected(connectionId());
+    }
+}
+
+void ConnectionGraphicsObject::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
+{
+    QGraphicsItem::mouseDoubleClickEvent(event);
+
+    Q_EMIT nodeScene()->connectionDoubleClicked(connectionId());
 }
 
 void ConnectionGraphicsObject::mouseMoveEvent(QGraphicsSceneMouseEvent *event)

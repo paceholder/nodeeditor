@@ -279,6 +279,28 @@ Your model **must** emit these signals at the appropriate times:
    // After removing a connection
    emit connectionDeleted(connectionId);
 
+   // After nodeFlags() changed, for example a node was locked
+   emit nodeFlagsUpdated(nodeId);
+
+Do not emit ``nodeUpdated`` when ``NodeRole::Size`` is set. The scene sets ``Size``
+while it handles ``nodeUpdated``.
+
+Emit ``modelReset()`` only when you replace the whole graph. The scene deletes all
+items, groups and embedded widgets, builds them again and clears the undo stack.
+
+When the port count of a node changes, call the connection fix-up methods around the
+change and emit ``nodeUpdated`` at the end, so that the scene recomputes the node size:
+
+.. code-block:: cpp
+
+   portsAboutToBeInserted(nodeId, PortType::In, first, last);  // fixes connections
+   // ... change the port count ...
+   portsInserted();                                            // restores connections
+   emit nodeUpdated(nodeId);
+
+The deletion is the same with ``portsAboutToBeDeleted()`` and ``portsDeleted()``.
+``DataFlowGraphModel`` does all of this when a delegate changes its ports.
+
 .. warning::
 
    Forgetting to emit signals will cause the view to become out of sync

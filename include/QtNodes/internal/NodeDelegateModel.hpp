@@ -154,12 +154,19 @@ public Q_SLOTS:
     virtual void outputConnectionDeleted(ConnectionId const &) {}
 
 Q_SIGNALS:
-    /// Triggers the updates in the nodes downstream.
+    /// Triggers the updates in the nodes downstream. `DataFlowGraphModel` calls
+    /// `outData(index)` and sends the result to all connected inputs. A `nullptr`
+    /// output clears the inputs downstream.
     void dataUpdated(PortIndex const index);
 
-    /// Triggers the propagation of the empty data downstream.
+    /**
+     * Tells the application that the output at `index` is no longer valid.
+     * The library does not listen to this signal: it does not propagate
+     * empty data downstream. Emit `dataUpdated` with a `nullptr` output for that.
+     */
     void dataInvalidated(PortIndex const index);
 
+    /// For the application. The library does not listen to these signals.
     void computingStarted();
     void computingFinished();
 
