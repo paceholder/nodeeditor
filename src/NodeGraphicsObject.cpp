@@ -164,6 +164,13 @@ void NodeGraphicsObject::moveConnections() const
     }
 }
 
+void NodeGraphicsObject::updateGroupGeometry() const
+{
+    // The box of the group contains this node, so it follows each change of the node area.
+    if (auto group = _nodeGroup.lock())
+        group->groupGraphicsObject().updateGeometry();
+}
+
 void NodeGraphicsObject::reactToConnection(ConnectionGraphicsObject const *cgo)
 {
     _nodeState.storeConnectionForReaction(cgo);
@@ -192,6 +199,7 @@ QVariant NodeGraphicsObject::itemChange(GraphicsItemChange change, const QVarian
 {
     if (change == ItemScenePositionHasChanged && scene()) {
         moveConnections();
+        updateGroupGeometry();
     }
 
     return QGraphicsObject::itemChange(change, value);
@@ -310,6 +318,7 @@ void NodeGraphicsObject::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
             update();
 
             moveConnections();
+            updateGroupGeometry();
 
             event->accept();
         }

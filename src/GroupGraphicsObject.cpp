@@ -58,6 +58,8 @@ GroupGraphicsObject::GroupGraphicsObject(BasicGraphicsScene &scene, NodeGroup &n
     setZValue(-_groupAreaZValue);
 
     setAcceptHoverEvents(true);
+
+    updateGeometry();
 }
 
 GroupGraphicsObject::~GroupGraphicsObject()
@@ -77,6 +79,11 @@ NodeGroup const &GroupGraphicsObject::group() const
 
 QRectF GroupGraphicsObject::boundingRect() const
 {
+    return rect();
+}
+
+void GroupGraphicsObject::updateGeometry()
+{
     QRectF ret{};
     for (auto &node : _group.childNodes()) {
         ret |= node->mapRectToScene(node->boundingRect());
@@ -84,7 +91,14 @@ QRectF GroupGraphicsObject::boundingRect() const
     if (_possibleChild) {
         ret |= _possibleChild->mapRectToScene(_possibleChild->boundingRect());
     }
-    return mapRectFromScene(ret.marginsAdded(_margins));
+
+    QRectF const newRect = mapRectFromScene(ret.marginsAdded(_margins));
+    if (newRect == rect())
+        return;
+
+    // setRect() calls prepareGeometryChange().
+    setRect(newRect);
+    positionLockedIcon();
 }
 
 void GroupGraphicsObject::setFillColor(const QColor &color)
@@ -159,11 +173,13 @@ void GroupGraphicsObject::setHovered(bool hovered)
 void GroupGraphicsObject::setPossibleChild(QtNodes::NodeGraphicsObject *possibleChild)
 {
     _possibleChild = possibleChild;
+    updateGeometry();
 }
 
 void GroupGraphicsObject::unsetPossibleChild()
 {
     _possibleChild = nullptr;
+    updateGeometry();
 }
 
 std::vector<std::shared_ptr<ConnectionId>> GroupGraphicsObject::connections() const
@@ -230,9 +246,6 @@ void GroupGraphicsObject::paint(QPainter *painter,
                                 QWidget *widget)
 {
     Q_UNUSED(widget);
-    prepareGeometryChange();
-    setRect(boundingRect());
-    positionLockedIcon();
     painter->setClipRect(option->exposedRect);
     painter->setBrush(_currentFillColor);
 

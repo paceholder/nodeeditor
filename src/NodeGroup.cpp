@@ -117,8 +117,10 @@ int NodeGroup::groupCount()
 void NodeGroup::addNode(NodeGraphicsObject *node)
 {
     _childNodes.push_back(node);
-    if (_groupGraphicsObject && _groupGraphicsObject->locked()) {
-        node->lock(true);
+    if (_groupGraphicsObject) {
+        if (_groupGraphicsObject->locked())
+            node->lock(true);
+        _groupGraphicsObject->updateGeometry();
     }
 }
 
@@ -129,6 +131,7 @@ void NodeGroup::removeNode(NodeGraphicsObject *node)
     if (nodeIt != _childNodes.end()) {
         (*nodeIt)->unsetNodeGroup();
         _childNodes.erase(nodeIt);
-        groupGraphicsObject().positionLockedIcon();
+        if (_groupGraphicsObject)
+            _groupGraphicsObject->updateGeometry();
     }
 }

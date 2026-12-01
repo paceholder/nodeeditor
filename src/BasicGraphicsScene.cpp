@@ -420,6 +420,9 @@ void BasicGraphicsScene::onNodeUpdated(NodeId const nodeId)
         node->updateQWidgetEmbedPos();
         node->update();
         node->moveConnections();
+
+        if (auto group = node->nodeGroup().lock())
+            group->groupGraphicsObject().updateGeometry();
     }
 }
 
