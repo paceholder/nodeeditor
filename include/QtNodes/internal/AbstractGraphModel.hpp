@@ -215,8 +215,10 @@ public:
                                PortIndex const last);
 
     /**
-     * Signal emitted when model no longer has the old data associated with the
-     * given port indices and when the node must be repainted.
+     * Function re-creates the connections that were shifted during the port
+     * deletion. Call it when the model no longer has the old data of the
+     * deleted ports. It does not update the node: the model must emit
+     * `nodeUpdated` after this call, so that the scene recomputes the size.
      */
     void portsDeleted();
 
@@ -236,7 +238,8 @@ public:
 
     /**
      * Function re-creates the connections that were shifted during the port
-     * insertion. After that the node is updated.
+     * insertion. It does not update the node: the model must emit
+     * `nodeUpdated` after this call, so that the scene recomputes the size.
      */
     void portsInserted();
 

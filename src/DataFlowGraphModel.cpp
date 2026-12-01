@@ -59,6 +59,46 @@ bool DataFlowGraphModel::connectionExists(ConnectionId const connectionId) const
     return (_connectivity.find(connectionId) != _connectivity.end());
 }
 
+void DataFlowGraphModel::connectDelegateModel(NodeId const nodeId, NodeDelegateModel *model)
+{
+    connect(model, &NodeDelegateModel::dataUpdated, [nodeId, this](PortIndex const portIndex) {
+        onOutPortDataUpdated(nodeId, portIndex);
+    });
+
+    connect(model,
+            &NodeDelegateModel::portsAboutToBeDeleted,
+            this,
+            [nodeId, this](PortType const portType, PortIndex const first, PortIndex const last) {
+                portsAboutToBeDeleted(nodeId, portType, first, last);
+            });
+
+    // The port count changed, so the node size changes too.
+    connect(model, &NodeDelegateModel::portsDeleted, this, [nodeId, this]() {
+        portsDeleted();
+        Q_EMIT nodeUpdated(nodeId);
+    });
+
+    connect(model,
+            &NodeDelegateModel::portsAboutToBeInserted,
+            this,
+            [nodeId, this](PortType const portType, PortIndex const first, PortIndex const last) {
+                portsAboutToBeInserted(nodeId, portType, first, last);
+            });
+
+    connect(model, &NodeDelegateModel::portsInserted, this, [nodeId, this]() {
+        portsInserted();
+        Q_EMIT nodeUpdated(nodeId);
+    });
+
+    connect(model, &NodeDelegateModel::requestNodeUpdate, this, [nodeId, this]() {
+        Q_EMIT nodeUpdated(nodeId);
+    });
+
+    connect(model, &NodeDelegateModel::embeddedWidgetSizeUpdated, this, [nodeId, this]() {
+        Q_EMIT nodeUpdated(nodeId);
+    });
+}
+
 NodeId DataFlowGraphModel::addNode(QString const nodeType)
 {
     std::unique_ptr<NodeDelegateModel> model = _registry->create(nodeType);
@@ -66,39 +106,7 @@ NodeId DataFlowGraphModel::addNode(QString const nodeType)
     if (model) {
         NodeId newId = newNodeId();
 
-        connect(model.get(),
-                &NodeDelegateModel::dataUpdated,
-                [newId, this](PortIndex const portIndex) {
-                    onOutPortDataUpdated(newId, portIndex);
-                });
-
-        connect(model.get(),
-                &NodeDelegateModel::portsAboutToBeDeleted,
-                this,
-                [newId, this](PortType const portType, PortIndex const first, PortIndex const last) {
-                    portsAboutToBeDeleted(newId, portType, first, last);
-                });
-
-        connect(model.get(),
-                &NodeDelegateModel::portsDeleted,
-                this,
-                &DataFlowGraphModel::portsDeleted);
-
-        connect(model.get(),
-                &NodeDelegateModel::portsAboutToBeInserted,
-                this,
-                [newId, this](PortType const portType, PortIndex const first, PortIndex const last) {
-                    portsAboutToBeInserted(newId, portType, first, last);
-                });
-
-        connect(model.get(),
-                &NodeDelegateModel::portsInserted,
-                this,
-                &DataFlowGraphModel::portsInserted);
-
-        connect(model.get(), &NodeDelegateModel::requestNodeUpdate, this, [newId, this]() {
-            Q_EMIT nodeUpdated(newId);
-        });
+        connectDelegateModel(newId, model.get());
 
         _models[newId] = std::move(model);
 
@@ -613,41 +621,7 @@ void DataFlowGraphModel::loadNode(QJsonObject const &nodeJson)
     std::unique_ptr<NodeDelegateModel> model = _registry->create(delegateModelName);
 
     if (model) {
-        connect(model.get(),
-                &NodeDelegateModel::dataUpdated,
-                [restoredNodeId, this](PortIndex const portIndex) {
-                    onOutPortDataUpdated(restoredNodeId, portIndex);
-                });
-
-        connect(model.get(),
-                &NodeDelegateModel::portsAboutToBeDeleted,
-                this,
-                [restoredNodeId,
-                 this](PortType const portType, PortIndex const first, PortIndex const last) {
-                    portsAboutToBeDeleted(restoredNodeId, portType, first, last);
-                });
-
-        connect(model.get(),
-                &NodeDelegateModel::portsDeleted,
-                this,
-                &DataFlowGraphModel::portsDeleted);
-
-        connect(model.get(),
-                &NodeDelegateModel::portsAboutToBeInserted,
-                this,
-                [restoredNodeId,
-                 this](PortType const portType, PortIndex const first, PortIndex const last) {
-                    portsAboutToBeInserted(restoredNodeId, portType, first, last);
-                });
-
-        connect(model.get(),
-                &NodeDelegateModel::portsInserted,
-                this,
-                &DataFlowGraphModel::portsInserted);
-
-        connect(model.get(), &NodeDelegateModel::requestNodeUpdate, this, [restoredNodeId, this]() {
-            Q_EMIT nodeUpdated(restoredNodeId);
-        });
+        connectDelegateModel(restoredNodeId, model.get());
 
         _models[restoredNodeId] = std::move(model);
 
@@ -665,6 +639,9 @@ void DataFlowGraphModel::loadNode(QJsonObject const &nodeJson)
                                              : restoredModel->labelVisible();
 
         restoredModel->load(internalDataJson);
+
+        // nodeCreated came before the label and the delegate state. Update the node once more.
+        Q_EMIT nodeUpdated(restoredNodeId);
     } else {
         throw std::logic_error(std::string("No registered model with name ")
                                + delegateModelName.toLocal8Bit().data());
