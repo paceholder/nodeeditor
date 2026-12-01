@@ -103,6 +103,7 @@ public:
     void resetDraftConnection();
 
     /// Deletes all the nodes. Connections are removed automatically.
+    /// The deletion is not an undo step, so the function also clears the undo stack.
     void clearScene();
 
     /**

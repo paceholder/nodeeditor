@@ -83,18 +83,33 @@ QAction *GraphicsView::deleteSelectionAction() const
     return _deleteSelectionAction;
 }
 
+namespace {
+
+// The undo and redo actions have no member pointer. Find the ones of the previous scene by name.
+QString const undoActionName = QStringLiteral("QtNodesUndoAction");
+QString const redoActionName = QStringLiteral("QtNodesRedoAction");
+
+} // namespace
+
 void GraphicsView::setScene(BasicGraphicsScene *scene)
 {
     QGraphicsView::setScene(scene);
+
+    for (QString const &name : {undoActionName, redoActionName}) {
+        qDeleteAll(findChildren<QAction *>(name, Qt::FindDirectChildrenOnly));
+    }
+
     if (!scene) {
         // Clear actions.
         delete _clearSelectionAction;
         delete _deleteSelectionAction;
+        delete _cutSelectionAction;
         delete _duplicateSelectionAction;
         delete _copySelectionAction;
         delete _pasteAction;
         _clearSelectionAction = nullptr;
         _deleteSelectionAction = nullptr;
+        _cutSelectionAction = nullptr;
         _duplicateSelectionAction = nullptr;
         _copySelectionAction = nullptr;
         _pasteAction = nullptr;
@@ -181,10 +196,12 @@ void GraphicsView::setScene(BasicGraphicsScene *scene)
     }
 
     auto undoAction = scene->undoStack().createUndoAction(this, tr("&Undo"));
+    undoAction->setObjectName(undoActionName);
     undoAction->setShortcuts(QKeySequence::Undo);
     addAction(undoAction);
 
     auto redoAction = scene->undoStack().createRedoAction(this, tr("&Redo"));
+    redoAction->setObjectName(redoActionName);
     redoAction->setShortcuts(QKeySequence::Redo);
     addAction(redoAction);
 }

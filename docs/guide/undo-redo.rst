@@ -14,7 +14,7 @@ automatically push commands to this stack:
 - Creating connections
 - Deleting connections
 - Moving nodes
-- Duplicating nodes
+- Pasting and duplicating nodes
 
 Accessing the Undo Stack
 ------------------------
@@ -47,16 +47,22 @@ QtNodes provides these ``QUndoCommand`` implementations in ``UndoCommands.cpp``:
 
    * - Command
      - Description
+   * - ``CreateCommand``
+     - Creates a node
    * - ``DeleteCommand``
      - Removes nodes and their connections
-   * - ``DuplicateCommand``
-     - Duplicates selected nodes
+   * - ``CopyCommand``
+     - Copies the selection to the clipboard. It does not stay on the stack
+   * - ``PasteCommand``
+     - Inserts the nodes and connections from the clipboard
    * - ``DisconnectCommand``
      - Removes a connection
    * - ``ConnectCommand``
      - Creates a connection
    * - ``MoveNodeCommand``
      - Moves a node to a new position
+
+Duplicate has no command of its own. It pushes a ``CopyCommand`` and a ``PasteCommand``.
 
 Serialization Requirement
 -------------------------
@@ -168,6 +174,10 @@ Use macros to group multiple commands:
 Clearing History
 ----------------
 
+``BasicGraphicsScene::clearScene()`` deletes the nodes without an undo step, so it clears the
+stack. A ``modelReset`` and ``DataFlowGraphicsScene::load()`` clear it too. The commands on
+the stack refer to nodes by id, and these nodes are gone.
+
 .. code-block:: cpp
 
    // Clear all undo history
@@ -189,7 +199,7 @@ Default shortcuts (handled by ``GraphicsView``):
 - ``Ctrl+Z`` -- Undo
 - ``Ctrl+Shift+Z`` or ``Ctrl+Y`` -- Redo
 - ``Delete`` -- Delete selection (creates ``DeleteCommand``)
-- ``Ctrl+D`` -- Duplicate (creates ``DuplicateCommand``)
+- ``Ctrl+D`` -- Duplicate (creates ``CopyCommand`` and ``PasteCommand``)
 
 .. seealso::
 

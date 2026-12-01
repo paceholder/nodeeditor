@@ -239,6 +239,9 @@ void BasicGraphicsScene::clearScene()
     for (auto nodeId : allNodeIds) {
         graphModel().deleteNode(nodeId);
     }
+
+    // The deletion is not an undo step.
+    _undoStack->clear();
 }
 
 std::vector<std::shared_ptr<ConnectionId>> BasicGraphicsScene::connectionsWithinGroup(GroupId groupID)
@@ -438,6 +441,8 @@ void BasicGraphicsScene::onModelReset()
     _nodeGraphicsObjects.clear();
 
     clear();
+
+    _undoStack->clear();
 
     traverseGraphAndPopulateGraphicsObjects();
 }

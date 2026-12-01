@@ -35,6 +35,7 @@ add_executable(test_nodes
   src/TestOrientationWidgets.cpp
   src/TestViewDragMode.cpp
   src/TestNodeSizeUpdates.cpp
+  src/TestSceneSetup.cpp
   include/ApplicationSetup.hpp
   include/TestGraphModel.hpp
   include/UITestHelper.hpp
