@@ -177,8 +177,25 @@ Implementing Data Flow
 
 **Signals to emit:**
 
-- ``dataUpdated(portIndex)`` -- Output data changed, propagate downstream
-- ``dataInvalidated(portIndex)`` -- Output is no longer valid
+- ``dataUpdated(portIndex)`` -- Output data changed. ``DataFlowGraphModel`` calls
+  ``outData()`` and sends the value to all connected inputs. To clear the inputs
+  downstream, return ``nullptr`` from ``outData()`` and emit ``dataUpdated``.
+- ``requestNodeUpdate()`` -- Something visible changed that has no signal of its own,
+  for example after ``setNodeStyle()``, ``setNodeProcessingStatus()``,
+  ``setValidationState()`` or ``setProgressValue()``. The model emits ``nodeUpdated``
+  and the scene recomputes the size and repaints the node.
+- ``embeddedWidgetSizeUpdated()`` -- The embedded widget changed its size. The model
+  emits ``nodeUpdated``, like for ``requestNodeUpdate()``.
+- ``portsAboutToBeInserted()`` / ``portsInserted()`` and ``portsAboutToBeDeleted()`` /
+  ``portsDeleted()`` -- The port count changes. See :doc:`advanced`. The model fixes the
+  connections, emits its port signals and then ``nodeUpdated``.
+
+**Signals for the application:**
+
+``dataInvalidated(portIndex)``, ``computingStarted()`` and ``computingFinished()`` have no
+listener in the library. Emitting them changes nothing in the model or on the scene. Your
+application can connect to them, for example to show a busy state. ``dataInvalidated``
+does not clear the data downstream; emit ``dataUpdated`` with a ``nullptr`` output for that.
 
 Data Flow Diagram
 -----------------

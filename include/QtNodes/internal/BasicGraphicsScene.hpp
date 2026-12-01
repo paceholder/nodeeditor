@@ -281,6 +281,12 @@ Q_SIGNALS:
     void zoomFitAllClicked();
     void zoomFitSelectedClicked();
 
+    /// A press on a connection left it selected. Like `nodeSelected` for nodes.
+    void connectionSelected(ConnectionId const connectionId);
+
+    /// A double click on a connection. Like `nodeDoubleClicked` for nodes.
+    void connectionDoubleClicked(ConnectionId const connectionId);
+
 private:
     /**
      * @brief Creates Node and Connection graphics objects.
