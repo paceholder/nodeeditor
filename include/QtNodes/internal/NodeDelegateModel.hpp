@@ -163,6 +163,11 @@ Q_SIGNALS:
     void computingStarted();
     void computingFinished();
 
+    /**
+     * Emit this signal after the embedded widget changed its size.
+     * `DataFlowGraphModel` emits `nodeUpdated` for the node, like for
+     * `requestNodeUpdate`, so that the scene recomputes the node size.
+     */
     void embeddedWidgetSizeUpdated();
 
     /// Request an update of the node's UI.

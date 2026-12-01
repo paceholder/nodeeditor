@@ -113,6 +113,9 @@ private:
 
     void sendConnectionDeletion(ConnectionId const connectionId);
 
+    /// Connects the signals of a new or restored delegate to this model.
+    void connectDelegateModel(NodeId const nodeId, NodeDelegateModel *model);
+
 private Q_SLOTS:
     /**
      * Fuction is called in three cases:

@@ -39,6 +39,9 @@ inputs like "Add N Numbers" or "Merge Arrays".
 
        // 3. Complete: library restores shifted connections
        portsInserted();
+
+       // 4. The port count changed: let the scene recompute the node size
+       emit nodeUpdated(nodeId);
    }
 
    void MyModel::removePortFromNode(NodeId nodeId, PortIndex portIndex)
@@ -51,6 +54,9 @@ inputs like "Add N Numbers" or "Merge Arrays".
 
        // 3. Complete
        portsDeleted();
+
+       // 4. The port count changed: let the scene recompute the node size
+       emit nodeUpdated(nodeId);
    }
 
 **In NodeDelegateModel:**
@@ -65,6 +71,9 @@ inputs like "Add N Numbers" or "Merge Arrays".
 
        emit portsInserted();
    }
+
+``DataFlowGraphModel`` updates the node after ``portsInserted()`` and ``portsDeleted()``.
+A delegate does not need to emit ``requestNodeUpdate()`` for the port change.
 
 .. warning::
 
