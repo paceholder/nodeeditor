@@ -95,7 +95,8 @@ that include QtNodes choose their own standard.
 - Do not push, tag or delete remote branches unless asked.
 - Versions follow semver. A tag on a later commit must have a higher version than the tags
   before it. Never move or delete a published tag.
-- Branches: `master` (latest dev state) and `v3`. Older versions are tags (`1.0`, `2.*`).
+- Branches: `master` (latest dev state) is the only long-lived branch. Every release is a tag
+  (`x.y.z`). Older versions are tags too (`1.0`, `2.*`).
 
 ### Version
 
