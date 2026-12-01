@@ -31,11 +31,12 @@ Warning
   based on ``2.x.x``, make sure you read the documentation first and see the
   examples before checking out the new code.
 
-Branches
+Versions
 --------
 
-There is a branch ``v3`` for version ``3.x``. The branch ``master`` contains the latest
-dev state. Older versions are available as tags: ``1.0`` and ``2.*`` (the last ``2.x.x``
+The branch ``master`` contains the latest dev state. There are no release branches.
+Every release is a git tag with the version number, for example ``3.2.2``. To use a release,
+check out its tag. Older versions are tags too: ``1.0`` and ``2.*`` (the last ``2.x.x``
 release is ``2.2.4``).
 
 

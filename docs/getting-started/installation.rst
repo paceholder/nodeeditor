@@ -30,6 +30,14 @@ Building from Source
    git clone https://github.com/paceholder/nodeeditor.git
    cd nodeeditor
 
+The branch ``master`` is the latest development state. Every release is a git tag. To build
+a release, list the tags and check one out:
+
+.. code-block:: bash
+
+   git tag
+   git checkout <tag>
+
 **2. Create build directory and configure**
 
 .. code-block:: bash
