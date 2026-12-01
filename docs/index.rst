@@ -67,6 +67,7 @@ User Guide
    guide/styling
    guide/serialization
    guide/undo-redo
+   guide/change-notifications
    guide/advanced
 
 Examples
