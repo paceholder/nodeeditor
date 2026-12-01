@@ -160,9 +160,9 @@ Q_SIGNALS:
     void dataUpdated(PortIndex const index);
 
     /**
-     * Tells the application that the output at `index` is no longer valid.
-     * The library does not listen to this signal: it does not propagate
-     * empty data downstream. Emit `dataUpdated` with a `nullptr` output for that.
+     * Tells the model that the output at `index` is no longer valid.
+     * `DataFlowGraphModel` sends empty data (`nullptr`) to the inputs that are
+     * connected to this output.
      */
     void dataInvalidated(PortIndex const index);
 

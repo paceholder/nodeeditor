@@ -65,6 +65,10 @@ void DataFlowGraphModel::connectDelegateModel(NodeId const nodeId, NodeDelegateM
         onOutPortDataUpdated(nodeId, portIndex);
     });
 
+    connect(model, &NodeDelegateModel::dataInvalidated, [nodeId, this](PortIndex const portIndex) {
+        onOutPortDataInvalidated(nodeId, portIndex);
+    });
+
     connect(model,
             &NodeDelegateModel::portsAboutToBeDeleted,
             this,
@@ -678,6 +682,18 @@ void DataFlowGraphModel::onOutPortDataUpdated(NodeId const nodeId, PortIndex con
 
     for (auto const &cn : connected) {
         setPortData(cn.inNodeId, PortType::In, cn.inPortIndex, portDataToPropagate, PortRole::Data);
+    }
+}
+
+void DataFlowGraphModel::onOutPortDataInvalidated(NodeId const nodeId, PortIndex const portIndex)
+{
+    // The output has no valid data. The connected inputs get no data.
+    std::unordered_set<ConnectionId> const &connected = connections(nodeId,
+                                                                    PortType::Out,
+                                                                    portIndex);
+
+    for (auto const &cn : connected) {
+        propagateEmptyDataTo(cn.inNodeId, cn.inPortIndex);
     }
 }
 
