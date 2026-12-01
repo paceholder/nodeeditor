@@ -39,6 +39,7 @@ add_executable(test_nodes
   src/TestLockAndPaste.cpp
   src/TestGroupRepaint.cpp
   src/TestNotifications.cpp
+  src/TestDataInvalidated.cpp
   include/ApplicationSetup.hpp
   include/TestGraphModel.hpp
   include/UITestHelper.hpp

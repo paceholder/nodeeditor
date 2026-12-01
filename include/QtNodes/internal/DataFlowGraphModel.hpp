@@ -129,6 +129,8 @@ private Q_SLOTS:
      */
     void onOutPortDataUpdated(NodeId const nodeId, PortIndex const portIndex);
 
+    void onOutPortDataInvalidated(NodeId const nodeId, PortIndex const portIndex);
+
     /// Function is called after detaching a connection.
     void propagateEmptyDataTo(NodeId const nodeId, PortIndex const portIndex);
 
