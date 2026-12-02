@@ -84,7 +84,7 @@ void DefaultHorizontalNodeGeometry::recomputeSize(NodeId const nodeId) const
 
     QSize size(width, height);
 
-    _graphModel.setNodeData(nodeId, NodeRole::Size, size);
+    storeSize(nodeId, size);
 }
 
 QPointF DefaultHorizontalNodeGeometry::portPosition(NodeId const nodeId,
