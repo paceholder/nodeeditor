@@ -152,9 +152,9 @@ Store the size:
        // ...
    }
 
-Do not emit ``nodeUpdated`` when ``Size`` is set. The scene sets ``Size`` while it handles
-``nodeUpdated``, so the signal would start an endless recursion. See
-:doc:`change-notifications` for the signals that a model must emit.
+You do not need to emit ``nodeUpdated`` when ``Size`` is set. The scene sets ``Size`` itself,
+while it handles ``nodeUpdated``. See :doc:`change-notifications` for the signals that a model
+must emit.
 
 Non-Detachable Connections
 --------------------------

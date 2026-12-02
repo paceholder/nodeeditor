@@ -296,8 +296,11 @@ What Your Code Must Call
 - Emit ``nodePositionUpdated`` when ``Position`` changes.
 - Emit ``nodeUpdated`` when anything changes that affects the look or the size of a node:
   caption, label, style, port count, port captions, validation state, processing status.
-- Do **not** emit ``nodeUpdated`` when ``Size`` is set. The scene sets ``Size`` while it
-  handles ``nodeUpdated``. A signal there starts an endless recursion.
+- Do not emit ``nodeUpdated`` when ``Size`` is set. It is not needed: the scene sets ``Size``
+  while it handles ``nodeUpdated``. If a model emits anyway, it gets one nested
+  ``nodeUpdated`` and no more. The write that changes the size emits. The scene recomputes
+  the size once more inside that handler, finds the same size and writes nothing, so the
+  recursion stops after one step.
 - After ``portsInserted()`` or ``portsDeleted()``, emit ``nodeUpdated`` for the node. These
   functions restore the shifted connections, but they do not update the node.
 - Emit ``nodeFlagsUpdated`` when ``nodeFlags()`` changes.
@@ -322,8 +325,9 @@ What Your Code Must Call
 
 **A custom** ``AbstractNodeGeometry``:
 
-- ``recomputeSize()`` must store the size with ``setNodeData(nodeId, NodeRole::Size, size)``.
-  ``size()`` and ``boundingRect()`` read it back from the model.
+- ``recomputeSize()`` must store the size in the model with ``storeSize(nodeId, size)``.
+  ``size()`` and ``boundingRect()`` read it back from the model. ``storeSize()`` writes only a
+  size that changed, so a model that reacts to the write cannot start a loop.
 - The scene calls ``recomputeSize()`` when a node is created and in each ``onNodeUpdated``.
   Nothing else calls it, so a size that depends on other state needs a ``nodeUpdated``.
 - ``setOrientation()`` replaces the geometry with a default one.
