@@ -4,6 +4,7 @@
 #include "NodeGroup.hpp"
 #include "NodeState.hpp"
 #include <QIcon>
+#include <QPointer>
 #include <QRectF>
 #include <QtCore/QUuid>
 #include <QtWidgets/QGraphicsObject>
@@ -108,8 +109,8 @@ private:
 
     bool _locked;
 
-    bool _draggingIntoGroup;
-    GroupGraphicsObject *_possibleGroup;
+    // The group that the node joins at the release.
+    QPointer<GroupGraphicsObject> _possibleGroup;
     QRectF _originalGroupSize;
 
     // either nullptr or owned by parent QGraphicsItem

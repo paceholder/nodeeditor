@@ -24,7 +24,6 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
     , _graphModel(scene.graphModel())
     , _nodeState(*this)
     , _locked(false)
-    , _draggingIntoGroup(false)
     , _possibleGroup(nullptr)
     , _originalGroupSize()
     , _proxyWidget(nullptr)
@@ -334,29 +333,21 @@ void NodeGraphicsObject::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
                 if (auto nodeGroup = _nodeGroup.lock(); nodeGroup) {
                     nodeGroup->groupGraphicsObject().moveConnections();
                 } else {
-                    // if it intersects with a group, expand group
-                    QList<QGraphicsItem *> overlapItems = collidingItems();
-                    for (auto &item : overlapItems) {
-                        auto ggo = qgraphicsitem_cast<GroupGraphicsObject *>(item);
-                        if (ggo != nullptr) {
-                            if (!ggo->locked()) {
-                                if (!_draggingIntoGroup) {
-                                    _draggingIntoGroup = true;
-                                    _possibleGroup = ggo;
-                                    _originalGroupSize = _possibleGroup->mapRectToScene(ggo->rect());
-                                    _possibleGroup->setPossibleChild(this);
-                                    break;
-                                } else {
-                                    if (ggo == _possibleGroup) {
-                                        if (!boundingRect().intersects(
-                                                mapRectFromScene(_originalGroupSize))) {
-                                            _draggingIntoGroup = false;
-                                            _originalGroupSize = QRectF();
-                                            _possibleGroup->unsetPossibleChild();
-                                            _possibleGroup = nullptr;
-                                        }
-                                    }
-                                }
+                    // _originalGroupSize is the box before it grew to show this node.
+                    if (_possibleGroup) {
+                        if (!boundingRect().intersects(mapRectFromScene(_originalGroupSize))) {
+                            _possibleGroup->unsetPossibleChild();
+                            _possibleGroup = nullptr;
+                            _originalGroupSize = QRectF();
+                        }
+                    } else {
+                        for (QGraphicsItem *item : collidingItems()) {
+                            auto ggo = qgraphicsitem_cast<GroupGraphicsObject *>(item);
+                            if (ggo && !ggo->locked()) {
+                                _possibleGroup = ggo;
+                                _originalGroupSize = ggo->mapRectToScene(ggo->rect());
+                                ggo->setPossibleChild(this);
+                                break;
                             }
                         }
                     }
@@ -382,13 +373,12 @@ void NodeGraphicsObject::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
     // position connections precisely after fast node move
     moveConnections();
 
-    if (nodeScene()->groupingEnabled() && _draggingIntoGroup && _possibleGroup
-        && _nodeGroup.expired()) {
-        nodeScene()->addNodeToGroup(_nodeId, _possibleGroup->group().id());
+    if (_possibleGroup) {
+        if (nodeScene()->groupingEnabled() && _nodeGroup.expired())
+            nodeScene()->addNodeToGroup(_nodeId, _possibleGroup->group().id());
         _possibleGroup->unsetPossibleChild();
-        _draggingIntoGroup = false;
-        _originalGroupSize = QRectF();
         _possibleGroup = nullptr;
+        _originalGroupSize = QRectF();
     }
 
     nodeScene()->nodeClicked(_nodeId);

@@ -29,27 +29,12 @@ The model has no group data, so:
   that was deleted and restored loses its name and its id.
 - Copy and paste of a group loses its name and lock state.
 
-The graphics items point to each other, so:
-
-- A node that is dragged over a group keeps a raw pointer to it. If the group
-  is deleted during the drag, the pointer dangles.
-- The drag-into-group state is reset only while the node still touches the
-  group. If you move a node away from a group in one big step and release it,
-  the node joins the group.
-- The group item changes its own geometry inside ``paint()``. That schedules
-  the next paint, so a view with a group repaints all the time, also when
-  idle. This costs CPU.
-
 Other problems:
 
-- ``BasicGraphicsScene::loadItems()`` with a paste position moves plain nodes
-  in the graphics only, and the model keeps the old position. The offset of a
-  group is wrong, because the group item is always at (0,0). The built-in
-  paste does not use this path, so only code that calls ``loadItems()`` itself
-  is affected.
-- Two separate drags of the same node are merged into one undo step. This is
-  the behavior of the upstream code. A fix needs a decision on what one undo
-  step is.
+- ``BasicGraphicsScene::loadItems()`` with a paste position computes the
+  offset of a group wrongly, because the group item is always at (0,0). The
+  built-in paste does not use this path, so only code that calls
+  ``loadItems()`` itself is affected.
 
 Why these are not fixed in 3.x
 ------------------------------
@@ -68,6 +53,12 @@ users today:
   (#536).
 - Crashes in the group lifetime are fixed (#540): a model reset with a group,
   the double delete of the group item, and a node in more than one group.
+- A node that is dragged over a group joins it only if it touches the group
+  at the release. A group that is deleted during the drag is not used (#537).
+- A visible group does not repaint all the time (#537).
+- Two separate drags of the same node are two undo steps (#538).
+- ``BasicGraphicsScene::loadItems()`` with a paste position moves plain nodes
+  through the model, so the model and the item agree.
 - ``GroupGraphicsObject`` is exported. On a Windows shared build, code that
   called its methods did not link.
 
