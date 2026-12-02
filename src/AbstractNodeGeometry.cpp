@@ -25,6 +25,12 @@ QPointF AbstractNodeGeometry::portScenePosition(NodeId const nodeId,
     return t.map(result);
 }
 
+void AbstractNodeGeometry::storeSize(NodeId const nodeId, QSize const &size) const
+{
+    if (_graphModel.nodeData<QSize>(nodeId, NodeRole::Size) != size)
+        _graphModel.setNodeData(nodeId, NodeRole::Size, size);
+}
+
 PortIndex AbstractNodeGeometry::checkPortHit(NodeId const nodeId,
                                              PortType const portType,
                                              QPointF const nodePoint) const

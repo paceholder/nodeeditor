@@ -79,6 +79,11 @@ public:
     virtual int getPortSpacing() = 0;
 
 protected:
+    /// Stores the layout size of the node in the model. Call it at the end of recomputeSize().
+    /// It writes only a size that differs from the stored one, so a model that reacts to the
+    /// write cannot start a loop.
+    void storeSize(NodeId const nodeId, QSize const &size) const;
+
     AbstractGraphModel &_graphModel;
 };
 

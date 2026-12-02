@@ -283,8 +283,8 @@ Your model **must** emit these signals at the appropriate times:
    // After nodeFlags() changed, for example a node was locked
    emit nodeFlagsUpdated(nodeId);
 
-Do not emit ``nodeUpdated`` when ``NodeRole::Size`` is set. The scene sets ``Size``
-while it handles ``nodeUpdated``.
+You do not need to emit ``nodeUpdated`` when ``NodeRole::Size`` is set. The scene sets
+``Size`` itself, while it handles ``nodeUpdated``.
 
 Emit ``modelReset()`` only when you replace the whole graph. The scene deletes all
 items, groups and embedded widgets, builds them again and clears the undo stack.
