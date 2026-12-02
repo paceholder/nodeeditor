@@ -96,7 +96,7 @@ void DefaultVerticalNodeGeometry::recomputeSize(NodeId const nodeId) const
 
     QSize size(width, height);
 
-    _graphModel.setNodeData(nodeId, NodeRole::Size, size);
+    storeSize(nodeId, size);
 }
 
 QPointF DefaultVerticalNodeGeometry::portPosition(NodeId const nodeId,
