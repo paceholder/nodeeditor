@@ -1,19 +1,27 @@
 #include "ApplicationSetup.hpp"
+#include "TestDelegateModels.hpp"
 #include "TestGraphModel.hpp"
 #include "UITestHelper.hpp"
 
 #include <QtNodes/BasicGraphicsScene>
+#include <QtNodes/DataFlowGraphModel>
 #include <QtNodes/GraphicsView>
+#include <QtNodes/NodeDelegateModelRegistry>
+#include <QtNodes/internal/AbstractNodeGeometry.hpp>
 #include <QtNodes/internal/GroupGraphicsObject.hpp>
 #include <QtNodes/internal/NodeGraphicsObject.hpp>
 #include <QtNodes/internal/NodeGroup.hpp>
 
 #include <catch2/catch.hpp>
 
+#include <QPointer>
 #include <QTest>
+#include <QWidget>
 
 using QtNodes::BasicGraphicsScene;
+using QtNodes::DataFlowGraphModel;
 using QtNodes::GraphicsView;
+using QtNodes::NodeDelegateModelRegistry;
 using QtNodes::NodeGraphicsObject;
 using QtNodes::NodeGroup;
 using QtNodes::NodeId;
@@ -75,6 +83,29 @@ struct GroupDragFixture
     }
 };
 
+/// A resizable node with an embedded widget. The resize handle changes the widget size.
+class ResizableWidgetNode : public StubDelegateModel
+{
+public:
+    ResizableWidgetNode()
+        : StubDelegateModel(QStringLiteral("ResizableWidgetNode"), QStringLiteral("Resizable"))
+    {}
+
+    bool resizable() const override { return true; }
+
+    QWidget *embeddedWidget() override
+    {
+        if (!_widget) {
+            _widget = new QWidget;
+            _widget->resize(80, 60);
+        }
+        return _widget;
+    }
+
+private:
+    QPointer<QWidget> _widget;
+};
+
 } // namespace
 
 TEST_CASE("A node dragged over a group and released away from it stays out of the group",
@@ -131,4 +162,49 @@ TEST_CASE("A group deleted while a node is dragged over it is not used at the re
 
     CHECK(f.outsiderObject().nodeGroup().expired());
     CHECK(f.scene.groups().empty());
+}
+
+TEST_CASE("The box of a group follows a node resized with its handle", "[node-group][drag]")
+{
+    auto app = applicationSetup();
+
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel([] { return std::make_unique<ResizableWidgetNode>(); }, "Test");
+    DataFlowGraphModel model(registry);
+    BasicGraphicsScene scene(model);
+    GraphicsView view(&scene);
+    view.resize(800, 600);
+    view.show();
+    REQUIRE(QTest::qWaitForWindowExposed(&view));
+
+    NodeId const nodeId = model.addNode(QStringLiteral("ResizableWidgetNode"));
+    auto *node = scene.nodeGraphicsObject(nodeId);
+    REQUIRE(node != nullptr);
+    node->setOpacity(1.0);
+
+    std::vector<NodeGraphicsObject *> nodes{node};
+    auto group = scene.createGroup(nodes, "Group").lock();
+    REQUIRE(group);
+    // The nodes of a locked group do not take mouse presses.
+    group->groupGraphicsObject().lock(false);
+    UITestHelper::waitForUI();
+
+    auto &box = group->groupGraphicsObject();
+    QRectF const nodeBefore = node->sceneBoundingRect();
+    REQUIRE(box.sceneBoundingRect().contains(nodeBefore));
+
+    QRect const handle = scene.nodeGeometry().resizeHandleRect(nodeId);
+    QPointF const start = node->mapToScene(QRectF(handle).center());
+    QPointF const delta(120, 90);
+
+    UITestHelper::simulateMousePress(&view, start);
+    UITestHelper::simulateMouseMove(&view, start + delta);
+    UITestHelper::simulateMouseRelease(&view, start + delta);
+    UITestHelper::waitForUI();
+
+    QRectF const nodeAfter = node->sceneBoundingRect();
+    REQUIRE(nodeAfter.topLeft() == nodeBefore.topLeft());
+    REQUIRE(nodeAfter.width() > nodeBefore.width());
+    REQUIRE(nodeAfter.height() > nodeBefore.height());
+    CHECK(box.sceneBoundingRect().contains(nodeAfter));
 }
