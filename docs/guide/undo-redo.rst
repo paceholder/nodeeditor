@@ -60,9 +60,15 @@ QtNodes provides these ``QUndoCommand`` implementations in ``UndoCommands.cpp``:
    * - ``ConnectCommand``
      - Creates a connection
    * - ``MoveNodeCommand``
-     - Moves a node to a new position
+     - Moves nodes by an offset. The moves of one drag merge into one undo step
 
 Duplicate has no command of its own. It pushes a ``CopyCommand`` and a ``PasteCommand``.
+
+``MoveNodeCommand`` merges with the command before it when both move the same nodes and belong
+to the same move. A mouse press on a node or on a group starts a new move, so two separate drags
+of the same node are two undo steps. If you push ``MoveNodeCommand`` yourself, for example from
+your own view, call ``MoveNodeCommand::beginMove()`` when a new drag starts. Without it, the
+moves of the new drag merge with the previous drag of the same nodes.
 
 Serialization Requirement
 -------------------------

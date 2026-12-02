@@ -68,7 +68,8 @@ Use of groups in 3.x
 Groups are usable. Until v4:
 
 - Do not rely on undo for group changes.
-- Do not call ``BasicGraphicsScene::loadItems()`` with a paste position.
+- Do not call ``BasicGraphicsScene::loadItems()`` with a paste position for data that has
+  groups. The offset of a group is wrong.
 - Keep the group lock on, if you do not want the drag-into-group behavior.
 
 What changes in v4
