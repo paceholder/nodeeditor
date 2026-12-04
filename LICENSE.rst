@@ -26,3 +26,10 @@ OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
 IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Third-party icons
+-----------------
+
+The padlock of a node group and the resize handle of a node follow the shapes of the
+`Lucide <https://lucide.dev>`_ icons ``lock``, ``lock-open`` and ``handle-bottom-right``.
+Lucide is under the ISC license. The license text is in ``resources/lucide/LICENSE``.
