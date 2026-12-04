@@ -147,6 +147,15 @@ Implement ``nodeData()`` and ``setNodeData()`` to provide node information:
    * - ``ProcessingStatus``
      - ``NodeProcessingStatus``
      - Current processing status
+   * - ``Label``
+     - ``QString``
+     - Name of this node, drawn above the caption. See :ref:`node-labels`
+   * - ``LabelVisible``
+     - ``bool``
+     - Whether to show the label
+   * - ``LabelEditable``
+     - ``bool``
+     - Whether F2 opens the label editor
 
 **Example implementation:**
 

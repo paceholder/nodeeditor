@@ -36,8 +36,8 @@ Q_NAMESPACE_EXPORT(NODE_EDITOR_PUBLIC)
         LabelVisible = 12,     ///< `bool` for label visibility.
         ProcessingStatus = 13, ///< Enum NodeProcessingStatus of the node
         ProgressValue = 14,    ///< 'QString' for the progress value
-        Label = 15,            ///< `QString` for node label.
-        LabelEditable = 16,    ///< `bool` to indicate label editing support.
+        Label = 15,            ///< `QString` label, drawn above the caption.
+        LabelEditable = 16,    ///< `bool` to indicate label editing support (F2).
     };
 
 Q_ENUM_NS(NodeRole)

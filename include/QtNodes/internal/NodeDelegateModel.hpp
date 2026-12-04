@@ -75,13 +75,14 @@ public:
     /// It is possible to hide port caption in GUI
     virtual bool portCaptionVisible(PortType, PortIndex) const { return false; }
 
-    /// Nicknames can be assigned to nodes and shown in GUI
+    /// The label names this one node. It is drawn above the caption, which names the node type.
+    /// This is the label a new node starts with.
     virtual QString label() const { return QString(); }
 
-    /// It is possible to hide the nickname in GUI
+    /// It is possible to hide the label in GUI
     virtual bool labelVisible() const { return true; }
 
-    /// Controls whether the label can be edited or not
+    /// Controls whether the user can edit the label with F2
     virtual bool labelEditable() const { return false; }
 
     /// Validation State will default to Valid, but you can manipulate it by overriding in an inherited class

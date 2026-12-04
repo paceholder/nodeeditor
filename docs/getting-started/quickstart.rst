@@ -163,6 +163,7 @@ Interacting with Your Graph
 - ``Ctrl+Z`` -- Undo
 - ``Ctrl+Shift+Z`` -- Redo
 - ``Ctrl+D`` -- Duplicate selection
+- ``F2`` -- Edit the label of the selected node, if the node allows it (see :ref:`node-labels`)
 - ``Ctrl+G`` -- Group the selected nodes (when grouping is enabled)
 
 What's Next?
