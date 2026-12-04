@@ -4,6 +4,7 @@
 
 #include "ConnectionStyle.hpp"
 #include "GraphicsViewStyle.hpp"
+#include "GroupStyle.hpp"
 #include "NodeStyle.hpp"
 
 namespace QtNodes {
@@ -17,12 +18,16 @@ public:
 
     static GraphicsViewStyle const &flowViewStyle();
 
+    static GroupStyle const &groupStyle();
+
 public:
     static void setNodeStyle(NodeStyle);
 
     static void setConnectionStyle(ConnectionStyle);
 
     static void setGraphicsViewStyle(GraphicsViewStyle);
+
+    static void setGroupStyle(GroupStyle);
 
 private:
     StyleCollection() = default;
@@ -39,5 +44,7 @@ private:
     ConnectionStyle _connectionStyle;
 
     GraphicsViewStyle _flowViewStyle;
+
+    GroupStyle _groupStyle;
 };
 } // namespace QtNodes

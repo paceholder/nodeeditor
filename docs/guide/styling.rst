@@ -11,6 +11,7 @@ Styles are managed by ``StyleCollection`` and stored as JSON internally:
 - **GraphicsViewStyle** -- Canvas background and grid
 - **NodeStyle** -- Node colors, borders, fonts
 - **ConnectionStyle** -- Connection lines and colors
+- **GroupStyle** -- Node group fill, border and corners
 
 .. image:: /_static/screenshots/style-example.png
    :alt: Example of styled nodes
@@ -175,6 +176,39 @@ In a graph model, return ``style.toJson().toVariantMap()`` for
 * A custom geometry must include the shadow in ``boundingRect()``: it reaches 11
   logical pixels above and left of the node body, and 19 below and right. Both
   default geometries have enough margin.
+
+GroupStyle
+----------
+
+Controls the box of a node group. The defaults match the nodes: a solid border, the
+same selected color and the same corner radius. A locked group has the same gray as an open
+one, a little stronger, and shows the closed padlock.
+
+.. code-block:: json
+
+   {
+     "GroupStyle": {
+       "FillColor": [255, 255, 255, 16],
+       "HoveredFillColor": [255, 255, 255, 28],
+       "LockedFillColor": [255, 255, 255, 36],
+       "LockedHoveredFillColor": [255, 255, 255, 48],
+       "NormalBoundaryColor": [140, 140, 140],
+       "SelectedBoundaryColor": [255, 165, 0],
+       "PenWidth": 1.0,
+       "HoveredPenWidth": 1.5,
+       "CornerRadius": 3.0
+     }
+   }
+
+A color is ``[r, g, b]``, ``[r, g, b, a]`` or a color name. The fills are translucent, so the
+alpha value matters. A key that is missing from the JSON keeps its default.
+
+A group copies the style when it is created. Set the style before you create groups, or
+load a graph:
+
+.. code-block:: cpp
+
+   GroupStyle::setGroupStyle(R"({"GroupStyle": {"CornerRadius": 8}})");
 
 ConnectionStyle
 ---------------

@@ -38,6 +38,7 @@ add_executable(test_nodes
   src/TestSceneSetup.cpp
   src/TestLockAndPaste.cpp
   src/TestGroupRepaint.cpp
+  src/TestGroupStyle.cpp
   src/TestGroupDrag.cpp
   src/TestNotifications.cpp
   src/TestDataInvalidated.cpp

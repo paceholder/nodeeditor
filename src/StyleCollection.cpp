@@ -2,6 +2,7 @@
 
 using QtNodes::ConnectionStyle;
 using QtNodes::GraphicsViewStyle;
+using QtNodes::GroupStyle;
 using QtNodes::NodeStyle;
 using QtNodes::StyleCollection;
 
@@ -20,6 +21,11 @@ GraphicsViewStyle const &StyleCollection::flowViewStyle()
     return instance()._flowViewStyle;
 }
 
+GroupStyle const &StyleCollection::groupStyle()
+{
+    return instance()._groupStyle;
+}
+
 void StyleCollection::setNodeStyle(NodeStyle nodeStyle)
 {
     instance()._nodeStyle = nodeStyle;
@@ -33,6 +39,11 @@ void StyleCollection::setConnectionStyle(ConnectionStyle connectionStyle)
 void StyleCollection::setGraphicsViewStyle(GraphicsViewStyle flowViewStyle)
 {
     instance()._flowViewStyle = flowViewStyle;
+}
+
+void StyleCollection::setGroupStyle(GroupStyle groupStyle)
+{
+    instance()._groupStyle = groupStyle;
 }
 
 StyleCollection &StyleCollection::instance()

@@ -101,6 +101,9 @@ Styling
 .. doxygenclass:: QtNodes::GraphicsViewStyle
    :members:
 
+.. doxygenclass:: QtNodes::GroupStyle
+   :members:
+
 .. doxygenclass:: QtNodes::StyleCollection
    :members:
 

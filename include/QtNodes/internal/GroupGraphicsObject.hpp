@@ -3,6 +3,7 @@
 #include "BasicGraphicsScene.hpp"
 #include "Definitions.hpp"
 #include "Export.hpp"
+#include "GroupStyle.hpp"
 #include "NodeGroup.hpp"
 #include <QPen>
 #include <QtWidgets/QGraphicsRectItem>
@@ -206,14 +207,15 @@ public:
    */
     QColor _currentBorderColor;
 
-    const QColor kUnlockedFillColor = QColor("#20a5b084");
-    const QColor kUnlockedHoverColor = QColor("#2083a4af");
+    // The colors come from the `GroupStyle` that is current when the group is created.
+    QColor kUnlockedFillColor;
+    QColor kUnlockedHoverColor;
 
-    const QColor kLockedFillColor = QColor("#3fe0bebc");
-    const QColor kLockedHoverColor = QColor("#3feecdcb");
+    QColor kLockedFillColor;
+    QColor kLockedHoverColor;
 
-    const QColor kSelectedBorderColor = QColor("#eeffa500");
-    const QColor kUnselectedBorderColor = QColor("#eeaaaaaa");
+    QColor kSelectedBorderColor;
+    QColor kUnselectedBorderColor;
 
     /**
    * @brief _borderPen Object that dictates how the group border should be drawn.
@@ -249,9 +251,13 @@ private:
    */
     bool _locked;
 
+    bool _hovered{false};
+
+    GroupStyle _style;
+
     static constexpr double _groupBorderX = 25.0;
     static constexpr double _groupBorderY = _groupBorderX * 0.8;
-    static constexpr double _roundedBorderRadius = _groupBorderY;
+    static constexpr double _iconOffset = _groupBorderY;
     static constexpr QMarginsF _margins = QMarginsF(_groupBorderX,
                                                     _groupBorderY + IconGraphicsItem::iconSize(),
                                                     _groupBorderX + IconGraphicsItem::iconSize(),
