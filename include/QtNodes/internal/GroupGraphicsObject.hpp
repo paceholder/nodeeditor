@@ -8,35 +8,6 @@
 #include <QPen>
 #include <QtWidgets/QGraphicsRectItem>
 
-/**
- * @brief The IconGraphicsItem class is an auxiliary class that implements
- * custom behaviour to a fixed-size icon object.
- */
-class IconGraphicsItem : public QGraphicsPixmapItem
-{
-public:
-    IconGraphicsItem(QGraphicsItem *parent = nullptr);
-
-    IconGraphicsItem(const QPixmap &pixmap, QGraphicsItem *parent = nullptr);
-
-    /**
-   * @brief Returns the factor by which the original image was scaled
-   * to fit the desired icon size.
-   */
-    double scaleFactor() const;
-
-    /**
-   * @brief Returns the icon size.
-   */
-    static constexpr double iconSize() { return _iconSize; }
-
-private:
-    double _scaleFactor{};
-
-private:
-    static constexpr double _iconSize = 24.0;
-};
-
 namespace QtNodes {
 
 class BasicGraphicsScene;
@@ -252,9 +223,11 @@ private:
     static constexpr double _groupBorderX = 25.0;
     static constexpr double _groupBorderY = _groupBorderX * 0.8;
     static constexpr double _iconOffset = _groupBorderY;
+    /// The square at the top right of the box that is reserved for the lock icon.
+    static constexpr double _iconSlot = 24.0;
     static constexpr QMarginsF _margins = QMarginsF(_groupBorderX,
-                                                    _groupBorderY + IconGraphicsItem::iconSize(),
-                                                    _groupBorderX + IconGraphicsItem::iconSize(),
+                                                    _groupBorderY + _iconSlot,
+                                                    _groupBorderX + _iconSlot,
                                                     _groupBorderY);
 
     static constexpr double _defaultWidth = 50.0;
