@@ -20,22 +20,6 @@ using QtNodes::NodeConnectionInteraction;
 using QtNodes::NodeGraphicsObject;
 using QtNodes::NodeGroup;
 
-IconGraphicsItem::IconGraphicsItem(QGraphicsItem *parent)
-    : QGraphicsPixmapItem(parent)
-{}
-
-IconGraphicsItem::IconGraphicsItem(const QPixmap &pixmap, QGraphicsItem *parent)
-    : QGraphicsPixmapItem(pixmap, parent)
-{
-    _scaleFactor = _iconSize / pixmap.size().width();
-    setScale(_scaleFactor);
-}
-
-double IconGraphicsItem::scaleFactor() const
-{
-    return _scaleFactor;
-}
-
 GroupGraphicsObject::GroupGraphicsObject(BasicGraphicsScene &scene, NodeGroup &nodeGroup)
     : _scene(scene)
     , _group(nodeGroup)
@@ -267,7 +251,7 @@ void GroupGraphicsObject::paint(QPainter *painter,
     // slot and is centered on the name.
     double const lockSize = 16.0;
     QRectF const iconRect(rect().right() - _iconOffset - lockSize,
-                          rect().top() + _iconOffset + (IconGraphicsItem::iconSize() - lockSize) / 2,
+                          rect().top() + _iconOffset + (_iconSlot - lockSize) / 2,
                           lockSize,
                           lockSize);
     QtNodes::lucide::paintLock(painter, iconRect, _locked, _style.FontColor, 1.5);
@@ -275,9 +259,9 @@ void GroupGraphicsObject::paint(QPainter *painter,
     double const gap = 6.0;
     QRectF const nameRect(rect().left() + _groupBorderX,
                           rect().top() + _iconOffset,
-                          rect().width() - _groupBorderX - _iconOffset - IconGraphicsItem::iconSize()
+                          rect().width() - _groupBorderX - _iconOffset - _iconSlot
                               - gap,
-                          IconGraphicsItem::iconSize());
+                          _iconSlot);
     if (nameRect.width() > 0.0) {
         painter->setPen(_style.FontColor);
         QFontMetricsF const metrics(painter->font());
