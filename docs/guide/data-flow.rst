@@ -129,6 +129,12 @@ NodeDelegateModel Methods
      - Purpose
    * - ``captionVisible()``
      - Hide caption (default: true)
+   * - ``label()``
+     - Initial label of a node, drawn above the caption (default: empty). See `Node Labels`_
+   * - ``labelVisible()``
+     - Show or hide the label (default: true)
+   * - ``labelEditable()``
+     - Let the user edit the label with F2 (default: false)
    * - ``portCaption(type, index)``
      - Custom port labels
    * - ``portCaptionVisible(type, index)``
@@ -225,6 +231,48 @@ Data Flow Diagram
         |                         |     dataUpdated too)    |
 
    Size: ~600px wide
+
+.. _node-labels:
+
+Node Labels
+-----------
+
+A node has two lines of text:
+
+* The **caption** is the type of the node, for example "Addition". It comes from
+  ``caption()`` and is the same for every node of that type.
+* The **label** is a name for this one node, for example "Total price". It is drawn above
+  the caption in bold.
+
+Use the label when a graph has several nodes of the same type and the user must tell them
+apart. The label is stored per node, so two nodes of one type can have different labels.
+
+.. code-block:: cpp
+
+   class MyDataModel : public NodeDelegateModel
+   {
+   public:
+       QString caption() const override { return "My Data Model"; }
+
+       // The label a new node starts with. The default is empty.
+       QString label() const override { return "Untitled"; }
+
+       // Lets the user change the label.
+       bool labelEditable() const override { return true; }
+   };
+
+To edit the label, select a node and press ``F2``. A line edit opens over the label.
+``Enter`` or a click elsewhere saves it. The label can have 32 characters. The editor opens
+only for a node whose ``labelEditable()`` is true, and it also turns the label on.
+Code can read and write the label with ``NodeRole::Label`` and ``NodeRole::LabelVisible``.
+
+The label is saved with the node as ``"label"`` and ``"labelVisible"``. The edit with F2
+writes the model directly and cannot be undone.
+
+``examples/styles`` shows an editable label.
+
+A custom ``AbstractNodePainter`` draws the label itself. ``DefaultNodePainter`` and the
+default geometries reserve space for it.
 
 Embedded Widgets
 ----------------
