@@ -28,7 +28,8 @@ struct GroupStyleGuard
     ~GroupStyleGuard() { StyleCollection::setGroupStyle(saved); }
 };
 
-std::shared_ptr<QtNodes::NodeGroup> makeGroup(TestGraphModel &model, BasicGraphicsScene &scene)
+std::shared_ptr<QtNodes::NodeGroup> makeGroup(TestGraphModel &model,
+                                               BasicGraphicsScene &scene)
 {
     NodeId const a = model.addNode("TestNode");
     std::vector<NodeGraphicsObject *> nodes{scene.nodeGraphicsObject(a)};
@@ -169,4 +170,37 @@ TEST_CASE("A group draws its border inside its box so that the corners are not c
         if (image.pixelColor(x, image.height() / 2) == QColor(255, 0, 255))
             ++width;
     CHECK(width == 4);
+}
+
+TEST_CASE("A group draws its name in the font color of the style", "[style][group]")
+{
+    auto app = applicationSetup();
+    GroupStyleGuard guard;
+
+    auto const countMagentaPixels = [](QColor const &fontColor) {
+        GroupStyle style;
+        style.FontColor = fontColor;
+        StyleCollection::setGroupStyle(style);
+
+        TestGraphModel model;
+        BasicGraphicsScene scene(model);
+        auto group = makeGroup(model, scene);
+        REQUIRE(group);
+
+        QImage image(400, 300, QImage::Format_ARGB32);
+        image.fill(Qt::black);
+        QPainter painter(&image);
+        scene.render(&painter);
+        painter.end();
+
+        int count = 0;
+        for (int y = 0; y < image.height(); ++y)
+            for (int x = 0; x < image.width(); ++x)
+                if (image.pixelColor(x, y) == QColor(255, 0, 255))
+                    ++count;
+        return count;
+    };
+
+    CHECK(countMagentaPixels(QColor(255, 0, 0)) == 0);
+    CHECK(countMagentaPixels(QColor(255, 0, 255)) > 0);
 }

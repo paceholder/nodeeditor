@@ -37,6 +37,7 @@
 
     "NormalBoundaryColor": [140, 140, 140],
     "SelectedBoundaryColor": [255, 165, 0],
+    "FontColor": [220, 220, 220],
 
     "PenWidth": 1.0,
     "HoveredPenWidth": 1.5,

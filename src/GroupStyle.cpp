@@ -83,6 +83,7 @@ void GroupStyle::loadJson(QJsonObject const &json)
     GROUP_STYLE_READ_COLOR(obj, LockedHoveredFillColor);
     GROUP_STYLE_READ_COLOR(obj, NormalBoundaryColor);
     GROUP_STYLE_READ_COLOR(obj, SelectedBoundaryColor);
+    GROUP_STYLE_READ_COLOR(obj, FontColor);
 
     GROUP_STYLE_READ_FLOAT(obj, PenWidth);
     GROUP_STYLE_READ_FLOAT(obj, HoveredPenWidth);
@@ -99,6 +100,7 @@ QJsonObject GroupStyle::toJson() const
     GROUP_STYLE_WRITE_COLOR(obj, LockedHoveredFillColor);
     GROUP_STYLE_WRITE_COLOR(obj, NormalBoundaryColor);
     GROUP_STYLE_WRITE_COLOR(obj, SelectedBoundaryColor);
+    GROUP_STYLE_WRITE_COLOR(obj, FontColor);
 
     GROUP_STYLE_WRITE_FLOAT(obj, PenWidth);
     GROUP_STYLE_WRITE_FLOAT(obj, HoveredPenWidth);
