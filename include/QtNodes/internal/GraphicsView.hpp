@@ -61,6 +61,9 @@ public Q_SLOTS:
 
     virtual void onCopySelectedObjects();
 
+    /// Puts the selected nodes into a new group. Does nothing when grouping is disabled.
+    virtual void onGroupSelectedObjects();
+
     virtual void onPasteObjects();
 
     void zoomFitAll();
@@ -100,6 +103,7 @@ private:
     QAction *_duplicateSelectionAction = nullptr;
     QAction *_copySelectionAction = nullptr;
     QAction *_pasteAction = nullptr;
+    QAction *_groupSelectionAction = nullptr;
 
     QPointF _clickPos;
     ScaleRange _scaleRange;

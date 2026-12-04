@@ -206,6 +206,7 @@ Default shortcuts (handled by ``GraphicsView``):
 - ``Ctrl+Shift+Z`` or ``Ctrl+Y`` -- Redo
 - ``Delete`` -- Delete selection (creates ``DeleteCommand``)
 - ``Ctrl+D`` -- Duplicate (creates ``CopyCommand`` and ``PasteCommand``)
+- ``Ctrl+G`` -- Group the selected nodes. It has no command, so it cannot be undone in 3.x.
 
 .. seealso::
 
