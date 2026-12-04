@@ -29,6 +29,20 @@
 
     "Opacity": 0.8
   },
+  "GroupStyle": {
+    "FillColor": [255, 255, 255, 16],
+    "HoveredFillColor": [255, 255, 255, 28],
+    "LockedFillColor": [255, 255, 255, 36],
+    "LockedHoveredFillColor": [255, 255, 255, 48],
+
+    "NormalBoundaryColor": [140, 140, 140],
+    "SelectedBoundaryColor": [255, 165, 0],
+
+    "PenWidth": 1.0,
+    "HoveredPenWidth": 1.5,
+
+    "CornerRadius": 3.0
+  },
   "ConnectionStyle": {
     "ConstructionColor": "gray",
     "NormalColor": "darkcyan",

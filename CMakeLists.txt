@@ -79,6 +79,7 @@ set(CPP_SOURCE_FILES
   src/Definitions.cpp
   src/GraphicsView.cpp
   src/GraphicsViewStyle.cpp
+  src/GroupStyle.cpp
   src/NodeConnectionInteraction.cpp
   src/NodeDelegateModel.cpp
   src/NodeDelegateModelRegistry.cpp
@@ -118,6 +119,7 @@ set(HPP_HEADER_FILES
   include/QtNodes/internal/Export.hpp
   include/QtNodes/internal/GraphicsView.hpp
   include/QtNodes/internal/GraphicsViewStyle.hpp
+  include/QtNodes/internal/GroupStyle.hpp
   include/QtNodes/internal/locateNode.hpp
   include/QtNodes/internal/NodeData.hpp
   include/QtNodes/internal/NodeDelegateModel.hpp

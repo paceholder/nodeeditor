@@ -2,10 +2,12 @@
 #include "BasicGraphicsScene.hpp"
 #include "NodeConnectionInteraction.hpp"
 #include "NodeGraphicsObject.hpp"
+#include "StyleCollection.hpp"
 #include "UndoCommands.hpp"
 #include <QGraphicsSceneMouseEvent>
 #include <QPainter>
 #include <QStyleOptionGraphicsItem>
+#include <algorithm>
 #include <QtNodes/DataFlowGraphModel>
 
 using QtNodes::BasicGraphicsScene;
@@ -37,7 +39,15 @@ GroupGraphicsObject::GroupGraphicsObject(BasicGraphicsScene &scene, NodeGroup &n
     , _group(nodeGroup)
     , _possibleChild(nullptr)
     , _locked(false)
+    , _style(StyleCollection::groupStyle())
 {
+    kUnlockedFillColor = _style.FillColor;
+    kUnlockedHoverColor = _style.HoveredFillColor;
+    kLockedFillColor = _style.LockedFillColor;
+    kLockedHoverColor = _style.LockedHoveredFillColor;
+    kSelectedBorderColor = _style.SelectedBoundaryColor;
+    kUnselectedBorderColor = _style.NormalBoundaryColor;
+
     setRect(0, 0, _defaultWidth, _defaultHeight);
 
     _lockedGraphicsItem = new IconGraphicsItem(_lockedIcon, this);
@@ -53,7 +63,7 @@ GroupGraphicsObject::GroupGraphicsObject(BasicGraphicsScene &scene, NodeGroup &n
     _currentFillColor = kUnlockedFillColor;
     _currentBorderColor = kUnselectedBorderColor;
 
-    _borderPen = QPen(_currentBorderColor, 1.0, Qt::PenStyle::DashLine);
+    _borderPen = QPen(_currentBorderColor, _style.PenWidth);
 
     setZValue(-_groupAreaZValue);
 
@@ -151,14 +161,15 @@ void GroupGraphicsObject::positionLockedIcon()
 {
     _lockedGraphicsItem->setPos(
         boundingRect().topRight()
-        + QPointF(-(_roundedBorderRadius + IconGraphicsItem::iconSize()), _roundedBorderRadius));
+        + QPointF(-(_iconOffset + IconGraphicsItem::iconSize()), _iconOffset));
     _unlockedGraphicsItem->setPos(
         boundingRect().topRight()
-        + QPointF(-(_roundedBorderRadius + IconGraphicsItem::iconSize()), _roundedBorderRadius));
+        + QPointF(-(_iconOffset + IconGraphicsItem::iconSize()), _iconOffset));
 }
 
 void GroupGraphicsObject::setHovered(bool hovered)
 {
+    _hovered = hovered;
     hovered ? setFillColor(locked() ? kLockedHoverColor : kUnlockedHoverColor)
             : setFillColor(locked() ? kLockedFillColor : kUnlockedFillColor);
 
@@ -250,7 +261,12 @@ void GroupGraphicsObject::paint(QPainter *painter,
     painter->setBrush(_currentFillColor);
 
     setBorderColor(isSelected() ? kSelectedBorderColor : kUnselectedBorderColor);
+    _borderPen.setWidthF(_hovered ? _style.HoveredPenWidth : _style.PenWidth);
     painter->setPen(_borderPen);
 
-    painter->drawRoundedRect(rect(), _roundedBorderRadius, _roundedBorderRadius);
+    // The pen is centered on the line. Draw inside the item, or the item clips half of it.
+    double const inset = std::max(_style.PenWidth, _style.HoveredPenWidth) / 2.0;
+    painter->drawRoundedRect(rect().adjusted(inset, inset, -inset, -inset),
+                             _style.CornerRadius,
+                             _style.CornerRadius);
 }

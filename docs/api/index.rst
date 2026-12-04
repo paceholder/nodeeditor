@@ -62,6 +62,8 @@ Quick Reference
      - Connection appearance settings
    * - ``GraphicsViewStyle``
      - Canvas appearance settings
+   * - ``GroupStyle``
+     - Node group appearance settings
 
 **Data Types**
 
@@ -130,6 +132,7 @@ All public headers are in ``QtNodes/``:
    #include <QtNodes/NodeStyle>
    #include <QtNodes/ConnectionStyle>
    #include <QtNodes/GraphicsViewStyle>
+   #include <QtNodes/GroupStyle>
 
    // Utilities
    #include <QtNodes/Definitions>
