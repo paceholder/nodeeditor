@@ -29,6 +29,7 @@ Apply styles to all new objects:
    #include <QtNodes/NodeStyle>
    #include <QtNodes/ConnectionStyle>
    #include <QtNodes/GraphicsViewStyle>
+   #include <QtNodes/GroupStyle>
 
    // From JSON string
    NodeStyle::setNodeStyle(R"({
@@ -201,7 +202,35 @@ one, a little stronger, and shows the closed padlock.
      }
    }
 
-The group name is drawn in ``FontColor`` at the top left of the box.
+.. list-table::
+   :widths: 35 65
+   :header-rows: 1
+
+   * - Property
+     - Description
+   * - ``FillColor``
+     - Fill of an open group
+   * - ``HoveredFillColor``
+     - Fill of an open group under the mouse
+   * - ``LockedFillColor``
+     - Fill of a locked group
+   * - ``LockedHoveredFillColor``
+     - Fill of a locked group under the mouse
+   * - ``NormalBoundaryColor``
+     - Border when not selected
+   * - ``SelectedBoundaryColor``
+     - Border when selected
+   * - ``FontColor``
+     - Group name and padlock
+   * - ``PenWidth``
+     - Border width
+   * - ``HoveredPenWidth``
+     - Border width under the mouse
+   * - ``CornerRadius``
+     - Radius of the box corners. ``DefaultNodePainter`` draws nodes with a radius of 3
+
+The group name is drawn at the top left of the box and the padlock at the top right. The
+padlock shows the lock state. Double-click on a group locks or unlocks it.
 
 A color is ``[r, g, b]``, ``[r, g, b, a]`` or a color name. The fills are translucent, so the
 alpha value matters. A key that is missing from the JSON keeps its default.
@@ -212,6 +241,17 @@ load a graph:
 .. code-block:: cpp
 
    GroupStyle::setGroupStyle(R"({"GroupStyle": {"CornerRadius": 8}})");
+
+To change one value, copy the current style, change it and set it again, as for the node
+style:
+
+.. code-block:: cpp
+
+   GroupStyle style = StyleCollection::groupStyle();
+   style.FillColor = QColor(80, 120, 200, 30);
+   StyleCollection::setGroupStyle(style);
+
+The style is global. A single group cannot have its own style.
 
 ConnectionStyle
 ---------------
@@ -343,7 +383,8 @@ Load styles from external JSON:
 
        NodeStyle::setNodeStyle(json);
        ConnectionStyle::setConnectionStyle(json);
-       GraphicsViewStyle::setGraphicsViewStyle(json);
+       GraphicsViewStyle::setStyle(json);
+       GroupStyle::setGroupStyle(json);
    }
 
 Example Style File
@@ -377,6 +418,12 @@ Complete style file (``my_style.json``):
        "SelectedColor": [255, 180, 0],
        "LineWidth": 2.5,
        "UseDataDefinedColors": true
+     },
+     "GroupStyle": {
+       "FillColor": [255, 255, 255, 12],
+       "NormalBoundaryColor": [100, 100, 100],
+       "SelectedBoundaryColor": [255, 180, 0],
+       "FontColor": [200, 200, 200]
      }
    }
 
