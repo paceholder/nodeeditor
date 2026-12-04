@@ -135,8 +135,8 @@ public:
     bool locked() const;
 
     /**
-   * @brief Updates the position of the group's padlock icon to
-   * the top-right corner.
+   * @brief Repaints the padlock icon of the group. The icon is drawn in the
+   * top-right corner of the box, so it follows the box by itself.
    */
     void positionLockedIcon();
 
@@ -232,12 +232,6 @@ private:
    * @brief _group Reference to the group instance that corresponds to this object.
    */
     NodeGroup &_group;
-
-    IconGraphicsItem *_lockedGraphicsItem;
-    IconGraphicsItem *_unlockedGraphicsItem;
-
-    QPixmap _lockedIcon{QStringLiteral("://padlock-lock.png")};
-    QPixmap _unlockedIcon{QStringLiteral("://padlock-unlock.png")};
 
     /**
    * @brief _possibleChild Pointer that temporarily is set to an existing node when

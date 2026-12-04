@@ -6,6 +6,7 @@
 #include "ConnectionGraphicsObject.hpp"
 #include "ConnectionIdUtils.hpp"
 #include "DataFlowGraphModel.hpp"
+#include "LucideIcons.hpp"
 #include "NodeDelegateModel.hpp"
 #include "NodeGraphicsObject.hpp"
 #include "NodeState.hpp"
@@ -380,9 +381,15 @@ void DefaultNodePainter::drawResizeRect(QPainter *painter, NodeGraphicsObject &n
     AbstractNodeGeometry &geometry = ngo.nodeScene()->nodeGeometry();
 
     if (model.nodeFlags(nodeId) & NodeFlag::Resizable) {
-        painter->setBrush(Qt::gray);
+        // The icon content covers 8 to 21 of the 24 units. Its center is at 14.5 units.
+        // Put that center on the center of the handle rect, which is the hit area.
+        double const side = 14.0;
+        QPointF const center = QRectF(geometry.resizeHandleRect(nodeId)).center();
+        QRectF const iconRect(center - QPointF(1, 1) * (14.5 / 24.0 * side), QSizeF(side, side));
 
-        painter->drawEllipse(geometry.resizeHandleRect(nodeId));
+        QJsonDocument json = QJsonDocument::fromVariant(model.nodeData(nodeId, NodeRole::Style));
+        NodeStyle const nodeStyle(json.object());
+        lucide::paintHandleBottomRight(painter, iconRect, nodeStyle.FontColorFaded);
     }
 }
 

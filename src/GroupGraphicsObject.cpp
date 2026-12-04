@@ -1,5 +1,6 @@
 #include "GroupGraphicsObject.hpp"
 #include "BasicGraphicsScene.hpp"
+#include "LucideIcons.hpp"
 #include "NodeConnectionInteraction.hpp"
 #include "NodeGraphicsObject.hpp"
 #include "StyleCollection.hpp"
@@ -50,9 +51,6 @@ GroupGraphicsObject::GroupGraphicsObject(BasicGraphicsScene &scene, NodeGroup &n
     kUnselectedBorderColor = _style.NormalBoundaryColor;
 
     setRect(0, 0, _defaultWidth, _defaultHeight);
-
-    _lockedGraphicsItem = new IconGraphicsItem(_lockedIcon, this);
-    _unlockedGraphicsItem = new IconGraphicsItem(_unlockedIcon, this);
 
     _scene.addItem(this);
 
@@ -146,8 +144,6 @@ void GroupGraphicsObject::lock(bool locked)
     for (auto &node : _group.childNodes()) {
         node->lock(locked);
     }
-    _lockedGraphicsItem->setVisible(locked);
-    _unlockedGraphicsItem->setVisible(!locked);
     setFillColor(locked ? kLockedFillColor : kUnlockedFillColor);
     _locked = locked;
     setZValue(locked ? _groupAreaZValue : -_groupAreaZValue);
@@ -160,12 +156,7 @@ bool GroupGraphicsObject::locked() const
 
 void GroupGraphicsObject::positionLockedIcon()
 {
-    _lockedGraphicsItem->setPos(
-        boundingRect().topRight()
-        + QPointF(-(_iconOffset + IconGraphicsItem::iconSize()), _iconOffset));
-    _unlockedGraphicsItem->setPos(
-        boundingRect().topRight()
-        + QPointF(-(_iconOffset + IconGraphicsItem::iconSize()), _iconOffset));
+    update();
 }
 
 void GroupGraphicsObject::setHovered(bool hovered)
@@ -272,6 +263,15 @@ void GroupGraphicsObject::paint(QPainter *painter,
                              _style.CornerRadius);
 
     // The name sits in the top margin, left of the lock icon.
+    // The icon is small and thin, like the border of a node. It sits at the right end of the
+    // slot and is centered on the name.
+    double const lockSize = 16.0;
+    QRectF const iconRect(rect().right() - _iconOffset - lockSize,
+                          rect().top() + _iconOffset + (IconGraphicsItem::iconSize() - lockSize) / 2,
+                          lockSize,
+                          lockSize);
+    QtNodes::lucide::paintLock(painter, iconRect, _locked, _style.FontColor, 1.5);
+
     double const gap = 6.0;
     QRectF const nameRect(rect().left() + _groupBorderX,
                           rect().top() + _iconOffset,

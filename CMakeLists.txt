@@ -80,6 +80,7 @@ set(CPP_SOURCE_FILES
   src/GraphicsView.cpp
   src/GraphicsViewStyle.cpp
   src/GroupStyle.cpp
+  src/LucideIcons.cpp
   src/NodeConnectionInteraction.cpp
   src/NodeDelegateModel.cpp
   src/NodeDelegateModelRegistry.cpp

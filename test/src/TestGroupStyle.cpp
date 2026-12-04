@@ -7,6 +7,13 @@
 #include <QtNodes/internal/GroupGraphicsObject.hpp>
 #include <QtNodes/internal/NodeGroup.hpp>
 
+#include "TestDelegateModels.hpp"
+
+#include <QtNodes/DataFlowGraphModel>
+#include <QtNodes/NodeDelegateModelRegistry>
+#include <QtNodes/NodeStyle>
+#include <QtNodes/internal/NodeGraphicsObject.hpp>
+
 #include <catch2/catch.hpp>
 
 #include <QImage>
@@ -17,6 +24,7 @@ using QtNodes::BasicGraphicsScene;
 using QtNodes::GroupStyle;
 using QtNodes::NodeGraphicsObject;
 using QtNodes::NodeId;
+using QtNodes::NodeRole;
 using QtNodes::StyleCollection;
 
 namespace {
@@ -35,6 +43,21 @@ std::shared_ptr<QtNodes::NodeGroup> makeGroup(TestGraphModel &model,
     std::vector<NodeGraphicsObject *> nodes{scene.nodeGraphicsObject(a)};
     return scene.createGroup(nodes, "Group").lock();
 }
+
+class ResizableNode : public StubDelegateModel
+{
+public:
+    ResizableNode()
+        : StubDelegateModel(QStringLiteral("ResizableNode"), QStringLiteral("Resizable"))
+    {
+        // The color of the resize handle.
+        QtNodes::NodeStyle style = nodeStyle();
+        style.FontColorFaded = QColor(255, 0, 255);
+        setNodeStyle(style);
+    }
+
+    bool resizable() const override { return true; }
+};
 
 } // namespace
 
@@ -203,4 +226,94 @@ TEST_CASE("A group draws its name in the font color of the style", "[style][grou
 
     CHECK(countMagentaPixels(QColor(255, 0, 0)) == 0);
     CHECK(countMagentaPixels(QColor(255, 0, 255)) > 0);
+}
+
+TEST_CASE("A group draws a padlock in the font color and the padlock shows the lock state",
+          "[style][group]")
+{
+    auto app = applicationSetup();
+    GroupStyleGuard guard;
+
+    GroupStyle style;
+    style.FontColor = QColor(255, 0, 255);
+    StyleCollection::setGroupStyle(style);
+
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    auto group = makeGroup(model, scene);
+    REQUIRE(group);
+    auto &box = group->groupGraphicsObject();
+
+    // The padlock is in the top right 50 by 50 pixels. The name is further left.
+    auto const padlockImage = [&](bool locked) {
+        box.lock(locked);
+        QRectF const source = box.sceneBoundingRect();
+        QImage image(source.size().toSize(), QImage::Format_ARGB32);
+        image.fill(Qt::black);
+        QPainter painter(&image);
+        scene.render(&painter, QRectF(image.rect()), source);
+        painter.end();
+        return image.copy(image.width() - 50, 0, 50, 50);
+    };
+
+    QImage const locked = padlockImage(true);
+    QImage const unlocked = padlockImage(false);
+
+    auto const hasMagenta = [](QImage const &image) {
+        for (int y = 0; y < image.height(); ++y)
+            for (int x = 0; x < image.width(); ++x)
+                if (image.pixelColor(x, y).red() > 128 && image.pixelColor(x, y).blue() > 128
+                    && image.pixelColor(x, y).green() < 128)
+                    return true;
+        return false;
+    };
+
+    CHECK(hasMagenta(locked));
+    CHECK(hasMagenta(unlocked));
+    CHECK(locked != unlocked);
+}
+
+TEST_CASE("A resizable node draws a corner handle of two lines, not a dot", "[style][node]")
+{
+    auto app = applicationSetup();
+    GroupStyleGuard guard;
+
+    auto registry = std::make_shared<QtNodes::NodeDelegateModelRegistry>();
+    registry->registerModel([] { return std::make_unique<ResizableNode>(); }, "Test");
+    QtNodes::DataFlowGraphModel model(registry);
+    BasicGraphicsScene scene(model);
+
+    NodeId const id = model.addNode(QStringLiteral("ResizableNode"));
+    auto *node = scene.nodeGraphicsObject(id);
+    REQUIRE(node != nullptr);
+    node->setOpacity(1.0);
+
+    QRectF const source = node->sceneBoundingRect();
+    int const zoom = 4;
+    QImage image((source.size() * zoom).toSize(), QImage::Format_ARGB32);
+    image.fill(Qt::black);
+    QPainter painter(&image);
+    scene.render(&painter, QRectF(image.rect()), source);
+    painter.end();
+
+    QRectF const handle = scene.nodeGeometry().resizeHandleRect(id);
+    QRectF const area = node->mapRectToScene(handle);
+    int magenta = 0;
+    int total = 0;
+    for (int y = int((area.top() - source.top()) * zoom);
+         y < int((area.bottom() - source.top()) * zoom);
+         ++y) {
+        for (int x = int((area.left() - source.left()) * zoom);
+             x < int((area.right() - source.left()) * zoom);
+             ++x) {
+            ++total;
+            if (image.pixelColor(x, y).red() > 128 && image.pixelColor(x, y).blue() > 128
+                && image.pixelColor(x, y).green() < 128)
+                ++magenta;
+        }
+    }
+
+    CHECK(magenta > 0);
+    // A filled dot covers about 78 percent of its square. Two thin lines cover far less.
+    CHECK(magenta < total / 2);
 }
