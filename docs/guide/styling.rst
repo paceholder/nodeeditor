@@ -194,11 +194,14 @@ one, a little stronger, and shows the closed padlock.
        "LockedHoveredFillColor": [255, 255, 255, 48],
        "NormalBoundaryColor": [140, 140, 140],
        "SelectedBoundaryColor": [255, 165, 0],
+       "FontColor": [220, 220, 220],
        "PenWidth": 1.0,
        "HoveredPenWidth": 1.5,
        "CornerRadius": 3.0
      }
    }
+
+The group name is drawn in ``FontColor`` at the top left of the box.
 
 A color is ``[r, g, b]``, ``[r, g, b, a]`` or a color name. The fills are translucent, so the
 alpha value matters. A key that is missing from the JSON keeps its default.

@@ -39,6 +39,9 @@ public:
     QColor NormalBoundaryColor{140, 140, 140};
     QColor SelectedBoundaryColor{255, 165, 0};
 
+    /// Color of the group name.
+    QColor FontColor{220, 220, 220};
+
     float PenWidth{1.0f};
     float HoveredPenWidth{1.5f};
 

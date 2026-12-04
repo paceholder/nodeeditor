@@ -5,6 +5,7 @@
 #include "StyleCollection.hpp"
 #include "UndoCommands.hpp"
 #include <QGraphicsSceneMouseEvent>
+#include <QFontMetricsF>
 #include <QPainter>
 #include <QStyleOptionGraphicsItem>
 #include <algorithm>
@@ -269,4 +270,19 @@ void GroupGraphicsObject::paint(QPainter *painter,
     painter->drawRoundedRect(rect().adjusted(inset, inset, -inset, -inset),
                              _style.CornerRadius,
                              _style.CornerRadius);
+
+    // The name sits in the top margin, left of the lock icon.
+    double const gap = 6.0;
+    QRectF const nameRect(rect().left() + _groupBorderX,
+                          rect().top() + _iconOffset,
+                          rect().width() - _groupBorderX - _iconOffset - IconGraphicsItem::iconSize()
+                              - gap,
+                          IconGraphicsItem::iconSize());
+    if (nameRect.width() > 0.0) {
+        painter->setPen(_style.FontColor);
+        QFontMetricsF const metrics(painter->font());
+        painter->drawText(nameRect,
+                          Qt::AlignLeft | Qt::AlignVCenter,
+                          metrics.elidedText(_group.name(), Qt::ElideRight, nameRect.width()));
+    }
 }
