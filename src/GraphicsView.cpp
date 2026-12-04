@@ -43,6 +43,7 @@ GraphicsView::GraphicsView(QWidget *parent)
     , _duplicateSelectionAction(Q_NULLPTR)
     , _copySelectionAction(Q_NULLPTR)
     , _pasteAction(Q_NULLPTR)
+    , _groupSelectionAction(Q_NULLPTR)
 {
     setDragMode(QGraphicsView::ScrollHandDrag);
     setRenderHint(QPainter::Antialiasing);
@@ -107,12 +108,14 @@ void GraphicsView::setScene(BasicGraphicsScene *scene)
         delete _duplicateSelectionAction;
         delete _copySelectionAction;
         delete _pasteAction;
+        delete _groupSelectionAction;
         _clearSelectionAction = nullptr;
         _deleteSelectionAction = nullptr;
         _cutSelectionAction = nullptr;
         _duplicateSelectionAction = nullptr;
         _copySelectionAction = nullptr;
         _pasteAction = nullptr;
+        _groupSelectionAction = nullptr;
         return;
     }
 
@@ -193,6 +196,20 @@ void GraphicsView::setScene(BasicGraphicsScene *scene)
         connect(_pasteAction, &QAction::triggered, this, &GraphicsView::onPasteObjects);
 
         addAction(_pasteAction);
+    }
+
+    {
+        delete _groupSelectionAction;
+        _groupSelectionAction = new QAction(QStringLiteral("Group Selection"), this);
+        _groupSelectionAction->setShortcutContext(Qt::ShortcutContext::WidgetShortcut);
+        _groupSelectionAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_G));
+        _groupSelectionAction->setAutoRepeat(false);
+        connect(_groupSelectionAction,
+                &QAction::triggered,
+                this,
+                &GraphicsView::onGroupSelectedObjects);
+
+        addAction(_groupSelectionAction);
     }
 
     auto undoAction = scene->undoStack().createUndoAction(this, tr("&Undo"));
@@ -366,6 +383,14 @@ void GraphicsView::onDuplicateSelectedObjects()
 
     nodeScene()->undoStack().push(new CopyCommand(nodeScene()));
     nodeScene()->undoStack().push(new PasteCommand(nodeScene(), pastePosition));
+}
+
+void GraphicsView::onGroupSelectedObjects()
+{
+    if (!nodeScene())
+        return;
+
+    nodeScene()->createGroupFromSelection();
 }
 
 void GraphicsView::onCopySelectedObjects()

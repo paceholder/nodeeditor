@@ -303,6 +303,8 @@ Node Groups
    Call ``BasicGraphicsScene::setGroupingEnabled(true)`` to enable groups. Groups have known
    limits in 3.x, for example group changes cannot be undone. See :doc:`../migration/v3-to-v4`.
 
+Select nodes and press ``Ctrl+G`` or use "Create group from selection" in the context menu.
+
 .. seealso::
 
    - ``examples/dynamic_ports/`` -- Dynamic port example

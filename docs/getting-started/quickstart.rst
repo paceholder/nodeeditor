@@ -163,6 +163,7 @@ Interacting with Your Graph
 - ``Ctrl+Z`` -- Undo
 - ``Ctrl+Shift+Z`` -- Redo
 - ``Ctrl+D`` -- Duplicate selection
+- ``Ctrl+G`` -- Group the selected nodes (when grouping is enabled)
 
 What's Next?
 ------------
