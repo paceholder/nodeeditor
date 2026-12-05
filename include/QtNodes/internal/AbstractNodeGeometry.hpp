@@ -60,12 +60,24 @@ public:
 
     /**
    * Defines where to start drawing the label. The point corresponds to a font
-   * baseline.
+   * baseline. The default node painter draws the label there, and the label editor
+   * opens over it.
    */
     virtual QPointF labelPosition(NodeId const nodeId) const = 0;
 
     /// Caption rect is needed for estimating the total node size.
     virtual QRectF labelRect(NodeId const nodeId) const = 0;
+
+    /**
+   * The view calls this when it opens or closes the label editor of a node.
+   * A geometry may reserve room for the label while the editor is open, also when the
+   * label is empty. The default does nothing.
+   */
+    virtual void setLabelEditing(NodeId const nodeId, bool const editing)
+    {
+        Q_UNUSED(nodeId);
+        Q_UNUSED(editing);
+    }
 
     /// Position for an embedded widget. Return any value if you don't embed.
     virtual QPointF widgetPosition(NodeId const nodeId) const = 0;

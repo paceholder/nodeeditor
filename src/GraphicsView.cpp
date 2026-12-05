@@ -430,6 +430,7 @@ void GraphicsView::keyPressEvent(QKeyEvent *event)
 
                     connect(_labelEdit, &QLineEdit::editingFinished, [this]() {
                         if (_editingNodeId != InvalidNodeId) {
+                            nodeScene()->nodeGeometry().setLabelEditing(_editingNodeId, false);
                             nodeScene()->graphModel().setNodeData(_editingNodeId,
                                                                   NodeRole::LabelVisible,
                                                                   true);
@@ -445,12 +446,22 @@ void GraphicsView::keyPressEvent(QKeyEvent *event)
 
                 _editingNodeId = ngo->nodeId();
 
+                // The node makes room for the label while the editor is open.
+                sc->nodeGeometry().setLabelEditing(_editingNodeId, true);
                 sc->graphModel().setNodeData(_editingNodeId, NodeRole::LabelVisible, true);
 
                 AbstractNodeGeometry &geom = sc->nodeGeometry();
-                QPointF labelPos = geom.labelPosition(_editingNodeId);
-                QPointF scenePos = ngo->mapToScene(labelPos);
                 QSize sz = _labelEdit->sizeHint();
+
+                // The label position is the baseline start of the text. The label rect is
+                // measured from the baseline, so its center is the center of the text.
+                // An empty label has no rect. Put the editor on the line above the baseline.
+                QPointF labelPos = geom.labelPosition(_editingNodeId);
+                QRectF const labelRect = geom.labelRect(_editingNodeId);
+                QPointF const center = labelRect.isNull()
+                                           ? labelPos - QPointF(0, sz.height() / 2.0)
+                                           : labelPos + labelRect.center();
+                QPointF scenePos = ngo->mapToScene(center);
                 QPoint viewPos = mapFromScene(scenePos);
                 _labelEdit->move(viewPos.x() - sz.width() / 2, viewPos.y() - sz.height() / 2);
                 bool visible

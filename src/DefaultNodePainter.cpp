@@ -267,12 +267,12 @@ void DefaultNodePainter::drawNodeCaption(QPainter *painter, NodeGraphicsObject &
     if (!model.nodeData(nodeId, NodeRole::CaptionVisible).toBool())
         return;
 
-    QString const nickname = model.nodeData(nodeId, NodeRole::Label).toString();
     QString const name = model.nodeData(nodeId, NodeRole::Caption).toString();
 
     QFont f = painter->font();
-    f.setBold(nickname.isEmpty());
-    f.setItalic(!nickname.isEmpty());
+    // The caption looks the same with or without a label.
+    f.setBold(true);
+    f.setItalic(false);
 
     QFontMetricsF metrics(f);
 
@@ -306,21 +306,13 @@ void DefaultNodePainter::drawNodeLabel(QPainter *painter, NodeGraphicsObject &ng
 
     QString const nickname = model.nodeData(nodeId, NodeRole::Label).toString();
 
+    // The label is the second line, in the regular weight.
     QFont f = painter->font();
-    f.setBold(true);
+    f.setBold(false);
     f.setItalic(false);
 
-    QFontMetricsF metrics(f);
-
-    QRectF bounding = metrics.boundingRect(nickname);
-    QRectF capRect = geometry.captionRect(nodeId);
-    QPointF capPos = geometry.captionPosition(nodeId);
-    double centerX = capPos.x() + capRect.width() / 2.0;
-
-    double textHeight = metrics.height();
-    double y = capPos.y() - textHeight - 2.0;
-
-    QPointF position(centerX - bounding.width() / 2.0, y);
+    // Like the caption, the label is drawn where the geometry says.
+    QPointF const position = geometry.labelPosition(nodeId);
 
     QJsonDocument json = QJsonDocument::fromVariant(model.nodeData(nodeId, NodeRole::Style));
     NodeStyle nodeStyle(json.object());
@@ -328,9 +320,6 @@ void DefaultNodePainter::drawNodeLabel(QPainter *painter, NodeGraphicsObject &ng
     painter->setFont(f);
     painter->setPen(nodeStyle.FontColor);
     painter->drawText(position, nickname);
-
-    f.setBold(false);
-    painter->setFont(f);
 }
 
 void DefaultNodePainter::drawEntryLabels(QPainter *painter, NodeGraphicsObject &ngo) const
