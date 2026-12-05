@@ -1,5 +1,7 @@
 #pragma once
 
+#include <unordered_set>
+
 #include "AbstractNodeGeometry.hpp"
 
 #include <QtGui/QFontMetrics>
@@ -37,6 +39,8 @@ public:
 
     QRectF labelRect(NodeId const nodeId) const override;
 
+    void setLabelEditing(NodeId const nodeId, bool const editing) override;
+
     QPointF widgetPosition(NodeId const nodeId) const override;
 
     QRect resizeHandleRect(NodeId const nodeId) const override;
@@ -61,8 +65,12 @@ private:
 
     mutable unsigned int _portSize;
     unsigned int _portSpacing;
+    /// Space between the baseline of the label and the top of the caption.
+    static constexpr double _labelGap = 2.0;
     mutable QFontMetrics _fontMetrics;
     mutable QFontMetrics _boldFontMetrics;
+    /// Nodes whose label editor is open. They reserve a line for an empty label.
+    std::unordered_set<NodeId> _labelEditing;
 };
 
 } // namespace QtNodes

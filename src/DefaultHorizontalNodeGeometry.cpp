@@ -191,31 +191,33 @@ QRectF DefaultHorizontalNodeGeometry::labelRect(NodeId const nodeId) const
 
     QString nickname = _graphModel.nodeData<QString>(nodeId, NodeRole::Label);
 
-    QRectF nickRect = _boldFontMetrics.boundingRect(nickname);
+    // An empty label takes no room, except while its editor is open.
+    if (nickname.isEmpty()) {
+        if (_labelEditing.count(nodeId) == 0)
+            return QRectF();
 
-    nickRect.setWidth(nickRect.width() * 0.5);
-    nickRect.setHeight(nickRect.height() * 0.5);
+        return QRectF(0.0, -_fontMetrics.ascent(), 0.0, _fontMetrics.height());
+    }
 
-    return nickRect;
+    return _fontMetrics.boundingRect(nickname);
+}
+
+void DefaultHorizontalNodeGeometry::setLabelEditing(NodeId const nodeId, bool const editing)
+{
+    if (editing)
+        _labelEditing.insert(nodeId);
+    else
+        _labelEditing.erase(nodeId);
 }
 
 QPointF DefaultHorizontalNodeGeometry::labelPosition(NodeId const nodeId) const
 {
-    QRectF cap = captionRect(nodeId);
-    QRectF lbl = labelRect(nodeId);
+    // The label is centered on the caption and sits right above it. A hidden caption has no
+    // height, and the label sits where the caption would start.
+    QPointF const caption = captionPosition(nodeId);
 
-    double y = 0.5 * _portSpacing + cap.height();
-    y += _portSpacing / 2.0 + lbl.height();
-
-    if (!_graphModel.nodeData<bool>(nodeId, NodeRole::CaptionVisible)) {
-        return QPointF(captionPosition(nodeId).x()
-                           + 0.5 * (captionRect(nodeId).width() - 2 * labelRect(nodeId).width()),
-                       y);
-    }
-
-    return QPointF(captionPosition(nodeId).x()
-                       + 0.5 * (captionRect(nodeId).width() - 2 * labelRect(nodeId).width()),
-                   0.5 * _portSpacing + captionRect(nodeId).height());
+    return QPointF(caption.x() + 0.5 * (captionRect(nodeId).width() - labelRect(nodeId).width()),
+                   caption.y() - captionRect(nodeId).height() - _labelGap);
 }
 
 QPointF DefaultHorizontalNodeGeometry::widgetPosition(NodeId const nodeId) const

@@ -189,21 +189,22 @@ QPointF DefaultVerticalNodeGeometry::captionPosition(NodeId const nodeId) const
 
     auto rect = captionRect(nodeId);
 
+    // The label is drawn above the caption. Make room for it, as recomputeSize() does.
+    QRectF const lblRect = labelRect(nodeId);
+    if (!lblRect.isNull())
+        step += lblRect.height() + _portSpacing / 2;
+
     return QPointF(0.5 * (size.width() - rect.width()), step + rect.height());
 }
 
 QPointF DefaultVerticalNodeGeometry::labelPosition(const NodeId nodeId) const
 {
-    QSize size = _graphModel.nodeData<QSize>(nodeId, NodeRole::Size);
+    // The label is centered on the caption and sits right above it. A hidden caption has no
+    // height, and the label sits where the caption would start.
+    QPointF const caption = captionPosition(nodeId);
 
-    QRectF rect = labelRect(nodeId);
-
-    unsigned int step = portCaptionsHeight(nodeId, PortType::In);
-    step += _portSpacing;
-    step += captionRect(nodeId).height();
-    step += _portSpacing / 2;
-
-    return QPointF(0.5 * (size.width() - rect.width()), step + rect.height());
+    return QPointF(caption.x() + 0.5 * (captionRect(nodeId).width() - labelRect(nodeId).width()),
+                   caption.y() - captionRect(nodeId).height() - _labelGap);
 }
 
 QRectF DefaultVerticalNodeGeometry::labelRect(NodeId const nodeId) const
@@ -213,11 +214,23 @@ QRectF DefaultVerticalNodeGeometry::labelRect(NodeId const nodeId) const
 
     QString nickname = _graphModel.nodeData<QString>(nodeId, NodeRole::Label);
 
-    QRectF rect = _boldFontMetrics.boundingRect(nickname);
-    rect.setWidth(rect.width() * 0.5);
-    rect.setHeight(rect.height() * 0.5);
+    // An empty label takes no room, except while its editor is open.
+    if (nickname.isEmpty()) {
+        if (_labelEditing.count(nodeId) == 0)
+            return QRectF();
 
-    return rect;
+        return QRectF(0.0, -_fontMetrics.ascent(), 0.0, _fontMetrics.height());
+    }
+
+    return _fontMetrics.boundingRect(nickname);
+}
+
+void DefaultVerticalNodeGeometry::setLabelEditing(NodeId const nodeId, bool const editing)
+{
+    if (editing)
+        _labelEditing.insert(nodeId);
+    else
+        _labelEditing.erase(nodeId);
 }
 
 QPointF DefaultVerticalNodeGeometry::widgetPosition(NodeId const nodeId) const
