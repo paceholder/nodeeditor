@@ -61,6 +61,8 @@ private:
 
     mutable unsigned int _portSize;
     unsigned int _portSpacing;
+    /// Space between the baseline of the label and the top of the caption.
+    static constexpr double _labelGap = 2.0;
     mutable QFontMetrics _fontMetrics;
     mutable QFontMetrics _boldFontMetrics;
 };
