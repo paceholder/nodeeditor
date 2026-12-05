@@ -261,7 +261,7 @@ apart. The label is stored per node, so two nodes of one type can have different
        bool labelEditable() const override { return true; }
    };
 
-To edit the label, select a node and press ``F2``. A line edit opens over the label.
+To edit the label, select a node and press ``F2``. A line edit opens over the caption.
 ``Enter`` or a click elsewhere saves it. The label can have 32 characters. The editor opens
 only for a node whose ``labelEditable()`` is true, and it also turns the label on.
 Code can read and write the label with ``NodeRole::Label`` and ``NodeRole::LabelVisible``.

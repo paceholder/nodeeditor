@@ -60,7 +60,7 @@ public:
 
     /**
    * Defines where to start drawing the label. The point corresponds to a font
-   * baseline.
+   * baseline. The default node painter draws the label there.
    */
     virtual QPointF labelPosition(NodeId const nodeId) const = 0;
 

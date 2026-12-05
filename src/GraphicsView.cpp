@@ -473,9 +473,16 @@ void GraphicsView::keyPressEvent(QKeyEvent *event)
                 sc->graphModel().setNodeData(_editingNodeId, NodeRole::LabelVisible, true);
 
                 AbstractNodeGeometry &geom = sc->nodeGeometry();
-                QPointF labelPos = geom.labelPosition(_editingNodeId);
-                QPointF scenePos = ngo->mapToScene(labelPos);
                 QSize sz = _labelEdit->sizeHint();
+
+                // The editor covers the caption, like an in-place rename. The caption rect is
+                // measured from the baseline, so its center is the center of the text.
+                QPointF const captionPos = geom.captionPosition(_editingNodeId);
+                QRectF const captionRect = geom.captionRect(_editingNodeId);
+                QPointF const center = captionRect.isNull()
+                                           ? captionPos - QPointF(0, sz.height() / 2.0)
+                                           : captionPos + captionRect.center();
+                QPointF scenePos = ngo->mapToScene(center);
                 QPoint viewPos = mapFromScene(scenePos);
                 _labelEdit->move(viewPos.x() - sz.width() / 2, viewPos.y() - sz.height() / 2);
                 bool visible
