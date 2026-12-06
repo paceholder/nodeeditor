@@ -13,6 +13,8 @@
 
 #include <QTest>
 #include <QSignalSpy>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QGraphicsSceneMouseEvent>
 #include <QMouseEvent>
 #include <QApplication>
@@ -292,4 +294,36 @@ TEST_CASE("Deleting a DataFlowGraphicsScene disconnects it from the model that o
     delete scene;
 
     CHECK_FALSE(model.hasInPortDataListener());
+}
+
+TEST_CASE("Data Flow - A connection that exists is not created a second time",
+          "[dataflow][connections]")
+{
+    auto app = applicationSetup();
+
+    DataFlowGraphModel model(createTestRegistry());
+    QtNodes::NodeId const source = model.addNode(TestSourceNode::Name());
+    QtNodes::NodeId const display = model.addNode(TestDisplayNode::Name());
+    QtNodes::ConnectionId const connection{source, 0, display, 0};
+
+    QSignalSpy created(&model, &DataFlowGraphModel::connectionCreated);
+
+    model.addConnection(connection);
+    model.addConnection(connection);
+
+    CHECK(created.count() == 1);
+    CHECK(model.allConnectionIds(display).size() == 1);
+
+    // A saved file with the same connection twice behaves the same way.
+    QJsonObject json = model.save();
+    QJsonArray connections = json["connections"].toArray();
+    REQUIRE(connections.size() == 1);
+    connections.append(connections.at(0));
+    json["connections"] = connections;
+
+    DataFlowGraphModel loaded(createTestRegistry());
+    QSignalSpy loadedCreated(&loaded, &DataFlowGraphModel::connectionCreated);
+    loaded.load(json);
+
+    CHECK(loadedCreated.count() == 1);
 }

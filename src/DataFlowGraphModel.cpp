@@ -3,6 +3,7 @@
 #include "ConnectionIdHash.hpp"
 #include "Definitions.hpp"
 
+#include <QDebug>
 #include <QJsonArray>
 
 #include <stack>
@@ -202,7 +203,14 @@ bool DataFlowGraphModel::connectionPossible(ConnectionId const connectionId) con
 
 void DataFlowGraphModel::addConnection(ConnectionId const connectionId)
 {
-    _connectivity.insert(connectionId);
+    // A connection that exists is not added again. Otherwise the connection would be created
+    // and the data sent again, for example for a duplicate entry in a loaded file.
+    if (!_connectivity.insert(connectionId).second) {
+        qWarning() << "DataFlowGraphModel::addConnection: the connection already exists, ignored:"
+                   << connectionId.outNodeId << connectionId.outPortIndex << "->"
+                   << connectionId.inNodeId << connectionId.inPortIndex;
+        return;
+    }
 
     sendConnectionCreation(connectionId);
 
