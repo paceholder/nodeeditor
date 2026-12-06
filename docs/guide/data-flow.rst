@@ -413,6 +413,10 @@ The ``_stateMessage`` is displayed as a **tooltip** when hovering over the node.
        // Process data...
    }
 
+``DataFlowGraphicsScene`` updates the node after ``setInData()`` returns, so the example
+needs no ``requestNodeUpdate()``. ``setValidationState()`` only stores the state. If you call
+it from somewhere else, for example a timer, emit ``requestNodeUpdate()`` after it.
+
 Processing Status
 -----------------
 
@@ -450,6 +454,7 @@ appears at the node's corner indicating the current state:
    void MyNode::compute()
    {
        setNodeProcessingStatus(NodeProcessingStatus::Processing);
+       emit requestNodeUpdate(); // repaint the node with the new icon
 
        // Start async computation...
        QFuture<Result> future = QtConcurrent::run([this]() {
@@ -460,9 +465,14 @@ appears at the node's corner indicating the current state:
        watcher.setFuture(future);
        connect(&watcher, &QFutureWatcher::finished, [this]() {
            setNodeProcessingStatus(NodeProcessingStatus::Updated);
+           emit requestNodeUpdate();
            emit dataUpdated(0);
        });
    }
+
+``setNodeProcessingStatus()`` only stores the status. The node shows the new icon after
+``requestNodeUpdate()``. The ``dataUpdated`` signal sends data to the connected nodes, and it
+does not repaint this node.
 
 Type Compatibility
 ------------------
