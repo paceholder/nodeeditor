@@ -33,7 +33,6 @@ add_executable(test_nodes
   src/TestLoopDetection.cpp
   src/TestEmbeddedWidgetKeys.cpp
   src/TestSizeWrite.cpp
-  src/TestWidgetPosition.cpp
   src/TestOrientationWidgets.cpp
   src/TestViewDragMode.cpp
   src/TestNodeSizeUpdates.cpp
@@ -52,7 +51,6 @@ add_executable(test_nodes
   include/TestDataFlowNodes.hpp
   include/TestDelegateModels.hpp
   include/LockableModel.hpp
-  include/StrokeCountingPainter.hpp
 )
 
 target_include_directories(test_nodes

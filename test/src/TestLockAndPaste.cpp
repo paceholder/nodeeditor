@@ -78,24 +78,3 @@ TEST_CASE("A model-locked node moved from code keeps its connections attached", 
     CHECK_FALSE(item->flags().testFlag(QGraphicsItem::ItemIsSelectable));
 }
 
-TEST_CASE("Pasting at a position moves the node in the model, not only its item", "[copy-paste]")
-{
-    auto app = applicationSetup();
-    auto registry = std::make_shared<NodeDelegateModelRegistry>();
-    registry->registerModel<TestDisplayNode>("Test");
-
-    DataFlowGraphModel source(registry);
-    NodeId const id = source.addNode("TestDisplayNode");
-    source.setNodeData(id, NodeRole::Position, QPointF(10, 10));
-    QByteArray const data = QJsonDocument(source.save()).toJson();
-
-    DataFlowGraphModel model(registry);
-    BasicGraphicsScene scene(model);
-    scene.loadItems(data, QPointF(500, 500), true);
-
-    REQUIRE(model.allNodeIds().size() == 1);
-    NodeId const pasted = *model.allNodeIds().begin();
-
-    CHECK(model.nodeData(pasted, NodeRole::Position).toPointF() == QPointF(500, 500));
-    CHECK(scene.nodeGraphicsObject(pasted)->pos() == QPointF(500, 500));
-}

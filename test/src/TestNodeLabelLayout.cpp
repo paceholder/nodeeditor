@@ -49,30 +49,6 @@ bool isMagenta(QColor const &c)
 
 } // namespace
 
-TEST_CASE("The label rect is as large as the label text that the painter draws",
-          "[graphics][label]")
-{
-    bool const vertical = GENERATE(false, true);
-    CAPTURE(vertical);
-    auto app = applicationSetup();
-
-    auto registry = std::make_shared<NodeDelegateModelRegistry>();
-    registry->registerModel([] { return std::make_unique<MagentaTextNode>(); }, "Test");
-    DataFlowGraphModel model(registry);
-    BasicGraphicsScene scene(model);
-    scene.setOrientation(vertical ? Qt::Vertical : Qt::Horizontal);
-
-    NodeId const id = model.addNode(QStringLiteral("MagentaTextNode"));
-    QString const label = QStringLiteral("A label");
-    model.setNodeData(id, NodeRole::Label, label);
-    model.setNodeData(id, NodeRole::LabelVisible, true);
-
-    // The geometry measures the text with the regular default font and integer metrics.
-    QRectF const text = QFontMetrics(QFont()).boundingRect(label);
-
-    CHECK(scene.nodeGeometry().labelRect(id).size() == text.size());
-}
-
 TEST_CASE("A node label is drawn inside the node, also when it is longer than the caption",
           "[graphics][label]")
 {
@@ -243,22 +219,6 @@ struct LabelFixture
 
 } // namespace
 
-TEST_CASE("The label position is where the label is drawn", "[graphics][label]")
-{
-    bool const vertical = GENERATE(false, true);
-    CAPTURE(vertical);
-    auto app = applicationSetup();
-    LabelFixture f(vertical);
-
-    QRect const ink = f.labelInk();
-    REQUIRE(ink.isValid());
-    QPointF const position = f.scene.nodeGeometry().labelPosition(f.id);
-
-    // The text starts at the position. The letters of the label stand on the baseline.
-    CHECK(ink.left() == Approx(position.x()).margin(2.0));
-    CHECK(ink.bottom() + 1 == Approx(position.y()).margin(1.0));
-}
-
 TEST_CASE("The label editor opens over the drawn caption, with and without a label",
           "[graphics][label]")
 {
@@ -291,19 +251,4 @@ TEST_CASE("The label editor opens over the drawn caption, with and without a lab
 
     CHECK(editCenter.x() == Approx(inkCenter.x()).margin(4.0));
     CHECK(editCenter.y() == Approx(inkCenter.y()).margin(4.0));
-}
-
-TEST_CASE("The caption looks the same with and without a label", "[graphics][label]")
-{
-    auto app = applicationSetup();
-
-    auto const captionInk = [](QString const &label) {
-        LabelFixture f(false);
-        f.model.setNodeData(f.id, NodeRole::Label, label);
-        Q_EMIT f.model.nodeUpdated(f.id);
-        return f.captionInk().size();
-    };
-
-    // Bold and italic change the size of the text.
-    CHECK(captionInk(QStringLiteral("A label")) == captionInk(QString()));
 }

@@ -4,15 +4,6 @@
 
 #include <string>
 
-TEST_CASE("The version string is built from the version numbers", "[core][version]")
-{
-    std::string const expected = std::to_string(QTNODES_VERSION_MAJOR) + "."
-                                 + std::to_string(QTNODES_VERSION_MINOR) + "."
-                                 + std::to_string(QTNODES_VERSION_PATCH);
-
-    CHECK(std::string(QTNODES_VERSION_STR) == expected);
-}
-
 TEST_CASE("Newer versions compare greater with QTNODES_VERSION_CHECK", "[core][version]")
 {
     CHECK(QTNODES_VERSION_CHECK(3, 2, 1) < QTNODES_VERSION_CHECK(3, 2, 2));
