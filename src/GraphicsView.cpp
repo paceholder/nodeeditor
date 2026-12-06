@@ -74,6 +74,13 @@ GraphicsView::GraphicsView(BasicGraphicsScene *scene, QWidget *parent)
     setScene(scene);
 }
 
+GraphicsView::~GraphicsView()
+{
+    // The label editor is a child. It loses focus while the window of the view closes, and its
+    // handler uses members of the view. Delete it here, while the view is complete.
+    delete _labelEdit;
+}
+
 QAction *GraphicsView::clearSelectionAction() const
 {
     return _clearSelectionAction;
