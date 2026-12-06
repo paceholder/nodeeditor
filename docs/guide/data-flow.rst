@@ -144,6 +144,45 @@ NodeDelegateModel Methods
    * - ``save()`` / ``load()``
      - Custom serialization
 
+Node Data Roles
+---------------
+
+``DataFlowGraphModel`` answers ``nodeData()`` for every ``NodeRole``, but ``setNodeData()``
+changes only some of them. It stores the data that belongs to one node. It reads the rest
+from the ``NodeDelegateModel`` of the node, so ``setNodeData()`` ignores those roles and
+returns ``false``.
+
+.. list-table::
+   :widths: 30 25 45
+   :header-rows: 1
+
+   * - Role
+     - Value comes from
+     - ``setNodeData()``
+   * - ``Position``, ``Size``
+     - The model
+     - Stores the value. ``Size`` is computed by the geometry. See :doc:`graph-models`
+   * - ``Label``, ``LabelVisible``
+     - The model, per node. The delegate gives the initial value
+     - Stores the value and emits ``nodeUpdated``
+   * - ``ValidationState``, ``ProcessingStatus``
+     - The delegate
+     - Passes the value to the delegate and emits ``nodeUpdated``
+   * - ``Type``, ``Caption``, ``CaptionVisible``, ``Style``, ``InternalData``
+     - The delegate
+     - Ignored, returns ``false``
+   * - ``InPortCount``, ``OutPortCount``, ``Widget``
+     - The delegate
+     - Ignored, returns ``false``
+   * - ``LabelEditable``, ``ProgressValue``
+     - The delegate
+     - Ignored, returns ``false``
+
+To change an ignored role for one node, change its delegate. You get the delegate with
+``DataFlowGraphModel::delegateModel<T>(nodeId)``. For example, ``setNodeStyle()`` sets the
+style of that node. A model that needs to store every role per node can derive from
+``AbstractGraphModel``. See :doc:`graph-models`.
+
 Implementing Data Flow
 ----------------------
 

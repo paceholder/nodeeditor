@@ -57,6 +57,11 @@ public:
 
     NodeFlags nodeFlags(NodeId nodeId) const override;
 
+    /**
+   * Stores Position, Size, Label and LabelVisible. Passes ValidationState and
+   * ProcessingStatus to the delegate. All other roles come from the NodeDelegateModel of
+   * the node. This function ignores them and returns false. Change them in the delegate.
+   */
     bool setNodeData(NodeId nodeId, NodeRole role, QVariant value) override;
 
     QVariant portData(NodeId nodeId,
