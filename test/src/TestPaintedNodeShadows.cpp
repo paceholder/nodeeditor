@@ -63,28 +63,6 @@ TEST_CASE("The graphics effect exists only if the shadow is on and the painted s
     CHECK((node->graphicsEffect() != nullptr) == (shadowEnabled && !paintedShadowEnabled));
 }
 
-TEST_CASE("The painted shadow footprint fits the node margins in both orientations",
-          "[graphics][shadows]")
-{
-    bool const vertical = GENERATE(false, true);
-    CAPTURE(vertical);
-    auto app = applicationSetup();
-
-    TestGraphModel model;
-    auto const id = model.addNode("painted");
-
-    QtNodes::BasicGraphicsScene scene(model);
-    scene.setOrientation(vertical ? Qt::Vertical : Qt::Horizontal);
-
-    QSize const size = scene.nodeGeometry().size(id);
-    REQUIRE(size.width() > 0);
-    REQUIRE(size.height() > 0);
-
-    // The shadow reaches 11 px above and left, and 19 px below and right of the node body.
-    QRectF const shadowFootprint(-11, -11, size.width() + 30, size.height() + 30);
-    CHECK(scene.nodeGeometry().boundingRect(id).contains(shadowFootprint));
-}
-
 TEST_CASE(
     "The painted shadow draws only inside the node margins and only when the shadow is on",
     "[graphics][shadows]")

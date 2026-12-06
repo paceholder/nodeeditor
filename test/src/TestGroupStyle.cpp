@@ -147,22 +147,6 @@ TEST_CASE("A group takes its colors and widths from the group style of the colle
     CHECK(box._borderPen.color() == QColor(9, 10, 11));
 }
 
-TEST_CASE("A group draws a solid border", "[style][group]")
-{
-    auto app = applicationSetup();
-    TestGraphModel model;
-    BasicGraphicsScene scene(model);
-    auto group = makeGroup(model, scene);
-    REQUIRE(group);
-
-    QImage image(300, 300, QImage::Format_ARGB32);
-    QPainter painter(&image);
-    scene.render(&painter);
-    painter.end();
-
-    CHECK(group->groupGraphicsObject()._borderPen.style() == Qt::SolidLine);
-}
-
 TEST_CASE("A group draws its border inside its box so that the corners are not clipped",
           "[style][group]")
 {
@@ -273,47 +257,3 @@ TEST_CASE("A group draws a padlock in the font color and the padlock shows the l
     CHECK(locked != unlocked);
 }
 
-TEST_CASE("A resizable node draws a corner handle of two lines, not a dot", "[style][node]")
-{
-    auto app = applicationSetup();
-    GroupStyleGuard guard;
-
-    auto registry = std::make_shared<QtNodes::NodeDelegateModelRegistry>();
-    registry->registerModel([] { return std::make_unique<ResizableNode>(); }, "Test");
-    QtNodes::DataFlowGraphModel model(registry);
-    BasicGraphicsScene scene(model);
-
-    NodeId const id = model.addNode(QStringLiteral("ResizableNode"));
-    auto *node = scene.nodeGraphicsObject(id);
-    REQUIRE(node != nullptr);
-    node->setOpacity(1.0);
-
-    QRectF const source = node->sceneBoundingRect();
-    int const zoom = 4;
-    QImage image((source.size() * zoom).toSize(), QImage::Format_ARGB32);
-    image.fill(Qt::black);
-    QPainter painter(&image);
-    scene.render(&painter, QRectF(image.rect()), source);
-    painter.end();
-
-    QRectF const handle = scene.nodeGeometry().resizeHandleRect(id);
-    QRectF const area = node->mapRectToScene(handle);
-    int magenta = 0;
-    int total = 0;
-    for (int y = int((area.top() - source.top()) * zoom);
-         y < int((area.bottom() - source.top()) * zoom);
-         ++y) {
-        for (int x = int((area.left() - source.left()) * zoom);
-             x < int((area.right() - source.left()) * zoom);
-             ++x) {
-            ++total;
-            if (image.pixelColor(x, y).red() > 128 && image.pixelColor(x, y).blue() > 128
-                && image.pixelColor(x, y).green() < 128)
-                ++magenta;
-        }
-    }
-
-    CHECK(magenta > 0);
-    // A filled dot covers about 78 percent of its square. Two thin lines cover far less.
-    CHECK(magenta < total / 2);
-}

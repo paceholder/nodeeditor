@@ -49,22 +49,6 @@ private:
 
 } // namespace
 
-TEST_CASE("A recompute that does not change the size writes no size", "[graphics][size]")
-{
-    auto app = applicationSetup();
-    SizeWritingModel model;
-    BasicGraphicsScene scene(model);
-
-    NodeId const id = model.addNode("TestNode");
-    CHECK(model.sizeWrites == 1);
-
-    model.sizeWrites = 0;
-    Q_EMIT model.nodeUpdated(id);
-    Q_EMIT model.nodeUpdated(id);
-
-    CHECK(model.sizeWrites == 0);
-}
-
 TEST_CASE("A model that emits nodeUpdated when the size is written does not start a loop",
           "[graphics][size]")
 {

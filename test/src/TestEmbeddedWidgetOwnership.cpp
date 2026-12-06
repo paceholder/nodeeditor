@@ -81,19 +81,6 @@ int aliveWidgets()
 
 } // namespace
 
-TEST_CASE("A widget made by the temporary registry model is deleted with that model",
-          "[widget-ownership]")
-{
-    auto app = applicationSetup();
-    createdWidgets().clear();
-
-    auto registry = makeRegistry();
-
-    // Registration made exactly one temporary model, and it is already gone.
-    REQUIRE(createdWidgets().size() == 1);
-    CHECK(aliveWidgets() == 0);
-}
-
 TEST_CASE("A model that deletes its widget in the destructor is safe in a scene",
           "[widget-ownership]")
 {

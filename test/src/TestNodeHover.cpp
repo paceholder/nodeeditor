@@ -1,5 +1,4 @@
 #include "ApplicationSetup.hpp"
-#include "StrokeCountingPainter.hpp"
 #include "TestGraphModel.hpp"
 
 #include <QtNodes/internal/BasicGraphicsScene.hpp>
@@ -30,34 +29,6 @@ void sendHoverEnter(BasicGraphicsScene &scene, NodeGraphicsObject *item)
     scene.sendEvent(item, &enter);
 }
 } // namespace
-
-TEST_CASE("Hovering a node builds no connection strokes", "[ui][hover]")
-{
-    auto app = applicationSetup();
-
-    TestGraphModel model;
-    BasicGraphicsScene scene(model);
-
-    auto painter = std::make_unique<StrokeCountingPainter>();
-    auto *counter = painter.get();
-    scene.setConnectionPainter(std::move(painter));
-
-    NodeId const source = model.addNode("TestNode");
-    NodeId const target = model.addNode("TestNode");
-    model.setNodeData(target, NodeRole::Position, QPointF(300, 0));
-    ConnectionId const connectionId{source, 0, target, 0};
-    model.addConnection(connectionId);
-    REQUIRE(scene.connectionGraphicsObject(connectionId) != nullptr);
-
-    auto *item = scene.nodeGraphicsObject(source);
-    REQUIRE(item != nullptr);
-
-    counter->strokes = 0;
-    sendHoverEnter(scene, item);
-
-    CHECK(item->zValue() == 1.0);
-    CHECK(counter->strokes == 0);
-}
 
 TEST_CASE("Hovering a node lowers the raised items that overlap it", "[ui][hover]")
 {

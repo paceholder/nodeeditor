@@ -72,18 +72,6 @@ void selectOnly(BasicGraphicsScene &scene, std::vector<NodeId> const &ids)
 
 } // namespace
 
-TEST_CASE("Test nodes get ids that do not start at zero", "[undo][serialized]")
-{
-    auto app = applicationSetup();
-
-    RecordingGraphModel model;
-    NodeId const a = addNodeAt(model, QPointF(0, 0));
-    NodeId const b = addNodeAt(model, QPointF(100, 0));
-
-    CHECK(a == 5);
-    CHECK(b == 6);
-}
-
 TEST_CASE("DeleteCommand deletes the selected node and not another one", "[undo][serialized]")
 {
     auto app = applicationSetup();

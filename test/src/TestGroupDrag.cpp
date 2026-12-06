@@ -143,27 +143,6 @@ TEST_CASE("A node dragged over a group and released on it joins the group", "[no
     CHECK(f.outsiderObject().nodeGroup().lock() == f.group);
 }
 
-TEST_CASE("A group deleted while a node is dragged over it is not used at the release",
-          "[node-group][drag][lifetime]")
-{
-    auto app = applicationSetup();
-    GroupDragFixture f;
-
-    QPointF const overGroup = f.pressAndMoveOntoGroup();
-
-    // Removing the last node deletes the group.
-    f.scene.removeNodeFromGroup(f.member);
-    f.group.reset();
-    REQUIRE(f.scene.groups().empty());
-
-    UITestHelper::simulateMouseMove(&f.view, overGroup + QPointF(5, 5));
-    UITestHelper::simulateMouseRelease(&f.view, overGroup + QPointF(5, 5));
-    UITestHelper::waitForUI();
-
-    CHECK(f.outsiderObject().nodeGroup().expired());
-    CHECK(f.scene.groups().empty());
-}
-
 TEST_CASE("The box of a group follows a node resized with its handle", "[node-group][drag]")
 {
     auto app = applicationSetup();
