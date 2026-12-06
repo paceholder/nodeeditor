@@ -301,7 +301,9 @@ Node Groups
 .. note::
 
    Call ``BasicGraphicsScene::setGroupingEnabled(true)`` to enable groups. Groups have known
-   limits in 3.x, for example group changes cannot be undone. See :doc:`../migration/v3-to-v4`.
+   limits in 3.x. Moving a group by drag can be undone. Creating a group, ungrouping, a node
+   joining or leaving a group by drag, and locking or unlocking a group cannot be undone.
+   Undo for these is planned for v4. See :doc:`../migration/v3-to-v4`.
 
 Select nodes and press ``Ctrl+G`` or use "Create group from selection" in the context menu.
 

@@ -23,8 +23,9 @@ The model has no group data, so:
 
 - A group is not saved by ``DataFlowGraphModel::save()``. It is saved by the
   scene.
-- Creating a group, adding a node to it and removing a node from it cannot be
-  undone.
+- Creating a group, ungrouping, adding a node to it, removing a node from it,
+  and locking or unlocking a group cannot be undone. Moving a group by drag
+  can be undone.
 - Undo of a node deletion brings the node back outside its group. A group
   that was deleted and restored loses its name and its id.
 - Copy and paste of a group loses its name and lock state.
@@ -67,7 +68,7 @@ Use of groups in 3.x
 
 Groups are usable. Until v4:
 
-- Do not rely on undo for group changes.
+- Do not rely on undo for group changes, except moving a group by drag.
 - Do not call ``BasicGraphicsScene::loadItems()`` with a paste position for data that has
   groups. The offset of a group is wrong.
 - Keep the group lock on, if you do not want the drag-into-group behavior.
@@ -81,6 +82,6 @@ What changes in v4
 - ``NodeGroup`` and the pointers between graphics items are removed.
   ``GroupGraphicsObject`` becomes a view that draws a rectangle around the
   nodes of the group.
-- Group changes are undo commands.
+- Group changes (create, ungroup, join, leave, lock) are undo commands.
 - Groups do not nest and cannot be folded.
 - Saved scenes keep the ``"groups"`` array, so files of 3.x load in v4.
