@@ -206,9 +206,8 @@ For detailed testing documentation, see the `Testing Guide <https://qtnodes.read
 Help Needed
 ===========
 
-#. Python bindings with PySide6. The research and a working prototype are in
-   ``openspec/changes/python-bindings-research``.
-#. A QML view. The research is in ``openspec/changes/qml-view-research``.
+#. Python bindings with PySide6. See the `research notes <https://github.com/paceholder/nodeeditor/blob/master/docs/research/python-bindings.md>`_.
+#. A QML view. See the `research notes <https://github.com/paceholder/nodeeditor/blob/master/docs/research/qml-view.md>`_.
 
 Any suggestions are welcome!
 
