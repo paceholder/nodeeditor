@@ -3,9 +3,14 @@
 #include "Definitions.hpp"
 #include "Export.hpp"
 
-#include <QUndoCommand>
 #include <QtCore/QJsonObject>
 #include <QtCore/QPointF>
+// QUndoCommand is in QtWidgets in Qt 5 and in QtGui in Qt 6.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QtGui/QUndoCommand>
+#else
+#include <QtWidgets/QUndoCommand>
+#endif
 
 #include <unordered_set>
 

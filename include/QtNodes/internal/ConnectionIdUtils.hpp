@@ -2,7 +2,7 @@
 
 #include "Definitions.hpp"
 
-#include <QJsonObject>
+#include <QtCore/QJsonObject>
 
 #include <iostream>
 #include <limits>

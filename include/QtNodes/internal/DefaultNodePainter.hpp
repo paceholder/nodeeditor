@@ -2,7 +2,7 @@
 
 #include "AbstractNodePainter.hpp"
 #include "Definitions.hpp"
-#include <QIcon>
+#include <QtGui/QIcon>
 #include <QtGui/QPainter>
 
 namespace QtNodes {

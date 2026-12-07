@@ -1,8 +1,8 @@
 #pragma once
 
-#include <QPainter>
-
 #include "Export.hpp"
+
+#include <QtGui/QPainter>
 
 class QPainter;
 

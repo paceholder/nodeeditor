@@ -8,11 +8,11 @@
 
 #include "Export.hpp"
 
-#include <QJsonObject>
+#include <QtCore/QJsonObject>
+#include <QtCore/QString>
 
 #include <memory>
 #include <unordered_map>
-#include <QString>
 
 namespace QtNodes {
 

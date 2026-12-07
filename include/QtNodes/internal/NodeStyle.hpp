@@ -1,10 +1,10 @@
 #pragma once
 
-#include <QIcon>
-#include <QtGui/QColor>
-
 #include "Export.hpp"
 #include "Style.hpp"
+
+#include <QtGui/QColor>
+#include <QtGui/QIcon>
 
 namespace QtNodes {
 

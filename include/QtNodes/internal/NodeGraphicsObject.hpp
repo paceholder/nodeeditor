@@ -1,16 +1,15 @@
 #pragma once
 
+#include "Export.hpp"
 #include "NodeDelegateModel.hpp"
 #include "NodeGroup.hpp"
 #include "NodeState.hpp"
-#include <QIcon>
-#include <QPointer>
-#include <QRectF>
-#include <QtCore/QUuid>
-#include <QtWidgets/QGraphicsObject>
 
-#include "Export.hpp"
-#include "NodeState.hpp"
+#include <QtCore/QPointer>
+#include <QtCore/QRectF>
+#include <QtCore/QUuid>
+#include <QtGui/QIcon>
+#include <QtWidgets/QGraphicsObject>
 
 class QGraphicsProxyWidget;
 

@@ -58,8 +58,12 @@ ForEachMacros:
   - Q_FOREACH
   - BOOST_FOREACH
 IncludeCategories:
-  - Regex:           '^<Q.*'
+  - Regex:           '^"'
+    Priority:        100
+  - Regex:           '^<Q'
     Priority:        200
+  - Regex:           '^<'
+    Priority:        300
 IncludeIsMainRegex: '(Test)?$'
 IndentCaseLabels: false
 IndentWidth:     4

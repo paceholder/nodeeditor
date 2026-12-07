@@ -3,9 +3,9 @@
 #include "Definitions.hpp"
 #include "Export.hpp"
 
-#include <QRectF>
-#include <QSize>
-#include <QTransform>
+#include <QtCore/QRectF>
+#include <QtCore/QSize>
+#include <QtGui/QTransform>
 
 namespace QtNodes {
 
