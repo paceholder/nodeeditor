@@ -24,8 +24,6 @@ add_executable(test_nodes
   src/TestDataFlow.cpp
   src/TestNodeValidation.cpp
   src/TestCustomPainters.cpp
-  src/TestPaintedNodeShadows.cpp
-  src/TestNodeStyleRole.cpp
   src/TestCopyPaste.cpp
   src/TestSerializedItemCommands.cpp
   src/TestVersion.cpp
@@ -40,7 +38,7 @@ add_executable(test_nodes
   src/TestLockAndPaste.cpp
   src/TestGroupRepaint.cpp
   src/TestGroupShortcut.cpp
-  src/TestGroupStyle.cpp
+  src/TestStyle.cpp
   src/TestGroupDrag.cpp
   src/TestNotifications.cpp
   src/TestDataInvalidated.cpp
