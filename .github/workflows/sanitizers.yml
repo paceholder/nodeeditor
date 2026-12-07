@@ -1,0 +1,80 @@
+name: sanitizers
+
+# Builds the tests with clang, compiler warnings, libstdc++ assertions and the address and
+# undefined behavior sanitizers, and runs them. A sanitizer report stops the run.
+# The vptr check is named, because on Apple clang -fsanitize=undefined does not include it.
+
+on:
+  push:
+    branches: [master, main]
+    paths-ignore: ["docs/**", "**.rst", "**.md", "openspec/**"]
+  pull_request:
+    paths-ignore: ["docs/**", "**.rst", "**.md", "openspec/**"]
+  workflow_dispatch:
+
+# The workflow only reads the repository.
+permissions:
+  contents: read
+
+# A new push to the same branch or pull request cancels the run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: "6.9.2"
+  SANITIZERS: address,undefined,vptr
+  # Leak detection is on. A report stops the run, like the other sanitizer reports.
+  ASAN_OPTIONS: detect_leaks=1:detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1:strict_init_order=1:fast_unwind_on_malloc=0
+  UBSAN_OPTIONS: print_stacktrace=1
+  LSAN_OPTIONS: suppressions=${{ github.workspace }}/.github/lsan.supp:print_suppressions=1
+  # The offscreen platform needs no X server. The xcb platform of Qt calls libxkbcommon-x11,
+  # and address sanitizer reports a heap-buffer-overflow in that system library at startup.
+  QT_QPA_PLATFORM: offscreen
+  CTEST_OUTPUT_ON_FAILURE: "1"
+
+jobs:
+  clang-sanitizers:
+    name: linux-clang-sanitizers
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libxkbcommon-dev libegl1 libgl1
+
+      - name: Configure
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          clang++ --version
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_CXX_FLAGS=-Wall -Wextra -g -fno-omit-frame-pointer -D_GLIBCXX_ASSERTIONS -fsanitize=${SANITIZERS} -fno-sanitize-recover=all" \
+            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=${SANITIZERS}" \
+            "-DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=${SANITIZERS}" \
+            -DUSE_QT6=ON \
+            -DBUILD_EXAMPLES=OFF \
+            -DBUILD_DOCS=OFF
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        working-directory: build
+        run: ctest --progress --timeout 600
