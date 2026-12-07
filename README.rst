@@ -206,9 +206,9 @@ For detailed testing documentation, see the `Testing Guide <https://qtnodes.read
 Help Needed
 ===========
 
-#. Python wrapping using PySide.
-#. QML frontend.
-#. Writing a ClangFormat config.
+#. Python bindings with PySide6. The research and a working prototype are in
+   ``openspec/changes/python-bindings-research``.
+#. A QML view. The research is in ``openspec/changes/qml-view-research``.
 
 Any suggestions are welcome!
 
