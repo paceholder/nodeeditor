@@ -5,7 +5,7 @@
 #include "Export.hpp"
 #include "GroupStyle.hpp"
 #include "NodeGroup.hpp"
-#include <QPen>
+#include <QtGui/QPen>
 #include <QtWidgets/QGraphicsRectItem>
 
 namespace QtNodes {

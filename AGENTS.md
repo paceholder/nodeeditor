@@ -73,6 +73,8 @@ Enforced by `.clang-format`.
 - Pointer alignment right (`int *p`). No namespace indentation.
 - `#pragma once` in all headers. Everything is in `namespace QtNodes`.
 - Members are prefixed with `_` (`_value`).
+- Includes go in three groups, separated by a blank line: local headers (`"..."`), then Qt
+  (module-prefixed, `<QtCore/QString>`), then the C++ standard library (`<memory>`).
 - `QT_NO_KEYWORDS` is defined. Use `Q_EMIT`, `Q_SIGNALS`, `Q_SLOTS`, `Q_FOREACH`.
 
 ## C++ standard
