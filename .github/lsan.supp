@@ -1,0 +1,12 @@
+# Leaks that come from Qt and that the library cannot avoid.
+#
+# QGraphicsItem::~QGraphicsItem sends a focus event to an item that has focus. The handler
+# calls update(), and update() allocates the item cache of the item that is being destroyed.
+# Qt never frees it. The stack of the leak has only Qt frames between the allocation and our
+# destructor of the scene. The pixmaps and brushes that the cache holds are reported as indirect
+# leaks of the same block, and this suppression covers them too.
+leak:QGraphicsItemPrivate::extraItemCache
+
+# QApplication allocates its palette when it starts and keeps it until the process exits. Every
+# test that creates a QApplication reports it.
+leak:QGuiApplicationPrivate::updatePalette
