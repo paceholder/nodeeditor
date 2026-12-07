@@ -5,6 +5,7 @@
 
 #include <QLineEdit>
 #include <QLabel>
+#include <QPointer>
 #include <QString>
 
 #include <memory>
@@ -48,6 +49,9 @@ public:
         connect(_lineEdit, &QLineEdit::textChanged, this, &TestSourceNode::onTextChanged);
     }
 
+    // A scene owns the widget once it embeds it. Without a scene, the node still owns it.
+    ~TestSourceNode() override { delete _lineEdit; }
+
     QString caption() const override { return "Test Source"; }
     QString name() const override { return "TestSourceNode"; }
     static QString Name() { return "TestSourceNode"; }
@@ -86,7 +90,7 @@ private Q_SLOTS:
     }
 
 private:
-    QLineEdit* _lineEdit;
+    QPointer<QLineEdit> _lineEdit;
 };
 
 
@@ -101,6 +105,9 @@ public:
     {
         _label = new QLabel("No Data");
     }
+
+    // A scene owns the widget once it embeds it. Without a scene, the node still owns it.
+    ~TestDisplayNode() override { delete _label; }
 
     QString caption() const override { return "Test Display"; }
     QString name() const override { return "TestDisplayNode"; }
@@ -150,6 +157,6 @@ public:
     }
 
 private:
-    QLabel* _label;
+    QPointer<QLabel> _label;
     std::shared_ptr<TestData> _receivedData;
 };
