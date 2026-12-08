@@ -64,6 +64,7 @@ enum class PortRole {
     ConnectionPolicyRole = 2, ///< `enum` ConnectionPolicyRole
     CaptionVisible = 3,       ///< `bool` for caption visibility.
     Caption = 4,              ///< `QString` for port caption.
+    Visible = 5,              ///< `bool`: the port is drawn and takes connections. Default true.
 };
 Q_ENUM_NS(PortRole)
 

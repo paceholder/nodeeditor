@@ -219,6 +219,9 @@ QVariant DynamicPortsModel::portData(NodeId nodeId,
         return true;
         break;
 
+    case PortRole::Visible:
+        return true;
+
     case PortRole::Caption:
         if (portType == PortType::In)
             return QString::fromUtf8("Port In");

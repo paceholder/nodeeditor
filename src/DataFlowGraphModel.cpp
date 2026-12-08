@@ -163,9 +163,16 @@ bool DataFlowGraphModel::connectionPossible(ConnectionId const connectionId) con
         return connected.empty() || (policy == ConnectionPolicy::Many);
     };
 
+    auto portVisible = [&](PortType const portType) {
+        return AbstractGraphModel::portVisible(getNodeId(portType, connectionId),
+                                               portType,
+                                               getPortIndex(portType, connectionId));
+    };
+
     bool const basicChecks = getDataType(PortType::Out).id == getDataType(PortType::In).id
                              && portVacant(PortType::Out) && portVacant(PortType::In)
-                             && checkPortBounds(PortType::Out) && checkPortBounds(PortType::In);
+                             && checkPortBounds(PortType::Out) && checkPortBounds(PortType::In)
+                             && portVisible(PortType::Out) && portVisible(PortType::In);
 
     // In data-flow mode (this class) it's important to forbid graph loops.
     // We perform depth-first graph traversal starting from the "Input" port of
@@ -482,6 +489,10 @@ QVariant DataFlowGraphModel::portData(NodeId nodeId,
     case PortRole::Caption:
         result = model->portCaption(portType, portIndex);
 
+        break;
+
+    case PortRole::Visible:
+        result = model->portVisible(portType, portIndex);
         break;
     }
 

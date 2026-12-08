@@ -139,6 +139,8 @@ NodeDelegateModel Methods
      - Custom port labels
    * - ``portCaptionVisible(type, index)``
      - Show/hide port labels
+   * - ``portVisible(type, index)``
+     - Hide a port. It keeps its place, is not drawn and takes no connection (default: true)
    * - ``resizable()``
      - Allow node resizing (default: false)
    * - ``save()`` / ``load()``
@@ -272,6 +274,20 @@ Data Flow Diagram
    Size: ~600px wide
 
 .. _node-labels:
+
+Hidden Ports
+------------
+
+A port can keep its place in the node layout but not be drawn and take no connection. The
+default painter draws neither the port point nor its text, the caption or the data type name.
+Override ``portVisible()``. The default is true.
+
+.. code-block:: cpp
+
+   bool portVisible(PortType type, PortIndex index) const override
+   {
+       return !(type == PortType::In && index == 1);
+   }
 
 Node Labels
 -----------

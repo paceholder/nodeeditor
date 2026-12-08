@@ -75,6 +75,10 @@ public:
     /// It is possible to hide port caption in GUI
     virtual bool portCaptionVisible(PortType, PortIndex) const { return false; }
 
+    /// A port that is not visible keeps its place in the node layout.
+    /// It is not drawn and takes no connection.
+    virtual bool portVisible(PortType, PortIndex) const { return true; }
+
     /// The label names this one node. It is drawn above the caption, which names the node type.
     /// This is the label a new node starts with.
     virtual QString label() const { return QString(); }
