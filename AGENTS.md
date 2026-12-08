@@ -27,7 +27,8 @@ cd build && ctest --output-on-failure                        # via ctest (Linux 
 
 CMake options: `BUILD_TESTING`, `BUILD_EXAMPLES`, `BUILD_DOCS`, `BUILD_SHARED_LIBS`, `USE_QT6`.
 
-Tests use Catch2 v3 (downloaded if not found) in one executable, `test_nodes`. Helpers are in
+Tests use Catch2 3.x in one executable, `test_nodes`. An installed 3.x is used, else v3.7.1 is
+downloaded. An installed 2.x is ignored. Helpers are in
 `test/include/`: `TestGraphModel`, `UITestHelper`, `TestDataFlowNodes`, `ApplicationSetup`.
 
 CI (`.github/workflows/cmake_build.yml`): Linux/gcc/Qt5, macOS/clang/Qt6, Windows/MSVC/Qt5 and

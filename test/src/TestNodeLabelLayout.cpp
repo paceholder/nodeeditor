@@ -9,7 +9,7 @@
 #include <QtNodes/NodeStyle>
 #include <QtNodes/internal/NodeGraphicsObject.hpp>
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 
 #include <QImage>
 #include <QLineEdit>
@@ -17,6 +17,7 @@
 #include <QTest>
 
 using namespace QtNodes;
+using Catch::Approx;
 
 namespace {
 

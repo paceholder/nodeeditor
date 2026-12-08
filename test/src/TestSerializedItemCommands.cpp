@@ -9,7 +9,7 @@
 #include <QtNodes/internal/NodeGroup.hpp>
 #include <QtNodes/internal/UndoCommands.hpp>
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 
 #include <QApplication>
 #include <QClipboard>

@@ -4,7 +4,7 @@
 #include <QtNodes/BasicGraphicsScene>
 #include <QtNodes/internal/AbstractNodeGeometry.hpp>
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 
 #include <algorithm>
 

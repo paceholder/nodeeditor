@@ -5,7 +5,7 @@
 #include <QtNodes/GraphicsView>
 #include <QtNodes/UndoCommands>
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 
 #include <QAction>
 #include <QUndoStack>

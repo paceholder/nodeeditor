@@ -209,7 +209,7 @@ Building Tests
 Tests are built automatically when ``BUILD_TESTING`` is enabled (default).
 
 **Prerequisites:**
-  - Catch2 testing framework
+  - Catch2 3.x (an installed 3.x is used, otherwise v3.7.1 is downloaded)
   - Qt6 (or Qt5 with appropriate configuration)
   - CMake 3.13+
 
@@ -260,7 +260,7 @@ Troubleshooting
 
 **Common Issues:**
 
-* **Catch2 not found**: Install Catch2 or disable testing with ``-DBUILD_TESTING=OFF``
+* **Catch2 download fails**: Install Catch2 3.x or disable testing with ``-DBUILD_TESTING=OFF``
 * **Qt version conflicts**: Ensure consistent Qt5/Qt6 usage throughout build
 * **Missing test binary**: Check that ``BUILD_TESTING`` is enabled in CMake configuration
 

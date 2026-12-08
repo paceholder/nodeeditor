@@ -1,7 +1,7 @@
 #include "ApplicationSetup.hpp"
 #include "TestGraphModel.hpp"
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 
 #include <QtNodes/internal/BasicGraphicsScene.hpp>
 #include <QtNodes/internal/GraphicsView.hpp>
@@ -14,6 +14,7 @@ using QtNodes::BasicGraphicsScene;
 using QtNodes::GraphicsView;
 using QtNodes::NodeId;
 using QtNodes::NodeRole;
+using Catch::Approx;
 
 TEST_CASE("GraphicsView scale range", "[zoom]")
 {

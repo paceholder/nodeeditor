@@ -8,7 +8,7 @@
 #include <QtNodes/internal/ConnectionGraphicsObject.hpp>
 #include <QtNodes/Definitions>
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include <QTest>
 #include <QSignalSpy>
 #include <QGraphicsSceneMouseEvent>
@@ -30,6 +30,7 @@ using QtNodes::NodeId;
 using QtNodes::NodeRole;
 using QtNodes::PortIndex;
 using QtNodes::PortType;
+using Catch::Approx;
 
 TEST_CASE("UI Interaction - Node Movement", "[ui][visual]")
 {

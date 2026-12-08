@@ -122,9 +122,9 @@ Delete connections before deleting the node:
 Build Issues
 ------------
 
-**Catch2 not found**
+**Catch2 download fails**
 
-Either install Catch2 or disable testing:
+Install Catch2 3.x (the build downloads it when none is found) or disable testing:
 
 .. code-block:: bash
 

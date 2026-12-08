@@ -9,7 +9,7 @@
 #include <QtNodes/internal/NodeGraphicsObject.hpp>
 #include <QtNodes/Definitions>
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include <QUndoStack>
 
 using QtNodes::BasicGraphicsScene;
