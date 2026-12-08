@@ -7,7 +7,7 @@
 #include <QtNodes/Definitions>
 #include <QtNodes/internal/ConnectionIdUtils.hpp>
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 
 #include <QJsonDocument>
 #include <QJsonObject>

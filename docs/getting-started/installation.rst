@@ -8,7 +8,7 @@ Requirements
 - **Qt SVG module** (for processing status icons)
 - **CMake** 3.13+
 - **C++ Compiler** with C++17 support (GCC 7+, Clang 5+, MSVC 2019+)
-- **Catch2** (optional, for running tests)
+- **Catch2 3.x** (optional, for running tests; downloaded if no installed 3.x is found)
 
 On Ubuntu/Debian, install Qt SVG with:
 
@@ -70,7 +70,7 @@ CMake Options
        `Shared and static library`_.
    * - ``BUILD_TESTING``
      - ``ON`` or ``OFF``
-     - Build unit tests. Requires Catch2. ``ON`` when QtNodes is the top-level project, ``OFF``
+     - Build unit tests. Needs Catch2 3.x (downloaded if not installed). ``ON`` when QtNodes is the top-level project, ``OFF``
        when it is added with ``add_subdirectory``.
    * - ``BUILD_EXAMPLES``
      - ``ON`` or ``OFF``

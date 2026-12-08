@@ -78,7 +78,7 @@ Dependencies
 
 * Qt >5.15
 * CMake 3.13
-* Catch2
+* Catch2 3.x (tests only; an installed 3.x is used, otherwise it is downloaded)
 
 
 Current State (v3)
@@ -155,8 +155,9 @@ Qt Creator
 4. Click the button `Run`
 
 .. note::
-   The project includes unit tests built with Catch2. If you don't have Catch2 installed, 
-   you can disable testing by setting `-DBUILD_TESTING=OFF` in CMake configuration.
+   The project includes unit tests built with Catch2 3.x. An installed Catch2 3.x is used.
+   Otherwise CMake downloads Catch2 3.7.1 (this needs network access). To skip the tests,
+   set `-DBUILD_TESTING=OFF` in CMake configuration.
 
 
 With Cmake using `vcpkg`

@@ -2,7 +2,7 @@
 #include "TestDataFlowNodes.hpp"
 #include "TestDelegateModels.hpp"
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 
 #include <QtNodes/BasicGraphicsScene>
 #include <QtNodes/DataFlowGraphModel>
