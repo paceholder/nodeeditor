@@ -38,7 +38,7 @@ jobs:
       run: cmake -S . -Bbuild -DCMAKE_BUILD_TYPE=Release -DUSE_QT6=OFF -DBUILD_DOCS=OFF -DBUILD_EXAMPLES=ON
 
     - name: Build
-      run: cmake --build build -j4
+      run: cmake --build build -- -j4
 
     - name: Run Tests
       run: |
