@@ -50,6 +50,9 @@ PortIndex AbstractNodeGeometry::checkPortHit(NodeId const nodeId,
                                                             : NodeRole::InPortCount);
 
     for (unsigned int portIndex = 0; portIndex < n; ++portIndex) {
+        if (!_graphModel.portVisible(nodeId, portType, portIndex))
+            continue;
+
         auto pp = portPosition(nodeId, portType, portIndex);
 
         QPointF p = pp - nodePoint;

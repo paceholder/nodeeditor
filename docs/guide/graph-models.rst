@@ -263,6 +263,11 @@ Implement ``portData()`` for port-specific information:
    * - ``CaptionVisible``
      - ``bool``
      - Whether to show the label
+   * - ``Visible``
+     - ``bool``
+     - Whether the port is drawn and takes connections (default: true). A hidden port keeps
+       its place in the layout. An invalid ``QVariant`` counts as visible. Use
+       ``AbstractGraphModel::portVisible()``.
 
 Required Signals
 ----------------

@@ -153,6 +153,18 @@ public:
         return portData(nodeId, portType, index, role).value<T>();
     }
 
+    /**
+     * Tells if a port is drawn and takes connections.
+     *
+     * Reads PortRole::Visible. A model that does not know the role returns an invalid
+     * `QVariant`. Then the port is visible. A hidden port keeps its place in the layout.
+     */
+    bool portVisible(NodeId nodeId, PortType portType, PortIndex index) const
+    {
+        QVariant const v = portData(nodeId, portType, index, PortRole::Visible);
+        return !v.isValid() || v.toBool();
+    }
+
     virtual bool setPortData(NodeId nodeId,
                              PortType portType,
                              PortIndex index,

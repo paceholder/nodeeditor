@@ -169,6 +169,9 @@ QVariant SimpleGraphModel::portData(NodeId nodeId,
     case PortRole::CaptionVisible:
         return false;
 
+    case PortRole::Visible:
+        return true;
+
     case PortRole::Caption:
         return QString();
     }

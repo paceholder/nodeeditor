@@ -1,6 +1,8 @@
 #include "ApplicationSetup.hpp"
 #include "TestDelegateModels.hpp"
+#include "TestGraphModel.hpp"
 
+#include <QtNodes/BasicGraphicsScene>
 #include <QtNodes/DataFlowGraphModel>
 #include <QtNodes/NodeDelegateModel>
 #include <QtNodes/NodeDelegateModelRegistry>
@@ -161,5 +163,60 @@ TEST_CASE("DataFlowGraphModel serialization support", "[dataflow]")
         CHECK_FALSE(fullJson.isEmpty());
         CHECK(fullJson.contains("nodes"));
         CHECK(fullJson.contains("connections"));
+    }
+}
+
+namespace {
+
+/// The second input port is not visible.
+class HiddenPortNode : public StubDelegateModel
+{
+public:
+    HiddenPortNode()
+        : StubDelegateModel("HiddenPortNode", "Hidden Port Node", 2, 1)
+    {}
+
+    bool portVisible(PortType type, QtNodes::PortIndex index) const override
+    {
+        return !(type == PortType::In && index == 1);
+    }
+};
+
+} // namespace
+
+TEST_CASE("A port that is not visible keeps its place, is not hit and takes no connection",
+          "[dataflow]")
+{
+    auto app = applicationSetup();
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel([] { return std::make_unique<HiddenPortNode>(); }, "Test");
+    DataFlowGraphModel model(registry);
+    NodeId const a = model.addNode("HiddenPortNode");
+    NodeId const b = model.addNode("HiddenPortNode");
+
+    SECTION("The connection to a hidden port is not possible")
+    {
+        CHECK_FALSE(model.portVisible(b, PortType::In, 1));
+        CHECK(model.portVisible(b, PortType::In, 0));
+        CHECK_FALSE(model.connectionPossible({a, 0, b, 1}));
+        CHECK(model.connectionPossible({a, 0, b, 0}));
+    }
+
+    SECTION("A hidden port is not hit and a visible port is")
+    {
+        QtNodes::BasicGraphicsScene scene(model);
+        auto &geometry = scene.nodeGeometry();
+        CHECK(geometry.checkPortHit(b, PortType::In, geometry.portPosition(b, PortType::In, 1))
+              == QtNodes::InvalidPortIndex);
+        CHECK(geometry.checkPortHit(b, PortType::In, geometry.portPosition(b, PortType::In, 0))
+              == 0);
+    }
+
+    SECTION("A model that does not know the role keeps all ports visible")
+    {
+        TestGraphModel plain;
+        NodeId const n = plain.addNode("Node");
+        CHECK(plain.portVisible(n, PortType::In, 0));
+        CHECK(plain.portVisible(n, PortType::Out, 0));
     }
 }

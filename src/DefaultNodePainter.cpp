@@ -165,6 +165,9 @@ void DefaultNodePainter::drawConnectionPoints(QPainter *painter, NodeGraphicsObj
         size_t const n = model.nodeData(nodeId, portCountRole).toUInt();
 
         for (PortIndex portIndex = 0; portIndex < n; ++portIndex) {
+            if (!model.portVisible(nodeId, portType, portIndex))
+                continue;
+
             QPointF p = geometry.portPosition(nodeId, portType, portIndex);
 
             auto const &dataType = model.portData(nodeId, portType, portIndex, PortRole::DataType)
@@ -339,6 +342,9 @@ void DefaultNodePainter::drawEntryLabels(QPainter *painter, NodeGraphicsObject &
                                                           : NodeRole::InPortCount);
 
         for (PortIndex portIndex = 0; portIndex < n; ++portIndex) {
+            if (!model.portVisible(nodeId, portType, portIndex))
+                continue;
+
             auto const &connected = model.connections(nodeId, portType, portIndex);
 
             QPointF p = geometry.portTextPosition(nodeId, portType, portIndex);
