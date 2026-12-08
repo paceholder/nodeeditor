@@ -1,0 +1,46 @@
+name: cmake 3.13 probe
+
+# One-time check, not for merging. Builds the library and the tests with Qt 5 and the oldest
+# CMake that QtNodes declares as its minimum (3.13).
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: cmake-3.13-qt5
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v7
+
+    - name: Install Qt 5 and tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y qtbase5-dev libqt5opengl5-dev libxkbcommon-dev xvfb
+
+    - name: Install CMake 3.13
+      uses: jwlawson/actions-setup-cmake@v2
+      with:
+        cmake-version: "3.13.5"
+
+    - name: Show versions
+      run: |
+        cmake --version
+        qmake --version
+
+    - name: Configure
+      run: cmake -S . -Bbuild -DCMAKE_BUILD_TYPE=Release -DUSE_QT6=OFF -DBUILD_DOCS=OFF -DBUILD_EXAMPLES=ON
+
+    - name: Build
+      run: cmake --build build -j4
+
+    - name: Run Tests
+      run: |
+        cd build
+        QT_QPA_PLATFORM=offscreen xvfb-run -a ctest --output-on-failure
