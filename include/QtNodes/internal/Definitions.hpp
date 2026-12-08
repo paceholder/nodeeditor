@@ -62,7 +62,7 @@ enum class PortRole {
     Data = 0,                 ///< `std::shared_ptr<NodeData>`.
     DataType = 1,             ///< `QString` describing the port data type.
     ConnectionPolicyRole = 2, ///< `enum` ConnectionPolicyRole
-    CaptionVisible = 3,       ///< `bool` for caption visibility.
+    CaptionVisible = 3,       ///< `bool`: true draws the caption, false draws the data type name.
     Caption = 4,              ///< `QString` for port caption.
 };
 Q_ENUM_NS(PortRole)
