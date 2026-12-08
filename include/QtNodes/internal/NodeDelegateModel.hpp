@@ -72,7 +72,8 @@ public:
     /// Port caption is used in GUI to label individual ports
     virtual QString portCaption(PortType, PortIndex) const { return QString(); }
 
-    /// It is possible to hide port caption in GUI
+    /// True: the text of the port is its caption. False: it is the name of its data type.
+    /// The text is not hidden.
     virtual bool portCaptionVisible(PortType, PortIndex) const { return false; }
 
     /// The label names this one node. It is drawn above the caption, which names the node type.
