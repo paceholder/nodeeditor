@@ -19,3 +19,5 @@ add_subdirectory(lock_nodes_and_connections)
 add_subdirectory(node_validation)
 
 add_subdirectory(custom_painter)
+
+add_subdirectory(hidden_ports)
