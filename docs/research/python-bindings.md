@@ -259,8 +259,6 @@ References checked against `master` on 2026-12-07. "3.x" means an additive C++ c
 | `DataFlowGraphModel.cpp:597-612` | `save()` iterates `unordered_set` containers. | 3.x: sorted order (needs a decision) |
 | `DataFlowGraphModel.cpp:683-695` | Propagation nests one call chain per hop. The depth limit is about 500 to 700 hops with Python nodes and between 12 000 and 14 000 with C++ nodes. | v4: iterative propagation, if Python users need long chains |
 | `DataFlowGraphModel.cpp:41` | `connections()` scans per call. Propagation is O(N * E). The cost is [unverified]. | 3.x: internal index |
-| `include/QtNodes/NodeGeometry` | Forwards to `internal/NodeGeometry.hpp`, which does not exist. No forwarding headers for `AbstractNodeGeometry`, `DefaultHorizontalNodeGeometry`, `DefaultVerticalNodeGeometry`, `DefaultConnectionPainter`. | 3.x |
-| `NodeStyle.hpp:3`, `DataFlowGraphModel.hpp:11,15`, `ConnectionIdUtils.hpp:5`, `UndoCommands.hpp:6`, `AbstractNodeGeometry.hpp:6-8`, `AbstractNodePainter.hpp:3`, `AbstractConnectionPainter.hpp:3`, `GroupGraphicsObject.hpp:8`, `DefaultNodePainter.hpp:5`, `NodeGraphicsObject.hpp:6-8` | Qt includes without the module prefix (`<QIcon>`). The generator failed until each Qt module directory was added. | 3.x: `<QtGui/QIcon>` style |
 | `NodeDelegateModelRegistry.hpp:71-96` | Type converters are under `#if 0`. A feature gap, not a binding item. | decision |
 
 Painters and graphics objects (`AbstractNodePainter`, `AbstractConnectionPainter`) take
@@ -275,8 +273,8 @@ graphics objects. Python painters need an id-based API in v4. Graphics internals
    `Shiboken6Tools`. Add the 16 tests. Name the module `qtnodes`.
 4. Land the small 3.x C++ changes, each as its own PR with tests:
    - non-template registry call and `delegateModel(NodeId)`;
-   - module-prefixed Qt includes;
-   - the broken `NodeGeometry` header and missing forwarding headers;
+   - module-prefixed Qt includes (done in 3.4.x, with the include order rule);
+   - the broken `NodeGeometry` header and missing forwarding headers (done in 3.4.x);
    - path overloads for `save()` and `load()`;
    - id-based delete and select;
    - sorted save order;
@@ -324,7 +322,7 @@ Ranked.
 - Check how other Shiboken projects outside Qt ship wheels and get Qt headers on Linux and
   Windows. I have not done this.
 - Ask the PySide6 project which PySide6 versions a module built on 6.N may load with.
-- Send small PRs for the additive items, each with a Catch2 test: the `NodeGeometry` header, the
-  Qt include prefixes, path overloads for `save()` and `load()`.
+- Send small PRs for the additive items, each with a Catch2 test: path overloads for `save()` and
+  `load()`, id-based delete and select, the non-template registry call.
 - If you know pybind11 or nanobind well, try the same three classes and compare the glue size.
 - Comment on the open decisions above in a GitHub issue.
