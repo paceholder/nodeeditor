@@ -26,6 +26,7 @@ public:
     using RegisteredModelCreatorsMap = std::unordered_map<QString, RegistryItemCreator>;
     using RegisteredModelsCategoryMap = std::unordered_map<QString, QString>;
     using CategoriesSet = std::set<QString>;
+    using RegisteredModelsOrder = std::vector<QString>;
 
     //using RegisteredTypeConvertersMap = std::map<TypeConverterId, TypeConverter>;
 
@@ -48,6 +49,7 @@ public:
             _registeredItemCreators[name] = std::move(creator);
             _categories.insert(category);
             _registeredModelsCategory[name] = category;
+            _registeredModelsOrder.push_back(name);
         }
     }
 
@@ -103,6 +105,9 @@ public:
 
     CategoriesSet const &categories() const;
 
+    /// Model names in the order of their registration.
+    RegisteredModelsOrder const &registeredModelsOrder() const;
+
 #if 0
   TypeConverter
   getTypeConverter(NodeDataType const& d1,
@@ -113,6 +118,8 @@ private:
     RegisteredModelsCategoryMap _registeredModelsCategory;
 
     CategoriesSet _categories;
+
+    RegisteredModelsOrder _registeredModelsOrder;
 
     RegisteredModelCreatorsMap _registeredItemCreators;
 

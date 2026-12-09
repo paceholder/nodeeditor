@@ -93,6 +93,10 @@ Setting Up
    DataFlowGraphModel model(registry);
    DataFlowGraphicsScene scene(model);
 
+The scene menu lists the models in the order of their registration. A category appears
+where its first model was registered. In this example the menu shows "Sources", "Operators"
+and "Outputs", in this order. To change the order, change the order of the calls.
+
 NodeDelegateModel Methods
 -------------------------
 

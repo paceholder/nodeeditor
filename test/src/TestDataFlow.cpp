@@ -18,6 +18,9 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QMouseEvent>
 #include <QApplication>
+#include <QMenu>
+#include <QTreeWidget>
+#include <QWidgetAction>
 
 using QtNodes::DataFlowGraphicsScene;
 using QtNodes::DataFlowGraphModel;
@@ -326,4 +329,68 @@ TEST_CASE("Data Flow - A connection that exists is not created a second time",
     loaded.load(json);
 
     CHECK(loadedCreated.count() == 1);
+}
+
+TEST_CASE("The scene menu lists models and categories in the order of registration",
+          "[dataflow][menu]")
+{
+    auto app = applicationSetup();
+
+    // Alphabetical order would put "Alpha" before "Zeta" and "TestDisplayNode" before
+    // "TestSourceNode".
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel<TestSourceNode>("Zeta");
+    registry->registerModel<TestDisplayNode>("Alpha");
+
+    DataFlowGraphModel model(registry);
+    DataFlowGraphicsScene scene(model);
+
+    std::unique_ptr<QMenu> menu(scene.createSceneMenu(QPointF(0, 0)));
+
+    QTreeWidget *tree = nullptr;
+    for (QAction *action : menu->actions()) {
+        if (auto *widgetAction = qobject_cast<QWidgetAction *>(action)) {
+            if (auto *candidate = qobject_cast<QTreeWidget *>(widgetAction->defaultWidget())) {
+                tree = candidate;
+            }
+        }
+    }
+    REQUIRE(tree != nullptr);
+
+    REQUIRE(tree->topLevelItemCount() == 2);
+    CHECK(tree->topLevelItem(0)->text(0) == "Zeta");
+    CHECK(tree->topLevelItem(1)->text(0) == "Alpha");
+    REQUIRE(tree->topLevelItem(0)->childCount() == 1);
+    CHECK(tree->topLevelItem(0)->child(0)->text(0) == "TestSourceNode");
+}
+
+TEST_CASE("The scene menu lists the models of one category in the order of registration",
+          "[dataflow][menu]")
+{
+    auto app = applicationSetup();
+
+    // Alphabetical order would put "TestDisplayNode" first.
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel<TestSourceNode>("Nodes");
+    registry->registerModel<TestDisplayNode>("Nodes");
+
+    DataFlowGraphModel model(registry);
+    DataFlowGraphicsScene scene(model);
+
+    std::unique_ptr<QMenu> menu(scene.createSceneMenu(QPointF(0, 0)));
+
+    QTreeWidget *tree = nullptr;
+    for (QAction *action : menu->actions()) {
+        if (auto *widgetAction = qobject_cast<QWidgetAction *>(action)) {
+            if (auto *candidate = qobject_cast<QTreeWidget *>(widgetAction->defaultWidget())) {
+                tree = candidate;
+            }
+        }
+    }
+    REQUIRE(tree != nullptr);
+
+    REQUIRE(tree->topLevelItemCount() == 1);
+    REQUIRE(tree->topLevelItem(0)->childCount() == 2);
+    CHECK(tree->topLevelItem(0)->child(0)->text(0) == "TestSourceNode");
+    CHECK(tree->topLevelItem(0)->child(1)->text(0) == "TestDisplayNode");
 }
