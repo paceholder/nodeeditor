@@ -163,3 +163,37 @@ TEST_CASE("NodeDelegateModelRegistry models by category", "[registry]")
         CHECK(foundOutputs);
     }
 }
+
+TEST_CASE("NodeDelegateModelRegistry keeps the registration order of the models", "[registry]")
+{
+    NodeDelegateModelRegistry registry;
+
+    auto named = [](QString const &name) {
+        return [name]() { return std::make_unique<TestModelWithName>(name); };
+    };
+
+    registry.registerModel<TestModelWithName>(named("Zebra"), "Sources");
+    registry.registerModel<TestModelWithName>(named("Apple"), "Operators");
+    registry.registerModel<TestModelWithName>(named("Mango"), "Sources");
+
+    SECTION("The models are listed as they were registered")
+    {
+        auto const &order = registry.registeredModelsOrder();
+
+        REQUIRE(order.size() == 3);
+        CHECK(order[0] == "Zebra");
+        CHECK(order[1] == "Apple");
+        CHECK(order[2] == "Mango");
+    }
+
+    SECTION("A name that is registered again keeps its first place")
+    {
+        registry.registerModel<TestModelWithName>(named("Zebra"), "Operators");
+
+        auto const &order = registry.registeredModelsOrder();
+
+        REQUIRE(order.size() == 3);
+        CHECK(order[0] == "Zebra");
+        CHECK(registry.registeredModelsCategoryAssociation().at("Zebra") == "Sources");
+    }
+}

@@ -34,3 +34,9 @@ NodeDelegateModelRegistry::CategoriesSet const &NodeDelegateModelRegistry::categ
 {
     return _categories;
 }
+
+NodeDelegateModelRegistry::RegisteredModelsOrder const &
+NodeDelegateModelRegistry::registeredModelsOrder() const
+{
+    return _registeredModelsOrder;
+}

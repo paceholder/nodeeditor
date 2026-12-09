@@ -18,6 +18,7 @@
 #include <QtCore/QDataStream>
 #include <QtCore/QDebug>
 #include <QtCore/QFile>
+#include <QtCore/QHash>
 #include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
@@ -126,20 +127,23 @@ QMenu *DataFlowGraphicsScene::createSceneMenu(QPointF const scenePos)
 
     auto registry = _graphModel.dataModelRegistry();
 
-    for (auto const &cat : registry->categories()) {
-        auto item = new QTreeWidgetItem(treeView);
-        item->setText(0, cat);
-        item->setFlags(item->flags() & ~Qt::ItemIsSelectable);
-    }
+    // Models are listed in the order of their registration. A category appears
+    // where its first model was registered.
+    auto const &categoryOf = registry->registeredModelsCategoryAssociation();
+    QHash<QString, QTreeWidgetItem *> categoryItems;
 
-    for (auto const &assoc : registry->registeredModelsCategoryAssociation()) {
-        QList<QTreeWidgetItem *> parent = treeView->findItems(assoc.second, Qt::MatchExactly);
+    for (auto const &modelName : registry->registeredModelsOrder()) {
+        QString const &category = categoryOf.at(modelName);
 
-        if (parent.count() <= 0)
-            continue;
+        QTreeWidgetItem *&parent = categoryItems[category];
+        if (!parent) {
+            parent = new QTreeWidgetItem(treeView);
+            parent->setText(0, category);
+            parent->setFlags(parent->flags() & ~Qt::ItemIsSelectable);
+        }
 
-        auto item = new QTreeWidgetItem(parent.first());
-        item->setText(0, assoc.first);
+        auto item = new QTreeWidgetItem(parent);
+        item->setText(0, modelName);
     }
 
     treeView->expandAll();
