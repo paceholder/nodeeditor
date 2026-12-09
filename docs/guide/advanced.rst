@@ -295,6 +295,31 @@ Build graphs in code (useful for testing or loading custom formats):
        }
    }
 
+Plugins for Node Models
+-----------------------
+
+QtNodes has no plugin manager. An application can load node models from shared libraries with
+``QPluginLoader``. The application defines the plugin interface. A plugin registers its models
+in the registry that the application gives it:
+
+.. code-block:: cpp
+
+   QPluginLoader loader(filePath);
+   if (auto *plugin = qobject_cast<PluginInterface *>(loader.instance())) {
+       plugin->registerModels(*registry);
+   }
+
+The application decides which folder to scan, which plugins to trust and what to do when a load
+fails. The plugin and the application must be built with the same compiler, Qt and QtNodes. A
+plugin stays in memory until the application ends, even when its loader is destroyed. QtNodes
+cannot remove a model from the registry, so unloading a plugin while its models are registered is
+not safe.
+
+Plugins that connect to each other must agree on their data types. In the example both plugins
+share the header of ``NumberData``. The receiver checks ``type().id`` and uses a static cast,
+because a ``dynamic_cast`` across shared libraries depends on how each one was built. See
+``examples/plugins/``.
+
 Node Groups
 -----------
 
@@ -311,3 +336,4 @@ Select nodes and press ``Ctrl+G`` or use "Create group from selection" in the co
 
    - ``examples/dynamic_ports/`` -- Dynamic port example
    - ``examples/lock_nodes_and_connections/`` -- Locking example
+   - ``examples/plugins/`` -- Node models loaded from a plugin
