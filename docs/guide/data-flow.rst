@@ -293,6 +293,8 @@ Override ``portVisible()``. The default is true.
        return !(type == PortType::In && index == 1);
    }
 
+See ``examples/hidden_ports/``.
+
 Node Labels
 -----------
 

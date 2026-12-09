@@ -106,6 +106,13 @@ Gallery
 
        :doc:`/guide/data-flow`
 
+   * -
+     - **Hidden Ports** (``examples/hidden_ports/``)
+
+       A port that keeps its place in the node but is not drawn and takes no connection.
+
+       :doc:`/guide/data-flow`
+
 Headless Example
 ----------------
 
