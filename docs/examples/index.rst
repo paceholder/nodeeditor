@@ -113,6 +113,16 @@ Gallery
 
        :doc:`/guide/data-flow`
 
+   * - .. image:: /_static/screenshots/plugins.png
+          :width: 250px
+     - **Plugins** (``examples/plugins/``)
+
+       Two plugins, loaded at run time with ``QPluginLoader``. One gives a number source, the
+       other a display. They share one data type. The plugin interface and the loader are part
+       of the example, not of the library.
+
+       :doc:`/guide/advanced`
+
 Headless Example
 ----------------
 
