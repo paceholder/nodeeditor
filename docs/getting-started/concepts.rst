@@ -10,28 +10,22 @@ Model-View Architecture
 QtNodes follows Qt's Model-View pattern. Your data (the **Model**) is separate
 from its visualization (the **View**).
 
-.. image:: /_static/diagrams/architecture-diagram.png
-   :alt: Model-View architecture diagram
-   :align: center
-   :width: 600px
+.. mermaid::
 
-..
-   SCREENSHOT NEEDED: architecture-diagram.png
-   Create a simple diagram showing:
+   flowchart LR
+     Data["Your data<br/>(nodes, connections,<br/>positions, values)"]
+     Model["AbstractGraphModel<br/>(or DataFlowGraphModel)"]
+     Scene["BasicGraphicsScene<br/>(or DataFlowGraphicsScene)"]
+     View["GraphicsView"]
+     Window["Window with<br/>interactive nodes"]
+     Data -- "you implement" --> Model
+     Model -- "signals" --> Scene
+     Scene -- "shown in" --> View
+     View -- "renders to" --> Window
 
-   +------------------+          +----------------------+
-   |  AbstractGraph   |  ------> | BasicGraphicsScene   |
-   |     Model        |          | (QGraphicsScene)     |
-   +------------------+          +----------------------+
-          ^                               |
-          |                               v
-      Your Data                  +----------------------+
-      (nodes, connections,       |   GraphicsView       |
-       positions, etc.)          |   (QGraphicsView)    |
-                                 +----------------------+
-
-   Use boxes and arrows. Can be created in any diagramming tool.
-   Size: ~600px wide
+- **Model:** you subclass it to store your graph data.
+- **Scene:** creates the graphics objects from the model data.
+- **View:** zoom, pan, selection and user interaction.
 
 **Benefits of this separation:**
 
@@ -160,22 +154,14 @@ Data Flow Deep Dive
 
 In the data flow model, delegates handle node-specific logic:
 
-.. image:: /_static/diagrams/dataflow-diagram.png
-   :alt: Data flow between nodes
-   :align: center
-   :width: 500px
+.. mermaid::
 
-..
-   SCREENSHOT NEEDED: dataflow-diagram.png
-   Show data flowing through connected nodes:
-
-   [Source Node]  -->  [Operator Node]  -->  [Display Node]
-       |                    |                     |
-   "emits data"      "receives, processes,    "receives,
-                      emits result"            displays"
-
-   Use arrows showing dataUpdated signal flow.
-   Size: ~500px wide
+   flowchart LR
+     Source["Source node<br/>(NumberSourceDataModel)<br/>creates values"]
+     Operator["Operator node<br/>(AdditionModel)<br/>processes data"]
+     Display["Display node<br/>(NumberDisplayDataModel)<br/>shows the result"]
+     Source -- "outData() → setInData()" --> Operator
+     Operator -- "outData() → setInData()" --> Display
 
 **The flow:**
 
