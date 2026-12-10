@@ -88,40 +88,115 @@ Replace the default node appearance by subclassing ``AbstractNodePainter``:
 Custom Connection Painter
 -------------------------
 
-Similarly for connections:
+A connection painter decides how a connection looks. Subclass
+``AbstractConnectionPainter`` and set it on the scene:
 
 .. code-block:: cpp
 
-   class MyConnectionPainter : public QtNodes::AbstractConnectionPainter
+   scene.setConnectionPainter(std::make_unique<MyConnectionPainter>());
+
+It replaces the default painter completely. The painter has two functions:
+
+- ``paint()`` draws the connection.
+- ``getPainterStroke()`` returns the area of the connection. The scene uses it for hover,
+  selection and clicks. The bounds of the connection item contain it too, so return an area
+  that covers everything ``paint()`` draws: the line, its width, arrows. Do not call
+  ``cgo.boundingRect()`` or ``cgo.shape()`` from it. They call ``getPainterStroke()``.
+
+Build the path in one helper and use it in both functions. Then the drawing and the hit area
+always agree.
+
+**What the painter can read** from the ``ConnectionGraphicsObject``:
+
+- ``cgo.endPoint(PortType::Out)`` and ``cgo.endPoint(PortType::In)``: the two ends, in item
+  coordinates. Data flows from ``Out`` to ``In``.
+- ``cgo.pointsC1C2()``: the control points of the default curve. Use them for a Bezier route
+  like the default one.
+- ``cgo.isSelected()`` and ``cgo.connectionState().hovered()``: the state to draw.
+- ``cgo.connectionState().requiresPort()``: true while the user drags a new connection. Then
+  one end follows the mouse, and its node id in ``cgo.connectionId()`` is ``InvalidNodeId``.
+  ``requiredPort()`` says which end it is.
+- ``cgo.graphModel()`` and ``cgo.connectionId()``: the model, to read port data. For example,
+  the data type of the attached end:
+
+  .. code-block:: cpp
+
+     ConnectionId const id = cgo.connectionId();
+     bool const outAttached = id.outNodeId != InvalidNodeId;
+     auto const type = cgo.graphModel()
+                           .portData(outAttached ? id.outNodeId : id.inNodeId,
+                                     outAttached ? PortType::Out : PortType::In,
+                                     outAttached ? id.outPortIndex : id.inPortIndex,
+                                     PortRole::DataType)
+                           .value<NodeDataType>();
+
+**Rules are yours.** The library has no setting for arrows, dash patterns or per-type looks.
+Your painter decides: which end gets an arrow, which data type is dashed, which color a
+connection has. It can read the rules from the model, from a config file or from its own
+members.
+
+Example: a Bezier like the default one, with an arrow in the middle that points to the input:
+
+.. code-block:: cpp
+
+   class ArrowConnectionPainter : public QtNodes::AbstractConnectionPainter
    {
    public:
-       void paint(QPainter* painter, ConnectionGraphicsObject const& cgo) const override
+       void paint(QPainter *painter, ConnectionGraphicsObject const &cgo) const override
        {
-           QPointF start = cgo.endPoint(PortType::Out);
-           QPointF end = cgo.endPoint(PortType::In);
+           QPainterPath const path = route(cgo);
 
-           // Draw as straight line with arrow
-           painter->setPen(QPen(Qt::cyan, 3));
-           painter->drawLine(start, end);
+           QColor const color = cgo.isSelected() ? Qt::yellow : Qt::cyan;
+           painter->setPen(QPen(color, 3));
+           painter->setBrush(Qt::NoBrush);
+           painter->drawPath(path);
 
-           // Draw arrow head at end
-           drawArrow(painter, end, start);
+           if (path.length() < 1.0)
+               return;
+
+           // The direction is the tangent of the drawn path. Qt measures the angle
+           // counterclockwise, with the y axis pointing up.
+           qreal const middle = path.percentAtLength(path.length() / 2.0);
+           qreal const angle = qDegreesToRadians(path.angleAtPercent(middle));
+           QPointF const direction(std::cos(angle), -std::sin(angle));
+           QPointF const normal(-direction.y(), direction.x());
+           QPointF const tip = path.pointAtPercent(middle) + 6.0 * direction;
+
+           QPolygonF arrow;
+           arrow << tip << tip - 12.0 * direction + 6.0 * normal
+                 << tip - 12.0 * direction - 6.0 * normal;
+           painter->setBrush(color);
+           painter->drawPolygon(arrow);
        }
 
-       QPainterPath getPainterStroke(ConnectionGraphicsObject const& cgo) const override
+       QPainterPath getPainterStroke(ConnectionGraphicsObject const &cgo) const override
        {
-           // Return path for hit testing
-           QPainterPath path;
-           path.moveTo(cgo.endPoint(PortType::Out));
-           path.lineTo(cgo.endPoint(PortType::In));
-
            QPainterPathStroker stroker;
-           stroker.setWidth(10);
-           return stroker.createStroke(path);
+           stroker.setWidth(16.0); // covers the line and the arrow
+           return stroker.createStroke(route(cgo));
+       }
+
+   private:
+       static QPainterPath route(ConnectionGraphicsObject const &cgo)
+       {
+           auto const [c1, c2] = cgo.pointsC1C2();
+
+           QPainterPath path(cgo.endPoint(PortType::Out));
+           path.cubicTo(c1, c2, cgo.endPoint(PortType::In));
+           return path;
        }
    };
 
-   scene.setConnectionPainter(std::make_unique<MyConnectionPainter>());
+Nodes are drawn above connections. The ends of a connection are under the nodes, so an arrow
+right at the port is hidden. Draw it in the middle, or some distance before the port.
+
+See ``examples/custom_painter/``.
+
+.. note::
+
+   Plans for v4, not final: the shape of a connection (its route) and its drawing become two
+   separate parts, like ``AbstractNodeGeometry`` and ``AbstractNodePainter`` for nodes. Built-in
+   routes and custom graphics items for nodes and connections are also under discussion.
 
 Custom Node Geometry
 --------------------

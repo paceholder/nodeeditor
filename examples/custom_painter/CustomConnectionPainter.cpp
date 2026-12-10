@@ -37,22 +37,19 @@ void CustomConnectionPainter::paint(QPainter *painter, ConnectionGraphicsObject 
     painter->setBrush(Qt::NoBrush);
     painter->drawPath(path);
 
-    // Draw arrow at the end point (input port)
-    if (cgo.connectionId().inNodeId != QtNodes::InvalidNodeId) {
-        QPointF endPoint = cgo.endPoint(QtNodes::PortType::In);
-        QPointF startPoint = cgo.endPoint(QtNodes::PortType::Out);
+    // Draw an arrow in the middle of the path, pointing to the input. The ends of the path are
+    // under the nodes, because nodes are drawn above connections. The direction is the tangent
+    // of the drawn path, so the arrow follows the curve. It is drawn during a drag too.
+    if (path.length() >= 1.0) {
+        constexpr qreal pi = 3.14159265358979323846;
+        qreal const middle = path.percentAtLength(path.length() / 2.0);
+        qreal const angle = path.angleAtPercent(middle) * pi / 180.0;
 
-        // Get a point slightly before the end for arrow direction
-        qreal t = 0.95;
-        QPointF controlPoint1 = startPoint + QPointF(50, 0);
-        QPointF controlPoint2 = endPoint - QPointF(50, 0);
+        // Qt measures the angle counterclockwise, with the y axis pointing up.
+        QPointF const direction(std::cos(angle), -std::sin(angle));
+        QPointF const tip = path.pointAtPercent(middle);
 
-        // Calculate point on bezier curve at t
-        qreal mt = 1.0 - t;
-        QPointF beforeEnd = mt * mt * mt * startPoint + 3.0 * mt * mt * t * controlPoint1
-                            + 3.0 * mt * t * t * controlPoint2 + t * t * t * endPoint;
-
-        drawArrow(painter, endPoint, beforeEnd);
+        drawArrow(painter, tip, tip - 10.0 * direction);
     }
 }
 
@@ -86,7 +83,9 @@ QPainterPath CustomConnectionPainter::createPath(ConnectionGraphicsObject const 
     return path;
 }
 
-void CustomConnectionPainter::drawArrow(QPainter *painter, QPointF const &tip, QPointF const &from) const
+void CustomConnectionPainter::drawArrow(QPainter *painter,
+                                        QPointF const &tip,
+                                        QPointF const &from) const
 {
     // Calculate arrow direction
     QPointF direction = tip - from;
