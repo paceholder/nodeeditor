@@ -14,7 +14,11 @@ namespace QtNodes {
 DataFlowGraphModel::DataFlowGraphModel(std::shared_ptr<NodeDelegateModelRegistry> registry)
     : _registry(std::move(registry))
     , _nextNodeId{0}
-{}
+{
+    // A delegate signal from another thread is queued (see connectDelegateModel). Qt 5 queues
+    // an argument only if its type is registered under the name that the signal uses.
+    qRegisterMetaType<PortIndex>("PortIndex");
+}
 
 std::unordered_set<NodeId> DataFlowGraphModel::allNodeIds() const
 {
@@ -62,13 +66,18 @@ bool DataFlowGraphModel::connectionExists(ConnectionId const connectionId) const
 
 void DataFlowGraphModel::connectDelegateModel(NodeId const nodeId, NodeDelegateModel *model)
 {
-    connect(model, &NodeDelegateModel::dataUpdated, [nodeId, this](PortIndex const portIndex) {
+    // With this model as the context, a signal emitted in another thread is queued to the
+    // model's thread. A signal emitted in the model's thread is still delivered at once.
+    connect(model, &NodeDelegateModel::dataUpdated, this, [nodeId, this](PortIndex const portIndex) {
         onOutPortDataUpdated(nodeId, portIndex);
     });
 
-    connect(model, &NodeDelegateModel::dataInvalidated, [nodeId, this](PortIndex const portIndex) {
-        onOutPortDataInvalidated(nodeId, portIndex);
-    });
+    connect(model,
+            &NodeDelegateModel::dataInvalidated,
+            this,
+            [nodeId, this](PortIndex const portIndex) {
+                onOutPortDataInvalidated(nodeId, portIndex);
+            });
 
     connect(model,
             &NodeDelegateModel::portsAboutToBeDeleted,
