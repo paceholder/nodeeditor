@@ -509,6 +509,98 @@ appears at the node's corner indicating the current state:
 ``requestNodeUpdate()``. The ``dataUpdated`` signal sends data to the connected nodes, and it
 does not repaint this node.
 
+.. _run-on-demand:
+
+Running Nodes on Demand
+-----------------------
+
+By default, data moves as soon as a node emits ``dataUpdated``. Some applications have nodes
+that take long to compute, and want to run them only when the user asks, for example with an
+"Execute" button. Light nodes, such as math nodes, can still update at once.
+
+No library change is needed. ``DataFlowGraphModel::setPortData()`` is virtual, and every
+delivery to an input goes through it: new data, a new connection, and the empty data after a
+connection is removed. A subclass can hold the value and deliver it later:
+
+.. code-block:: cpp
+
+   /// Base class of the nodes that wait for execute().
+   class HeavyNode : public NodeDelegateModel
+   {};
+
+   class ExecutionModel : public DataFlowGraphModel
+   {
+   public:
+       using DataFlowGraphModel::DataFlowGraphModel;
+
+       bool setPortData(NodeId nodeId, PortType portType, PortIndex portIndex,
+                        QVariant const &value, PortRole role = PortRole::Data) override
+       {
+           auto *heavy = role == PortRole::Data && portType == PortType::In
+                             ? delegateModel<HeavyNode>(nodeId)
+                             : nullptr;
+
+           if (heavy && !_executing) {
+               _held[{nodeId, portIndex}] = value; // A newer value replaces the held one.
+               heavy->setNodeProcessingStatus(NodeProcessingStatus::Pending);
+               Q_EMIT heavy->requestNodeUpdate();
+               return true;
+           }
+
+           if (heavy)
+               _held.erase({nodeId, portIndex}); // This value is newer than the held one.
+
+           return DataFlowGraphModel::setPortData(nodeId, portType, portIndex, value, role);
+       }
+
+       void execute()
+       {
+           _executing = true;
+           while (!_held.empty()) {
+               auto const it = _held.begin();
+               auto const [nodeId, portIndex] = it->first;
+               QVariant const value = it->second;
+               _held.erase(it);
+               DataFlowGraphModel::setPortData(nodeId, PortType::In, portIndex, value);
+           }
+           _executing = false;
+       }
+
+   private:
+       std::map<std::pair<NodeId, PortIndex>, QVariant> _held;
+       bool _executing = false;
+   };
+
+How it works:
+
+* A heavy node gets no data until ``execute()``. It shows the ``Pending`` icon meanwhile.
+* ``execute()`` delivers the held values. While it runs, all data moves at once, so a chain of
+  heavy nodes runs in one call.
+* Each input keeps only the newest value. Three changes of a source before ``execute()`` run
+  the heavy node once.
+* Held data for a node that was deleted is skipped: ``setPortData()`` returns false for it.
+* To run a node again with the same inputs, push its outputs again:
+  ``Q_EMIT delegate->dataUpdated(portIndex)`` for each output port, then ``execute()``.
+
+Choose the rule that fits your application. A base class, as above, holds by node type. A
+virtual function in your own base class, for example ``canComputeNow()``, can decide per node.
+A flag in the model can switch the whole graph between automatic and manual mode.
+
+Limits of this recipe:
+
+* The held values are delivered in the order of the map, not in graph order. A heavy node that
+  has held data and also gets newer data from a node before it may run twice in one
+  ``execute()``. The final result is correct.
+* Held data is not saved with the graph. After ``load()``, the heavy nodes wait for the first
+  ``execute()``.
+* The model is single-threaded. Call ``execute()`` from the model's thread.
+
+All connections from one output get the same ``std::shared_ptr<NodeData>``. If a node changes
+the data it receives, it changes it for the other nodes too. Treat input data as read-only.
+Copy it before you change it.
+
+The test ``test/src/TestRunOnDemand.cpp`` runs this recipe.
+
 Type Compatibility
 ------------------
 
