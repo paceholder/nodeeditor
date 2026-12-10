@@ -42,6 +42,7 @@ add_executable(test_nodes
   src/TestNotifications.cpp
   src/TestDataInvalidated.cpp
   src/TestDelegateSignalThread.cpp
+  src/TestRunOnDemand.cpp
   src/TestNodeHover.cpp
   include/ApplicationSetup.hpp
   include/TestGraphModel.hpp
