@@ -284,6 +284,12 @@ The calls are synchronous and nested. ``setInData()`` of the operator emits
 the operator returns. For each connected input, the model emits ``inPortDataWasSet``
 after ``setInData()``. ``DataFlowGraphicsScene`` repaints the node on this signal.
 
+A delegate may compute in a worker thread and emit ``dataUpdated()`` or
+``dataInvalidated()`` from there. The model then receives the signal in its own thread, when
+that thread's event loop runs. Propagation, ``setInData()`` of the next nodes and the scene
+updates all happen in the model's thread. ``outData()`` is also called there, so the data it
+returns must be safe to read from that thread.
+
 .. _node-labels:
 
 Hidden Ports
