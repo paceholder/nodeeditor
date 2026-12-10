@@ -13,19 +13,21 @@ from its visualization (the **View**).
 .. mermaid::
 
    flowchart LR
-     Data["Your data<br/>(nodes, connections,<br/>positions, values)"]
-     Model["AbstractGraphModel<br/>(or DataFlowGraphModel)"]
-     Scene["BasicGraphicsScene<br/>(or DataFlowGraphicsScene)"]
-     View["GraphicsView"]
-     Window["Window with<br/>interactive nodes"]
+     subgraph App["Your application"]
+       Data["Your data<br/>(nodes, connections,<br/>positions, values)"]
+     end
+     subgraph Lib["QtNodes library"]
+       Model["<b>AbstractGraphModel</b><br/>(or DataFlowGraphModel)<br/><br/><i>You subclass it to<br/>store your graph data</i>"]
+       Scene["<b>BasicGraphicsScene</b><br/>(or DataFlowGraphicsScene)<br/><br/><i>Creates the graphics<br/>objects from the model data</i>"]
+       View["<b>GraphicsView</b><br/><br/><i>Zoom, pan, selection<br/>and user interaction</i>"]
+     end
+     subgraph UI["User interface"]
+       Window["Window with<br/>interactive nodes"]
+     end
      Data -- "you implement" --> Model
      Model -- "signals" --> Scene
      Scene -- "shown in" --> View
      View -- "renders to" --> Window
-
-- **Model:** you subclass it to store your graph data.
-- **Scene:** creates the graphics objects from the model data.
-- **View:** zoom, pan, selection and user interaction.
 
 **Benefits of this separation:**
 
@@ -157,9 +159,9 @@ In the data flow model, delegates handle node-specific logic:
 .. mermaid::
 
    flowchart LR
-     Source["Source node<br/>(NumberSourceDataModel)<br/>creates values"]
-     Operator["Operator node<br/>(AdditionModel)<br/>processes data"]
-     Display["Display node<br/>(NumberDisplayDataModel)<br/>shows the result"]
+     Source["<b>Source node</b><br/>(NumberSourceDataModel)<br/><br/><i>Emits data: creates<br/>values, for example<br/>from a number input</i>"]
+     Operator["<b>Operator node</b><br/>(AdditionModel)<br/><br/><i>Processes data: receives<br/>it in setInData(), gives<br/>the result in outData()</i>"]
+     Display["<b>Display node</b><br/>(NumberDisplayDataModel)<br/><br/><i>Consumes data: receives<br/>and shows the result</i>"]
      Source -- "outData() → setInData()" --> Operator
      Operator -- "outData() → setInData()" --> Display
 
