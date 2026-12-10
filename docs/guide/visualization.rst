@@ -190,7 +190,8 @@ Example: a Bezier like the default one, with an arrow in the middle that points 
 Nodes are drawn above connections. The ends of a connection are under the nodes, so an arrow
 right at the port is hidden. Draw it in the middle, or some distance before the port.
 
-See ``examples/custom_painter/``.
+See ``examples/custom_painter/`` and ``examples/connection_shapes/``. The second one draws
+right-angle routes too, in both orientations.
 
 .. note::
 

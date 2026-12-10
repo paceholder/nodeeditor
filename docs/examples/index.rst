@@ -98,6 +98,15 @@ Gallery
 
        :doc:`/guide/visualization`
 
+   * - .. image:: /_static/screenshots/connection-shapes.png
+          :width: 250px
+     - **Connection Shapes** (``examples/connection_shapes/``)
+
+       One connection painter with two routes: a Bezier curve and right-angle segments, both
+       with an arrow at the input. Two scenes show the same model.
+
+       :doc:`/guide/visualization`
+
    * - .. image:: /_static/screenshots/text.png
           :width: 250px
      - **Text** (``examples/text/``)
