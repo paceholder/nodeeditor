@@ -25,7 +25,7 @@ struct NodeValidationState
     State state() { return _state; }
 
     State _state{State::Valid};
-    QString _stateMessage{""};
+    QString _stateMessage;
 };
 
 /**

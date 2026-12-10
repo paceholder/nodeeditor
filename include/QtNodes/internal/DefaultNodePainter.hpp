@@ -40,6 +40,6 @@ public:
     void drawProgressValue(QPainter *painter, NodeGraphicsObject &ngo) const;
 
 private:
-    QIcon _toolTipIcon{":/info-tooltip.svg"};
+    QIcon _toolTipIcon{QStringLiteral(":/info-tooltip.svg")};
 };
 } // namespace QtNodes
