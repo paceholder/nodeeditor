@@ -14,13 +14,6 @@ inputs like "Add N Numbers" or "Merge Arrays".
    :alt: Node with dynamically added ports
    :width: 500px
 
-..
-   SCREENSHOT NEEDED: dynamic-ports.png
-   - Show dynamic_ports example
-   - Node with "Add Port" button
-   - Multiple dynamically added ports visible
-   - Size: ~300px wide
-
 **The process:**
 
 1. Call ``portsAboutToBeInserted()`` or ``portsAboutToBeDeleted()``
@@ -111,13 +104,6 @@ Update at runtime:
 .. image:: /_static/screenshots/locked-node.png
    :alt: Locked node (grayed out or with lock icon)
    :width: 400px
-
-..
-   SCREENSHOT NEEDED: locked-node.png
-   - Show a locked node (from lock_nodes_and_connections example)
-   - Visually distinct from normal nodes
-   - Maybe slightly faded or with indicator
-   - Size: ~200px wide
 
 Resizable Nodes
 ---------------

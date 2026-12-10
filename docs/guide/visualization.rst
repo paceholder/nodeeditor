@@ -78,13 +78,6 @@ Replace the default node appearance by subclassing ``AbstractNodePainter``:
    :alt: Nodes with custom painting
    :width: 400px
 
-..
-   SCREENSHOT NEEDED: custom-painter.png
-   - Show the custom_painter example running
-   - Display nodes with the blue-purple gradient style
-   - Show connections with arrows
-   - Size: ~400px wide
-
 Custom Connection Painter
 -------------------------
 
@@ -235,13 +228,6 @@ For top-to-bottom graphs:
    :alt: Vertical node layout
    :width: 500px
 
-..
-   SCREENSHOT NEEDED: vertical-layout.png
-   - Show vertical_layout example
-   - Nodes with ports on top and bottom
-   - Connections flowing downward
-   - Size: ~300px wide
-
 GraphicsView Features
 ---------------------
 
@@ -331,28 +317,47 @@ Connect to user interactions:
 Context Menus
 -------------
 
-Override ``createSceneMenu()`` for custom right-click menus:
+Override ``createSceneMenu()`` for custom right-click menus. The scene does not expose its
+model as ``DataFlowGraphModel``, so keep your own reference to reach the registry:
 
 .. code-block:: cpp
 
    class MyScene : public DataFlowGraphicsScene
    {
    public:
-       QMenu* createSceneMenu(QPointF scenePos) override
-       {
-           auto* menu = new QMenu();
+       MyScene(DataFlowGraphModel &model)
+           : DataFlowGraphicsScene(model)
+           , _model(model)
+       {}
 
-           for (auto& category : _registry->categories()) {
-               auto* submenu = menu->addMenu(category);
-               for (auto& modelName : _registry->registeredModelsByCategory(category)) {
-                   submenu->addAction(modelName, [=]() {
-                       // Create node at scenePos
-                   });
-               }
+       QMenu *createSceneMenu(QPointF const scenePos) override
+       {
+           auto *menu = new QMenu();
+
+           auto registry = _model.dataModelRegistry();
+           auto const &categoryOf = registry->registeredModelsCategoryAssociation();
+
+           // One submenu per category. A category appears where its first model was registered.
+           QHash<QString, QMenu *> submenus;
+
+           for (auto const &modelName : registry->registeredModelsOrder()) {
+               QString const &category = categoryOf.at(modelName);
+
+               QMenu *&submenu = submenus[category];
+               if (!submenu)
+                   submenu = menu->addMenu(category);
+
+               submenu->addAction(modelName, [this, modelName, scenePos]() {
+                   // The command creates the node and makes it undoable.
+                   undoStack().push(new CreateCommand(this, modelName, scenePos));
+               });
            }
 
            return menu;
        }
+
+   private:
+       DataFlowGraphModel &_model;
    };
 
 Headless Mode
