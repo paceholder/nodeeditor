@@ -127,17 +127,7 @@ inline std::ostream &operator<<(std::ostream &ostr, ConnectionId const connectio
     return ostr;
 }
 
-inline QJsonObject toJson(ConnectionId const &connId)
-{
-    QJsonObject connJson;
-
-    connJson["outNodeId"] = static_cast<qint64>(connId.outNodeId);
-    connJson["outPortIndex"] = static_cast<qint64>(connId.outPortIndex);
-    connJson["inNodeId"] = static_cast<qint64>(connId.inNodeId);
-    connJson["inPortIndex"] = static_cast<qint64>(connId.inPortIndex);
-
-    return connJson;
-}
+NODE_EDITOR_PUBLIC QJsonObject toJson(ConnectionId const &connId);
 
 // The invalid value is the same for all ids. jsonValueToUInt32() returns it on failure.
 static_assert(InvalidNodeId == InvalidGroupId && InvalidNodeId == InvalidPortIndex
@@ -151,36 +141,9 @@ static_assert(InvalidNodeId == InvalidGroupId && InvalidNodeId == InvalidPortInd
  * QJsonValue::toInt() returns the default value for numbers above the int range.
  * This function accepts the whole unsigned range.
  */
-inline quint32 jsonValueToUInt32(QJsonValue const &value)
-{
-    constexpr quint32 invalid = std::numeric_limits<quint32>::max();
+NODE_EDITOR_PUBLIC quint32 jsonValueToUInt32(QJsonValue const &value);
 
-    if (!value.isDouble())
-        return invalid;
-
-    double const number = value.toDouble();
-    if (number < 0.0 || number > static_cast<double>(invalid))
-        return invalid;
-
-    return static_cast<quint32>(number);
-}
-
-inline ConnectionId fromJson(QJsonObject const &connJson)
-{
-    // Support both "inNodeId" (correct) and "intNodeId" (legacy typo) for backward compatibility
-    NodeId inNodeId = InvalidNodeId;
-    if (connJson.contains("inNodeId")) {
-        inNodeId = jsonValueToUInt32(connJson["inNodeId"]);
-    } else if (connJson.contains("intNodeId")) {
-        inNodeId = jsonValueToUInt32(connJson["intNodeId"]);
-    }
-
-    ConnectionId connId{jsonValueToUInt32(connJson["outNodeId"]),
-                        jsonValueToUInt32(connJson["outPortIndex"]),
-                        inNodeId,
-                        jsonValueToUInt32(connJson["inPortIndex"])};
-
-    return connId;
-}
+/// Also reads the legacy key "intNodeId".
+NODE_EDITOR_PUBLIC ConnectionId fromJson(QJsonObject const &connJson);
 
 } // namespace QtNodes
