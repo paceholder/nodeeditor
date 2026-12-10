@@ -253,29 +253,36 @@ example to show a busy state, as the ``calculator`` example does.
 Data Flow Diagram
 -----------------
 
-.. image:: /_static/diagrams/dataflow-signals.png
-   :alt: Signal flow diagram
-   :align: center
-   :width: 600px
+.. mermaid::
 
-..
-   SCREENSHOT NEEDED: dataflow-signals.png
-   Diagram showing the signal/slot flow:
+   sequenceDiagram
+     participant User
+     participant A as Source delegate
+     participant M as DataFlowGraphModel
+     participant B as Operator delegate
+     participant C as Display delegate
+     User->>A: changes the value in the widget
+     A->>M: Q_EMIT dataUpdated(0)
+     activate M
+     M->>A: outData(0)
+     A-->>M: data
+     M->>B: setInData(data, 0)
+     activate B
+     B->>M: Q_EMIT dataUpdated(0)
+     activate M
+     M->>B: outData(0)
+     B-->>M: result
+     M->>C: setInData(result, 0)
+     M-->>M: Q_EMIT inPortDataWasSet(display)
+     deactivate M
+     deactivate B
+     M-->>M: Q_EMIT inPortDataWasSet(operator)
+     deactivate M
 
-   NodeDelegate A          DataFlowGraphModel         NodeDelegate B
-        |                         |                         |
-        | dataUpdated(0)          |                         |
-        |------------------------>|                         |
-        |                         | calls outData(0)        |
-        |<------------------------|                         |
-        |    returns data         |                         |
-        |                         | calls setInData(data,0) |
-        |                         |------------------------>|
-        |                         |                         |
-        |                         |    (B may emit          |
-        |                         |     dataUpdated too)    |
-
-   Size: ~600px wide
+The calls are synchronous and nested. ``setInData()`` of the operator emits
+``dataUpdated()``, and the model delivers it to the display before ``setInData()`` of
+the operator returns. For each connected input, the model emits ``inPortDataWasSet``
+after ``setInData()``. ``DataFlowGraphicsScene`` repaints the node on this signal.
 
 .. _node-labels:
 
