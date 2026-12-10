@@ -123,6 +123,11 @@ QRectF ConnectionGraphicsObject::boundingRect() const
 
     QRectF commonRect = basicRect.united(c1c2Rect);
 
+    // A custom painter may draw outside the default curve: another route, an arrow. The bounds
+    // must contain all of it, so they also contain the painter's stroke.
+    QPainterPath const stroke = nodeScene()->connectionPainter().getPainterStroke(*this);
+    commonRect = commonRect.united(stroke.boundingRect());
+
     auto const &connectionStyle = StyleCollection::connectionStyle();
     float const diam = connectionStyle.pointDiameter();
     QPointF const cornerOffset(diam, diam);

@@ -178,3 +178,61 @@ TEST_CASE("Custom painter with scene operations", "[painters]")
         CHECK(&scene.nodePainter() == nodePainterPtr);
     }
 }
+
+namespace {
+
+/// Draws a route that goes far below both ports.
+class DetourConnectionPainter : public AbstractConnectionPainter
+{
+public:
+    static QPainterPath route(ConnectionGraphicsObject const &cgo)
+    {
+        QPointF const out = cgo.endPoint(QtNodes::PortType::Out);
+        QPointF const in = cgo.endPoint(QtNodes::PortType::In);
+        qreal const bottom = qMax(out.y(), in.y()) + 500.0;
+
+        QPainterPath path(out);
+        path.lineTo(out.x(), bottom);
+        path.lineTo(in.x(), bottom);
+        path.lineTo(in);
+        return path;
+    }
+
+    void paint(QPainter *painter, ConnectionGraphicsObject const &cgo) const override
+    {
+        painter->drawPath(route(cgo));
+    }
+
+    QPainterPath getPainterStroke(ConnectionGraphicsObject const &cgo) const override
+    {
+        QPainterPathStroker stroker;
+        stroker.setWidth(10.0);
+        return stroker.createStroke(route(cgo));
+    }
+};
+
+} // namespace
+
+TEST_CASE("The bounds of a connection contain the stroke of a custom painter", "[painters]")
+{
+    auto app = applicationSetup();
+
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    scene.setConnectionPainter(std::make_unique<DetourConnectionPainter>());
+
+    NodeId const source = model.addNode("Source");
+    NodeId const target = model.addNode("Target");
+    model.setNodeData(source, NodeRole::Position, QPointF(0, 0));
+    model.setNodeData(target, NodeRole::Position, QPointF(300, 0));
+
+    ConnectionId const connectionId{source, 0, target, 0};
+    model.addConnection(connectionId);
+    QCoreApplication::processEvents();
+
+    auto *cgo = scene.connectionGraphicsObject(connectionId);
+    REQUIRE(cgo != nullptr);
+
+    QRectF const strokeRect = scene.connectionPainter().getPainterStroke(*cgo).boundingRect();
+    CHECK(cgo->boundingRect().contains(strokeRect));
+}
