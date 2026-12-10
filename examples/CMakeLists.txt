@@ -20,6 +20,8 @@ add_subdirectory(node_validation)
 
 add_subdirectory(custom_painter)
 
+add_subdirectory(connection_shapes)
+
 add_subdirectory(hidden_ports)
 
 add_subdirectory(plugins)
