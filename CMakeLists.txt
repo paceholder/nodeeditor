@@ -88,6 +88,7 @@ set(CPP_SOURCE_FILES
   src/NodeState.cpp
   src/NodeStyle.cpp
   src/StyleCollection.cpp
+  src/StyleJson.cpp
   src/UndoCommands.cpp
   src/locateNode.cpp
   src/GroupGraphicsObject.cpp

@@ -5,7 +5,9 @@
 #include <catch2/catch_all.hpp>
 
 #include <QtNodes/BasicGraphicsScene>
+#include <QtNodes/ConnectionStyle>
 #include <QtNodes/DataFlowGraphModel>
+#include <QtNodes/GraphicsViewStyle>
 #include <QtNodes/GroupStyle>
 #include <QtNodes/NodeDelegateModel>
 #include <QtNodes/NodeDelegateModelRegistry>
@@ -20,13 +22,16 @@
 
 #include <QApplication>
 #include <QImage>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPainter>
 #include <QSignalSpy>
 
 using QtNodes::BasicGraphicsScene;
+using QtNodes::ConnectionStyle;
 using QtNodes::DataFlowGraphModel;
+using QtNodes::GraphicsViewStyle;
 using QtNodes::GroupStyle;
 using QtNodes::NodeDelegateModel;
 using QtNodes::NodeDelegateModelRegistry;
@@ -175,8 +180,7 @@ TEST_CASE("A group style JSON: formats, defaults, missing keys and out-of-range 
         GroupStyle style;
         style.PenWidth = 4.0f;
 
-        style.loadJson(
-            QJsonDocument::fromJson(R"({"GroupStyle": {"CornerRadius": 9}})").object());
+        style.loadJson(QJsonDocument::fromJson(R"({"GroupStyle": {"CornerRadius": 9}})").object());
 
         CHECK(style.CornerRadius == 9.0f);
         CHECK(style.PenWidth == 4.0f);
@@ -195,6 +199,121 @@ TEST_CASE("A group style JSON: formats, defaults, missing keys and out-of-range 
         CHECK(style.HoveredFillColor == defaults.HoveredFillColor);
         CHECK(style.LockedFillColor == defaults.LockedFillColor);
     }
+}
+
+namespace {
+
+/// Returns the JSON of `style` with the value of `key` replaced by `value`.
+/// `section` is the name of the style object, such as "NodeStyle".
+QJsonObject withValue(QtNodes::Style const &style,
+                      QString const &section,
+                      QString const &key,
+                      QJsonValue const &value)
+{
+    QJsonObject json = style.toJson();
+    QJsonObject obj = json[section].toObject();
+    obj[key] = value;
+    json[section] = obj;
+    return json;
+}
+
+/// Loads `json` into `style`. GraphicsViewStyle hides loadJson(), Style does not.
+void load(QtNodes::Style &style, QJsonObject const &json)
+{
+    style.loadJson(json);
+}
+
+/// GraphicsViewStyle hides toJson(), Style does not.
+QJsonObject jsonOf(QtNodes::Style const &style)
+{
+    return style.toJson();
+}
+
+} // namespace
+
+TEST_CASE("Node, connection and view styles keep the alpha of their colors in a JSON round trip",
+          "[style]")
+{
+    QColor const translucent(10, 20, 30, 40);
+
+    SECTION("NodeStyle")
+    {
+        NodeStyle style;
+        style.GradientColor0 = translucent;
+        style.ShadowColor = translucent;
+
+        NodeStyle const loaded(style.toJson());
+
+        CHECK(loaded.GradientColor0 == translucent);
+        CHECK(loaded.ShadowColor == translucent);
+    }
+
+    SECTION("ConnectionStyle")
+    {
+        ConnectionStyle style;
+        load(style, withValue(style, "ConnectionStyle", "NormalColor", "#280a141e"));
+        REQUIRE(style.normalColor() == translucent);
+
+        ConnectionStyle loaded;
+        load(loaded, jsonOf(style));
+
+        CHECK(loaded.normalColor() == translucent);
+    }
+
+    SECTION("GraphicsViewStyle")
+    {
+        GraphicsViewStyle style;
+        style.FineGridColor = translucent;
+
+        GraphicsViewStyle loaded;
+        load(loaded, jsonOf(style));
+
+        CHECK(loaded.FineGridColor == translucent);
+    }
+}
+
+TEST_CASE("An opaque style color is written as #RRGGBB, as before", "[style]")
+{
+    NodeStyle style;
+    style.FontColor = QColor(1, 2, 3);
+
+    CHECK(style.toJson()["NodeStyle"].toObject()["FontColor"].toString() == "#010203");
+}
+
+TEST_CASE("A style color given as an array of four numbers keeps the fourth number as alpha",
+          "[style]")
+{
+    QJsonArray const rgba{1, 2, 3, 4};
+
+    NodeStyle node;
+    load(node, withValue(node, "NodeStyle", "FontColor", rgba));
+    CHECK(node.FontColor == QColor(1, 2, 3, 4));
+
+    ConnectionStyle connection;
+    load(connection, withValue(connection, "ConnectionStyle", "NormalColor", rgba));
+    CHECK(connection.normalColor() == QColor(1, 2, 3, 4));
+
+    GraphicsViewStyle view;
+    load(view, withValue(view, "GraphicsViewStyle", "BackgroundColor", rgba));
+    CHECK(view.BackgroundColor == QColor(1, 2, 3, 4));
+}
+
+TEST_CASE("A style color array with fewer than three numbers keeps the value of that key", "[style]")
+{
+    NodeStyle node;
+    QColor const fontColor = node.FontColor;
+    load(node, withValue(node, "NodeStyle", "FontColor", QJsonArray{1, 2}));
+    CHECK(node.FontColor == fontColor);
+
+    ConnectionStyle connection;
+    QColor const normalColor = connection.normalColor();
+    load(connection, withValue(connection, "ConnectionStyle", "NormalColor", QJsonArray{1}));
+    CHECK(connection.normalColor() == normalColor);
+
+    GraphicsViewStyle view;
+    QColor const background = view.BackgroundColor;
+    load(view, withValue(view, "GraphicsViewStyle", "BackgroundColor", QJsonArray{}));
+    CHECK(view.BackgroundColor == background);
 }
 
 TEST_CASE("A group takes its colors and widths from the group style of the collection",
@@ -255,8 +374,7 @@ TEST_CASE("A group draws its border inside its box so that the corners are not c
     CHECK(width == 4);
 }
 
-TEST_CASE("A group draws its name and its padlock in the font color of the style",
-          "[style][group]")
+TEST_CASE("A group draws its name and its padlock in the font color of the style", "[style][group]")
 {
     auto app = applicationSetup();
     GroupStyleGuard guard;
@@ -408,6 +526,16 @@ TEST_CASE("The style role of a node", "[core][graphics][style]")
         CHECK(spy.first().first().value<NodeId>() == id);
         CHECK(styleOf(model, id).GradientColor0 == QColor(1, 2, 3));
     }
+
+    SECTION("It keeps the alpha of a translucent color set on the delegate model")
+    {
+        DataFlowGraphModel model(makeRegistry());
+        NodeId const id = model.addNode("Styled");
+
+        model.delegateModel<StyledModel>(id)->changeStyle(QColor(10, 20, 30, 128));
+
+        CHECK(styleOf(model, id).GradientColor0 == QColor(10, 20, 30, 128));
+    }
 }
 
 TEST_CASE("The graphics effect of a node and the painted shadow", "[graphics][shadows][style]")
@@ -458,9 +586,8 @@ TEST_CASE("The graphics effect of a node and the painted shadow", "[graphics][sh
     }
 }
 
-TEST_CASE(
-    "The painted shadow draws only inside the node margins and only when the shadow is on",
-    "[graphics][shadows][style]")
+TEST_CASE("The painted shadow draws only inside the node margins and only when the shadow is on",
+          "[graphics][shadows][style]")
 {
     bool const vertical = GENERATE(false, true);
     bool const shadowEnabled = GENERATE(false, true);
