@@ -53,8 +53,10 @@ int main(int argc, char *argv[])
     model.addConnection(ConnectionId{b, 0, c, 0});
     model.addConnection(ConnectionId{c, 0, d, 0});
 
-    // Two scenes show the same model. Each scene has its own connection painter. Changes in
-    // one view appear in the other.
+    // Two scenes show the same model, so that each can have its own connection painter. Changes
+    // in one view appear in the other. This is for comparing painters only. The usual setup is
+    // one scene per model with several views: each scene has its own undo history, and an
+    // embedded widget can live in one scene only.
     auto *bezierScene = new BasicGraphicsScene(model, &app);
     bezierScene->setConnectionPainter(
         std::make_unique<ShapesConnectionPainter>(ShapesConnectionPainter::Route::Bezier));

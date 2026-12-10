@@ -103,7 +103,9 @@ Gallery
      - **Connection Shapes** (``examples/connection_shapes/``)
 
        One connection painter with two routes: a Bezier curve and right-angle segments, both
-       with an arrow at the input. Two scenes show the same model.
+       with an arrow at the input. Two scenes show the same model, to compare the two painters.
+       For the usual setup of one scene and several views, see
+       :ref:`one-model-one-scene`.
 
        :doc:`/guide/visualization`
 

@@ -27,6 +27,44 @@ QtNodes uses Qt's Graphics View Framework:
    DataFlowGraphicsScene scene(model);  // Handles delegate creation
    GraphicsView view(&scene);
 
+.. _one-model-one-scene:
+
+One Model, One Scene, Many Views
+--------------------------------
+
+Use one scene per model. To show the graph in several places, create several views of that
+scene:
+
+.. code-block:: cpp
+
+   DataFlowGraphModel model(registry);
+   DataFlowGraphicsScene scene(model);
+
+   GraphicsView overview(&scene);   // each view has its own zoom and pan
+   GraphicsView detail(&scene);
+
+The model holds the data. The scene is the controller: it creates the graphics items, handles
+the editing and owns the undo stack. A view only shows the scene. Some things must exist once
+per graph, and the scene holds them:
+
+- **The undo history.** Each scene has its own ``QUndoStack``. Two scenes on one model give
+  two histories that do not know about each other.
+- **The items.** An embedded widget can live in one place only. In a second scene, Qt refuses
+  to embed it again ("already embedded"), so the node shows no widget there.
+- **The layout.** The scene computes the node sizes and writes them into the model. Two
+  scenes with different geometry overwrite each other's sizes.
+- **The selection** and the state of a drag.
+
+**Limits.** In Qt's Graphics View Framework, a graphics item holds both its geometry and its
+painting. A view only asks the items to paint themselves. So all views of one scene look the
+same: the painters, the node geometry and the orientation belong to the scene. The styles are
+global in 3.x (``StyleCollection``). A different look per view is planned for a later version,
+see `issue #606 <https://github.com/paceholder/nodeeditor/issues/606>`_.
+
+A second scene on the same model can have other painters, for example to compare two
+connection styles (``examples/connection_shapes/``). Use this only for simple graphs: without
+embedded widgets, and keeping in mind that each scene has its own undo history.
+
 Graphics Objects
 ----------------
 

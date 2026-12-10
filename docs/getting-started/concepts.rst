@@ -32,7 +32,8 @@ from its visualization (the **View**).
 **Benefits of this separation:**
 
 - Run graph logic without any GUI (headless mode)
-- Multiple views of the same data
+- Multiple views of the same data: one scene per model, any number of views (see
+  :ref:`one-model-one-scene`)
 - Clear ownership: you own your data, the library owns the visuals
 - Easy testing of graph logic
 
