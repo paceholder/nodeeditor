@@ -321,13 +321,6 @@ Then define colors in your ``NodeDataType``:
    :alt: Colored connections by data type
    :width: 400px
 
-..
-   SCREENSHOT NEEDED: connection-colors.png
-   - Show connection_colors example
-   - Multiple data types with different colored connections
-   - Clear visual distinction between types
-   - Size: ~400px wide
-
 Per-Node Styling
 ----------------
 
