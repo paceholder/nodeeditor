@@ -13,6 +13,11 @@ Styles are managed by ``StyleCollection`` and stored as JSON internally:
 - **ConnectionStyle** -- Connection lines and colors
 - **GroupStyle** -- Node group fill, border and corners
 
+A color in a style JSON is ``[r, g, b]``, ``[r, g, b, a]`` or a name that ``QColor`` reads,
+such as ``"white"``, ``"#RRGGBB"`` or ``"#AARRGGBB"``. ``toJson()`` writes ``"#RRGGBB"`` for an
+opaque color and ``"#AARRGGBB"`` for a translucent one. A value that is not a valid color, such
+as an array with fewer than three numbers, keeps the current color.
+
 .. image:: /_static/screenshots/style-example.png
    :alt: Example of styled nodes
    :align: center

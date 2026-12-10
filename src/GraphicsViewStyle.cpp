@@ -1,12 +1,10 @@
 #include "GraphicsViewStyle.hpp"
 
 #include "StyleCollection.hpp"
+#include "StyleJson.hpp"
 
 #include <QtCore/QFile>
-#include <QtCore/QJsonArray>
 #include <QtCore/QJsonObject>
-#include <QtCore/QJsonValueRef>
-
 
 using QtNodes::GraphicsViewStyle;
 
@@ -37,56 +35,25 @@ void GraphicsViewStyle::setStyle(QString jsonText)
     StyleCollection::setGraphicsViewStyle(style);
 }
 
-#ifdef STYLE_DEBUG
-#define FLOW_VIEW_STYLE_CHECK_UNDEFINED_VALUE(v, variable) \
-    { \
-        if (v.type() == QJsonValue::Undefined || v.type() == QJsonValue::Null) \
-            qWarning() << "Undefined value for parameter:" << #variable; \
-    }
-#else
-#define FLOW_VIEW_STYLE_CHECK_UNDEFINED_VALUE(v, variable)
-#endif
-
-#define FLOW_VIEW_STYLE_READ_COLOR(values, variable) \
-    { \
-        auto valueRef = values[#variable]; \
-        FLOW_VIEW_STYLE_CHECK_UNDEFINED_VALUE(valueRef, variable) \
-        if (valueRef.isArray()) { \
-            auto colorArray = valueRef.toArray(); \
-            std::vector<int> rgb; \
-            rgb.reserve(3); \
-            for (auto it = colorArray.begin(); it != colorArray.end(); ++it) { \
-                rgb.push_back((*it).toInt()); \
-            } \
-            variable = QColor(rgb[0], rgb[1], rgb[2]); \
-        } else { \
-            variable = QColor(valueRef.toString()); \
-        } \
-    }
-
-#define FLOW_VIEW_STYLE_WRITE_COLOR(values, variable) \
-    { \
-        values[#variable] = variable.name(); \
-    }
-
 void GraphicsViewStyle::loadJson(QJsonObject const &json)
 {
-    QJsonValue nodeStyleValues = json["GraphicsViewStyle"];
+    using namespace styleJson;
 
-    QJsonObject obj = nodeStyleValues.toObject();
+    QJsonObject const obj = json["GraphicsViewStyle"].toObject();
+    IfAbsent const ifAbsent = IfAbsent::Clear;
 
-    FLOW_VIEW_STYLE_READ_COLOR(obj, BackgroundColor);
-    FLOW_VIEW_STYLE_READ_COLOR(obj, FineGridColor);
-    FLOW_VIEW_STYLE_READ_COLOR(obj, CoarseGridColor);
+    STYLE_READ_COLOR(obj, BackgroundColor, ifAbsent);
+    STYLE_READ_COLOR(obj, FineGridColor, ifAbsent);
+    STYLE_READ_COLOR(obj, CoarseGridColor, ifAbsent);
 }
 
 QJsonObject GraphicsViewStyle::toJson() const
 {
     QJsonObject obj;
 
-    FLOW_VIEW_STYLE_WRITE_COLOR(obj, BackgroundColor);
-    FLOW_VIEW_STYLE_WRITE_COLOR(obj, FineGridColor);
-    FLOW_VIEW_STYLE_WRITE_COLOR(obj, CoarseGridColor);
+    STYLE_WRITE_COLOR(obj, BackgroundColor);
+    STYLE_WRITE_COLOR(obj, FineGridColor);
+    STYLE_WRITE_COLOR(obj, CoarseGridColor);
 
     QJsonObject root;
     root["GraphicsViewStyle"] = obj;

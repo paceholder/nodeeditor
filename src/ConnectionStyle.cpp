@@ -1,12 +1,9 @@
 #include "ConnectionStyle.hpp"
 
 #include "StyleCollection.hpp"
+#include "StyleJson.hpp"
 
-#include <QtCore/QJsonArray>
 #include <QtCore/QJsonObject>
-#include <QtCore/QJsonValueRef>
-
-#include <QDebug>
 
 #include <random>
 
@@ -40,103 +37,41 @@ void ConnectionStyle::setConnectionStyle(QString jsonText)
     StyleCollection::setConnectionStyle(style);
 }
 
-#ifdef STYLE_DEBUG
-#define CONNECTION_STYLE_CHECK_UNDEFINED_VALUE(v, variable) \
-    { \
-        if (v.type() == QJsonValue::Undefined || v.type() == QJsonValue::Null) \
-            qWarning() << "Undefined value for parameter:" << #variable; \
-    }
-#else
-#define CONNECTION_STYLE_CHECK_UNDEFINED_VALUE(v, variable)
-#endif
-
-#define CONNECTION_VALUE_EXISTS(v) \
-    (v.type() != QJsonValue::Undefined && v.type() != QJsonValue::Null)
-
-#define CONNECTION_STYLE_READ_COLOR(values, variable) \
-    { \
-        auto valueRef = values[#variable]; \
-        CONNECTION_STYLE_CHECK_UNDEFINED_VALUE(valueRef, variable) \
-        if (CONNECTION_VALUE_EXISTS(valueRef)) { \
-            if (valueRef.isArray()) { \
-                auto colorArray = valueRef.toArray(); \
-                std::vector<int> rgb; \
-                rgb.reserve(3); \
-                for (auto it = colorArray.begin(); it != colorArray.end(); ++it) { \
-                    rgb.push_back((*it).toInt()); \
-                } \
-                variable = QColor(rgb[0], rgb[1], rgb[2]); \
-            } else { \
-                variable = QColor(valueRef.toString()); \
-            } \
-        } \
-    }
-
-#define CONNECTION_STYLE_WRITE_COLOR(values, variable) \
-    { \
-        values[#variable] = variable.name(); \
-    }
-
-#define CONNECTION_STYLE_READ_FLOAT(values, variable) \
-    { \
-        auto valueRef = values[#variable]; \
-        CONNECTION_STYLE_CHECK_UNDEFINED_VALUE(valueRef, variable) \
-        if (CONNECTION_VALUE_EXISTS(valueRef)) \
-            variable = valueRef.toDouble(); \
-    }
-
-#define CONNECTION_STYLE_WRITE_FLOAT(values, variable) \
-    { \
-        values[#variable] = variable; \
-    }
-
-#define CONNECTION_STYLE_READ_BOOL(values, variable) \
-    { \
-        auto valueRef = values[#variable]; \
-        CONNECTION_STYLE_CHECK_UNDEFINED_VALUE(valueRef, variable) \
-        if (CONNECTION_VALUE_EXISTS(valueRef)) \
-            variable = valueRef.toBool(); \
-    }
-
-#define CONNECTION_STYLE_WRITE_BOOL(values, variable) \
-    { \
-        values[#variable] = variable; \
-    }
-
 void ConnectionStyle::loadJson(QJsonObject const &json)
 {
-    QJsonValue nodeStyleValues = json["ConnectionStyle"];
+    using namespace styleJson;
 
-    QJsonObject obj = nodeStyleValues.toObject();
+    QJsonObject const obj = json["ConnectionStyle"].toObject();
+    IfAbsent const ifAbsent = IfAbsent::KeepCurrent;
 
-    CONNECTION_STYLE_READ_COLOR(obj, ConstructionColor);
-    CONNECTION_STYLE_READ_COLOR(obj, NormalColor);
-    CONNECTION_STYLE_READ_COLOR(obj, SelectedColor);
-    CONNECTION_STYLE_READ_COLOR(obj, SelectedHaloColor);
-    CONNECTION_STYLE_READ_COLOR(obj, HoveredColor);
+    STYLE_READ_COLOR(obj, ConstructionColor, ifAbsent);
+    STYLE_READ_COLOR(obj, NormalColor, ifAbsent);
+    STYLE_READ_COLOR(obj, SelectedColor, ifAbsent);
+    STYLE_READ_COLOR(obj, SelectedHaloColor, ifAbsent);
+    STYLE_READ_COLOR(obj, HoveredColor, ifAbsent);
 
-    CONNECTION_STYLE_READ_FLOAT(obj, LineWidth);
-    CONNECTION_STYLE_READ_FLOAT(obj, ConstructionLineWidth);
-    CONNECTION_STYLE_READ_FLOAT(obj, PointDiameter);
+    STYLE_READ_FLOAT(obj, LineWidth, ifAbsent);
+    STYLE_READ_FLOAT(obj, ConstructionLineWidth, ifAbsent);
+    STYLE_READ_FLOAT(obj, PointDiameter, ifAbsent);
 
-    CONNECTION_STYLE_READ_BOOL(obj, UseDataDefinedColors);
+    STYLE_READ_BOOL(obj, UseDataDefinedColors, ifAbsent);
 }
 
 QJsonObject ConnectionStyle::toJson() const
 {
     QJsonObject obj;
 
-    CONNECTION_STYLE_WRITE_COLOR(obj, ConstructionColor);
-    CONNECTION_STYLE_WRITE_COLOR(obj, NormalColor);
-    CONNECTION_STYLE_WRITE_COLOR(obj, SelectedColor);
-    CONNECTION_STYLE_WRITE_COLOR(obj, SelectedHaloColor);
-    CONNECTION_STYLE_WRITE_COLOR(obj, HoveredColor);
+    STYLE_WRITE_COLOR(obj, ConstructionColor);
+    STYLE_WRITE_COLOR(obj, NormalColor);
+    STYLE_WRITE_COLOR(obj, SelectedColor);
+    STYLE_WRITE_COLOR(obj, SelectedHaloColor);
+    STYLE_WRITE_COLOR(obj, HoveredColor);
 
-    CONNECTION_STYLE_WRITE_FLOAT(obj, LineWidth);
-    CONNECTION_STYLE_WRITE_FLOAT(obj, ConstructionLineWidth);
-    CONNECTION_STYLE_WRITE_FLOAT(obj, PointDiameter);
+    STYLE_WRITE_FLOAT(obj, LineWidth);
+    STYLE_WRITE_FLOAT(obj, ConstructionLineWidth);
+    STYLE_WRITE_FLOAT(obj, PointDiameter);
 
-    CONNECTION_STYLE_WRITE_BOOL(obj, UseDataDefinedColors);
+    STYLE_WRITE_BOOL(obj, UseDataDefinedColors);
 
     QJsonObject root;
     root["ConnectionStyle"] = obj;
