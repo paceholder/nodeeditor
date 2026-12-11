@@ -10,8 +10,8 @@ authors:
 repository-code: "https://github.com/paceholder/nodeeditor"
 url: "https://github.com/paceholder/nodeeditor"
 license: BSD-3-Clause
-version: 3.5.0
-date-released: 2026-12-08
+version: 3.6.0
+date-released: 2026-12-11
 keywords:
   - Qt
   - C++
