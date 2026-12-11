@@ -11,6 +11,7 @@
 #include "StyleCollection.hpp"
 #include "UndoCommands.hpp"
 #include <QString>
+#include <QtCore/QJsonDocument>
 
 #include <QtWidgets/QGraphicsEffect>
 #include <QtWidgets/QtWidgets>
@@ -39,7 +40,10 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
 
     setCacheMode(QGraphicsItem::DeviceCoordinateCache);
 
-    QJsonObject nodeStyleJson = _graphModel.nodeData(_nodeId, NodeRole::Style).toJsonObject();
+    // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
+    // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
+    QJsonObject nodeStyleJson
+        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
 
     NodeStyle nodeStyle(nodeStyleJson);
 
