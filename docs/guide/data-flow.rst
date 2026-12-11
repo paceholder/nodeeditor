@@ -514,13 +514,40 @@ does not repaint this node.
 Running Nodes on Demand
 -----------------------
 
-By default, data moves as soon as a node emits ``dataUpdated``. Some applications have nodes
-that take long to compute, and want to run them only when the user asks, for example with an
-"Execute" button. Light nodes, such as math nodes, can still update at once.
+Some applications have nodes that take long to compute, and want to run them only when the user
+asks, for example with a "Run" button. Light nodes, such as math nodes, can still update at
+once.
 
-No library change is needed. ``DataFlowGraphModel::setPortData()`` is virtual, and every
-delivery to an input goes through it: new data, a new connection, and the empty data after a
-connection is removed. A subclass can hold the value and deliver it later:
+The node decides when it sends data. The model delivers data to the next nodes only when a node
+emits ``dataUpdated``. A heavy node can store its inputs and compute only when it is run:
+
+.. code-block:: cpp
+
+   void HeavyNode::setInData(std::shared_ptr<NodeData> data, PortIndex const portIndex)
+   {
+       _inputs[portIndex] = data; // Store only. Do not compute yet.
+       setNodeProcessingStatus(NodeProcessingStatus::Pending);
+       Q_EMIT requestNodeUpdate();
+   }
+
+   void HeavyNode::run() // Called by a button in the node or by the application.
+   {
+       _result = compute(_inputs);
+       setNodeProcessingStatus(NodeProcessingStatus::Updated);
+       Q_EMIT requestNodeUpdate();
+       Q_EMIT dataUpdated(0); // Now the next nodes get the result.
+   }
+
+A "Run" button for the whole graph is application logic. The application decides which nodes
+to run and in which order. For a chain of heavy nodes, run them from the first to the last.
+
+Holding Data in the Model
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If you cannot change the node classes, the model can hold the data instead.
+``DataFlowGraphModel::setPortData()`` is virtual, and every delivery to an input goes through
+it: new data, a new connection, and the empty data after a connection is removed. A subclass can
+hold the value and deliver it later:
 
 .. code-block:: cpp
 
