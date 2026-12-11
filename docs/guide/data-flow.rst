@@ -299,6 +299,10 @@ A port can keep its place in the node layout but not be drawn and take no connec
 default painter draws neither the port point nor its text, the caption or the data type name.
 Override ``portVisible()``. The default is true.
 
+.. image:: /_static/screenshots/hidden-ports.png
+   :alt: Two nodes with three ports on each side. The middle ports are not drawn.
+   :width: 400px
+
 .. code-block:: cpp
 
    bool portVisible(PortType type, PortIndex index) const override

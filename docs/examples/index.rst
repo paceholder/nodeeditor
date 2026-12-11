@@ -157,6 +157,9 @@ Hidden Ports
 false from ``portVisible()``: it keeps its place in the layout, is not drawn and takes no
 connection.
 
+.. image:: /_static/screenshots/hidden-ports.png
+   :width: 400px
+
 Guide: :doc:`/guide/data-flow`, section Hidden Ports
 
 .. _example-resizable-images:
