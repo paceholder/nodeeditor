@@ -650,6 +650,12 @@ must match exactly. Override ``connectionPossible()`` for custom logic:
        return outType == inType;
    }
 
+``connectionPossible()`` only allows the connection. The receiving node converts the data in
+``setInData()``: it checks the type of the incoming data and converts it to the type it works
+with. QtNodes has no registry of type converters. The conversion stays in the node that needs
+it, where it is visible and easy to debug. If many nodes need the same conversion, put it in a
+shared function, or add a converter node to the graph.
+
 Complete Example
 ----------------
 

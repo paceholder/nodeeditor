@@ -259,7 +259,7 @@ References checked against `master` on 2026-12-07. "3.x" means an additive C++ c
 | `DataFlowGraphModel.cpp:597-612` | `save()` iterates `unordered_set` containers. | 3.x: sorted order (needs a decision) |
 | `DataFlowGraphModel.cpp:683-695` | Propagation nests one call chain per hop. The depth limit is about 500 to 700 hops with Python nodes and between 12 000 and 14 000 with C++ nodes. | v4: iterative propagation, if Python users need long chains |
 | `DataFlowGraphModel.cpp:41` | `connections()` scans per call. Propagation is O(N * E). The cost is [unverified]. | 3.x: internal index |
-| `NodeDelegateModelRegistry.hpp:71-96` | Type converters are under `#if 0`. A feature gap, not a binding item. | decision |
+| `NodeDelegateModelRegistry.hpp` | Type converters were under `#if 0`. Removed: there is no converter registry, the receiving node converts in `setInData()`. | decided (2026-12-11) |
 
 Painters and graphics objects (`AbstractNodePainter`, `AbstractConnectionPainter`) take
 graphics objects. Python painters need an id-based API in v4. Graphics internals are not wrapped.
@@ -313,7 +313,7 @@ Ranked.
 | 7 | Save in sorted order. | Changes file order, not meaning. |
 | 8 | Iterative propagation in 3.x or only in v4. | Changes the order of `setInData()` calls. Only needed if chains of thousands of nodes matter. |
 | 9 | Widget factory, Core and Widgets split, ownership rules and id type in v4. | Shared with the QML view research. |
-| 10 | Add type converters. | |
+| 10 | ~~Add type converters.~~ Decided 2026-12-11: no converter registry; the receiving node converts. | |
 
 ## How you can help
 
