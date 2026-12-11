@@ -241,7 +241,7 @@ They clear the undo stack, because the commands on it refer to nodes by id.
           -> for each connection: model.addConnection(id) -> [signal] connectionCreated
           -> for each group: scene.createGroup()                      (view state)
 
-Selection, z-order, groups and group locks are view state. The commands read the selection
+Selection, z-order, groups and group locks are view state (see :ref:`node-groups`). The commands read the selection
 from the scene and restore it on undo.
 
 Embedded Widget Size

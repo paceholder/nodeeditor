@@ -306,17 +306,60 @@ share the header of ``NumberData``. The receiver checks ``type().id`` and uses a
 because a ``dynamic_cast`` across shared libraries depends on how each one was built. See
 ``examples/plugins/``.
 
+.. _node-groups:
+
 Node Groups
 -----------
 
-.. note::
+A group is a box around some nodes. It moves its nodes together and gives them a name.
 
-   Call ``BasicGraphicsScene::setGroupingEnabled(true)`` to enable groups. Groups have known
-   limits in 3.x. Moving a group by drag can be undone. Creating a group, ungrouping, a node
-   joining or leaving a group by drag, and locking or unlocking a group cannot be undone.
-   Undo for these is planned for v4. See :doc:`../migration/v3-to-v4`.
+.. image:: /_static/screenshots/node-groups.png
+   :alt: A group named Operators around the Addition and Multiplication nodes
+   :align: center
 
-Select nodes and press ``Ctrl+G`` or use "Create group from selection" in the context menu.
+Groups are off by default. Turn them on for the scene:
+
+.. code-block:: cpp
+
+   scene.setGroupingEnabled(true);
+
+Create a group from the selected nodes with ``Ctrl+G`` or with "Create group from selection"
+in the context menu. In code:
+
+.. code-block:: cpp
+
+   std::vector<NodeGraphicsObject *> nodes{scene.nodeGraphicsObject(a),
+                                           scene.nodeGraphicsObject(b)};
+   scene.createGroup(nodes, QStringLiteral("Operators"));
+
+What a user can do with a group:
+
+- **Move it.** Drag the box. Its nodes move with it.
+- **Lock and unlock it.** A new group is locked: its nodes cannot be moved one by one.
+  Double-click the box to unlock or lock it. The padlock shows the state.
+- **Add nodes.** Drop a node on an unlocked group, or use "Add to group..." in the context menu
+  of the selected nodes. A node is in one group at most. A node that is put into another group
+  leaves its old one.
+- **Save it to a file.** "Save group..." in the context menu of the box writes a ``.group``
+  file. ``BasicGraphicsScene::loadGroupFile()`` adds it to the scene again. The ``calculator``
+  example has a menu entry for it.
+
+A group disappears when its last node is deleted. There is no gesture to take a single node out
+of a group in 3.x.
+
+**Groups belong to the scene, not to the model.** ``DataFlowGraphicsScene::save()`` writes them
+in the ``"groups"`` array of the scene file. ``DataFlowGraphModel::save()`` does not. The model
+does not know about groups.
+
+**Limits in 3.x.** Moving a group by drag can be undone. Creating a group, a node joining a
+group, and locking or unlocking a group cannot be undone. Copy and paste of a group loses its
+name and lock state. Version 4 moves the group data into the model. See
+:doc:`../migration/v3-to-v4` for the full list and the plan.
+
+More about groups:
+
+- :doc:`styling`, section GroupStyle: colors, border and corner radius of the box.
+- :doc:`change-notifications`: how the scene restores groups when it loads a file.
 
 .. seealso::
 

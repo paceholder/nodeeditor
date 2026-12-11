@@ -4,7 +4,8 @@ Planned changes for v4: node groups
 Node groups were added in 3.1.4. They work, but their design has limits.
 Version 4 will rebuild groups so that the model owns the group data, like
 it does for nodes and connections. This page lists the known problems of
-groups in 3.x and says why they are not fixed there.
+groups in 3.x and says why they are not fixed there. How to use groups today is in
+:ref:`node-groups`.
 
 .. note::
 

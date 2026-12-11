@@ -189,8 +189,8 @@ For ports on all sides, create a custom ``AbstractNodeGeometry``.
 
 **Can I group nodes?**
 
-Yes, since 3.1.4. Call ``BasicGraphicsScene::setGroupingEnabled(true)``. Groups have known
-limits in 3.x. They are explained in :doc:`migration/v3-to-v4`, together with the plan for v4.
+Yes, since 3.1.4. Call ``BasicGraphicsScene::setGroupingEnabled(true)``. See
+:ref:`node-groups` for what groups do and their limits in 3.x.
 
 **Can I have curved connections?**
 

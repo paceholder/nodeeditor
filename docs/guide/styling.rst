@@ -186,7 +186,7 @@ In a graph model, return ``style.toJson().toVariantMap()`` for
 GroupStyle
 ----------
 
-Controls the box of a node group. The defaults match the nodes: a solid border, the
+Controls the box of a node group (see :ref:`node-groups`). The defaults match the nodes: a solid border, the
 same selected color and the same corner radius. A locked group has the same gray as an open
 one, a little stronger, and shows the closed padlock.
 
