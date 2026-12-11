@@ -285,8 +285,10 @@ Plugins for Node Models
 -----------------------
 
 QtNodes has no plugin manager. An application can load node models from shared libraries with
-``QPluginLoader``. The application defines the plugin interface. A plugin registers its models
-in the registry that the application gives it:
+``QPluginLoader``. See the Plugins example in :doc:`/examples/index`.
+
+The application defines the plugin interface. A plugin registers its models in the registry
+that the application gives it:
 
 .. code-block:: cpp
 
@@ -303,8 +305,7 @@ not safe.
 
 Plugins that connect to each other must agree on their data types. In the example both plugins
 share the header of ``NumberData``. The receiver checks ``type().id`` and uses a static cast,
-because a ``dynamic_cast`` across shared libraries depends on how each one was built. See
-``examples/plugins/``.
+because a ``dynamic_cast`` across shared libraries depends on how each one was built.
 
 .. _node-groups:
 

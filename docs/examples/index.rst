@@ -132,6 +132,11 @@ Gallery
        other a display. They share one data type. The plugin interface and the loader are part
        of the example, not of the library.
 
+       - ``PluginInterface.hpp`` -- the plugin interface, defined by the application
+       - ``SourcePlugin.cpp``, ``DisplayPlugin.cpp`` -- one plugin each
+       - ``NumberData.hpp`` -- the data type both plugins share
+       - ``main.cpp`` -- scans the ``plugins`` folder, loads the plugins, builds the scene
+
        :doc:`/guide/advanced`
 
 Headless Example
