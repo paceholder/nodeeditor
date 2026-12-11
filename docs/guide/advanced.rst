@@ -285,7 +285,7 @@ Plugins for Node Models
 -----------------------
 
 QtNodes has no plugin manager. An application can load node models from shared libraries with
-``QPluginLoader``. See the Plugins example in :doc:`/examples/index`.
+``QPluginLoader``. See the :ref:`Plugins example <example-plugins>`.
 
 The application defines the plugin interface. A plugin registers its models in the registry
 that the application gives it:
