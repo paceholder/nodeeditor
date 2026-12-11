@@ -43,6 +43,12 @@ scene:
    GraphicsView overview(&scene);   // each view has its own zoom and pan
    GraphicsView detail(&scene);
 
+.. image:: /_static/screenshots/two-views.png
+   :alt: Two views of one scene: the whole graph and a zoomed-in part
+   :align: center
+
+Both views show the same nodes. An edit in one view appears in the other at once.
+
 The model holds the data. The scene is the controller: it creates the graphics items, handles
 the editing and owns the undo stack. A view only shows the scene. Some things must exist once
 per graph, and the scene holds them:
