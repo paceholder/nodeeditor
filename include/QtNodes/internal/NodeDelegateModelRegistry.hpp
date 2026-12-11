@@ -28,8 +28,6 @@ public:
     using CategoriesSet = std::set<QString>;
     using RegisteredModelsOrder = std::vector<QString>;
 
-    //using RegisteredTypeConvertersMap = std::map<TypeConverterId, TypeConverter>;
-
     NodeDelegateModelRegistry() = default;
     ~NodeDelegateModelRegistry() = default;
 
@@ -61,7 +59,6 @@ public:
         registerModel<ModelType>(std::move(creator), category);
     }
 
-
     template <typename ModelCreator>
     void
     registerModel(ModelCreator&& creator, QString const& category = QStringLiteral("Nodes"))
@@ -69,34 +66,6 @@ public:
       using ModelType = compute_model_type_t<decltype(creator())>;
       registerModel<ModelType>(std::forward<ModelCreator>(creator), category);
     }
-
-
-#if 0
-  template<typename ModelType>
-  void
-  registerModel(RegistryItemCreator creator,
-                QString const&      category = QStringLiteral("Nodes"))
-  {
-    registerModel<ModelType>(std::move(creator), category);
-  }
-
-
-  template <typename ModelCreator>
-  void
-  registerModel(QString const& category, ModelCreator&& creator)
-  {
-    registerModel(std::forward<ModelCreator>(creator), category);
-  }
-
-
-  void
-  registerTypeConverter(TypeConverterId const& id,
-                        TypeConverter          typeConverter)
-  {
-    _registeredTypeConverters[id] = std::move(typeConverter);
-  }
-
-#endif
 
     std::unique_ptr<NodeDelegateModel> create(QString const &modelName);
 
@@ -109,12 +78,6 @@ public:
     /// Model names in the order of their registration.
     RegisteredModelsOrder const &registeredModelsOrder() const;
 
-#if 0
-  TypeConverter
-  getTypeConverter(NodeDataType const& d1,
-                   NodeDataType const& d2) const;
-#endif
-
 private:
     RegisteredModelsCategoryMap _registeredModelsCategory;
 
@@ -123,10 +86,6 @@ private:
     RegisteredModelsOrder _registeredModelsOrder;
 
     RegisteredModelCreatorsMap _registeredItemCreators;
-
-#if 0
-  RegisteredTypeConvertersMap _registeredTypeConverters;
-#endif
 
 private:
     // If the registered ModelType class has the static member method
