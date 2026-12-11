@@ -63,6 +63,14 @@ if (${QT_VERSION} VERSION_LESS 5.11.0)
   message(FATAL_ERROR "Requires qt version >= 5.11.0, Your current version is ${QT_VERSION}")
 endif()
 
+# The minimum supported version is the oldest one CI tests: Qt 5.15.2. Any Qt 6 is supported.
+# Keep this check, the README, docs/getting-started/installation.rst and AGENTS.md in sync with
+# the CI matrix.
+if (QT_VERSION_MAJOR EQUAL 5 AND QT_VERSION VERSION_LESS 5.15.2)
+  message(WARNING "Qt ${QT_VERSION} is not tested in automatic continuous integration "
+                  "pipelines. The minimum supported version is Qt 5.15.2.")
+endif()
+
 set(CPP_SOURCE_FILES
   src/AbstractGraphModel.cpp
   src/AbstractNodeGeometry.cpp

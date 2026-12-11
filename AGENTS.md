@@ -11,8 +11,10 @@ This applies to answers, code comments, commit messages and docs.
 
 QtNodes is a Qt-based C++ library for building node graph editors. It separates graph data
 (`AbstractGraphModel`) from visualization (`BasicGraphicsScene`/`GraphicsView`). It supports
-generic graph editing and a data-flow paradigm with automatic propagation. It works with Qt5
-(5.15+) and Qt6 (6.3+).
+generic graph editing and a data-flow paradigm with automatic propagation. The minimum supported Qt
+version is the oldest one CI tests: Qt 5.15.2. Any Qt 6 is supported; CI tests Qt 6.9.2. Older
+Qt 5 versions may build with a CMake warning. Keep `CMakeLists.txt`, `README.rst`, `installation.rst` and this
+file in sync with the CI matrix.
 
 ## Build and test
 

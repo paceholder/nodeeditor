@@ -4,7 +4,9 @@ Installation
 Requirements
 ------------
 
-- **Qt** 5.15+ or Qt 6.x
+- **Qt**: minimum 5.15.2, or any Qt 6. CI tests Qt 5.15.2 and Qt 6.9.2. Older Qt 5 versions
+  may build, but are not tested in automatic continuous integration pipelines; CMake prints a
+  warning.
 - **Qt SVG module** (for processing status icons)
 - **CMake** 3.13+
 - **C++ Compiler** with C++17 support (GCC 7+, Clang 5+, MSVC 2019+)

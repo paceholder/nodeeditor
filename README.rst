@@ -65,9 +65,8 @@ Platforms
 ---------
 
 * Linux (x64, gcc, Qt 5.15.2) |ImageLink|
-* OSX (Apple Clang, Qt 5.15.2) |ImageLink|
-* Windows (MSVC, Qt 5.15.2) |ImageLink|
-* Windows (MSVC, Qt 6.3.0) |ImageLink|
+* macOS (Apple Clang, Qt 6.9.2) |ImageLink|
+* Windows (MSVC, Qt 5.15.2 and Qt 6.9.2) |ImageLink|
 
 .. |ImageLink| image:: https://github.com/paceholder/nodeeditor/actions/workflows/cmake_build.yml/badge.svg
    :target: https://github.com/paceholder/nodeeditor/actions/workflows/cmake_build.yml
@@ -76,7 +75,9 @@ Platforms
 Dependencies
 ------------
 
-* Qt >5.15
+* Qt: minimum 5.15.2, or any Qt 6. CI tests Qt 5.15.2 and Qt 6.9.2. Older Qt 5 versions may
+  build, but are not tested in automatic continuous integration pipelines; CMake prints a
+  warning.
 * CMake 3.13
 * Catch2 3.x (tests only; an installed 3.x is used, otherwise it is downloaded)
 
