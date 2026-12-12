@@ -21,7 +21,7 @@
 namespace QtNodes {
 
 // Marks the drop shadow effect that the library creates. Other effects belong to the application.
-static QString const shadowEffectName = QStringLiteral("QtNodesShadow");
+constexpr QLatin1String shadowEffectName("QtNodesShadow");
 
 NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
     : _nodeId(nodeId)
@@ -83,7 +83,7 @@ void NodeGraphicsObject::applyStyle()
     if (nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled) {
         if (!effect) {
             auto *shadow = new QGraphicsDropShadowEffect;
-            shadow->setObjectName(shadowEffectName);
+            shadow->setObjectName(QString(shadowEffectName));
             shadow->setOffset(4, 4);
             shadow->setBlurRadius(20);
             shadow->setColor(nodeStyle.ShadowColor);
