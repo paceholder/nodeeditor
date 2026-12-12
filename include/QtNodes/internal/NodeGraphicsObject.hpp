@@ -99,7 +99,11 @@ private:
     void setLockedState();
     void updateGroupGeometry() const;
 
-private:
+    /// Reads NodeRole::Style and updates the shadow effect and the opacity.
+    void applyStyle();
+
+    friend class BasicGraphicsScene;
+
     NodeId _nodeId;
 
     AbstractGraphModel &_graphModel;

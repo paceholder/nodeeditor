@@ -20,6 +20,23 @@
 
 namespace QtNodes {
 
+namespace {
+
+// The drop shadow that the library creates for a node. An effect of any other type
+// belongs to the application.
+class NodeShadowEffect : public QGraphicsDropShadowEffect
+{
+public:
+    explicit NodeShadowEffect(QColor const &color)
+    {
+        setOffset(4, 4);
+        setBlurRadius(20);
+        setColor(color);
+    }
+};
+
+} // namespace
+
 NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
     : _nodeId(nodeId)
     , _graphModel(scene.graphModel())
@@ -40,24 +57,7 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
 
     setCacheMode(QGraphicsItem::DeviceCoordinateCache);
 
-    // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
-    // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
-    QJsonObject nodeStyleJson
-        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
-
-    NodeStyle nodeStyle(nodeStyleJson);
-
-    // The painted shadow is drawn by DefaultNodePainter.
-    if (nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled) {
-        auto effect = new QGraphicsDropShadowEffect;
-        effect->setOffset(4, 4);
-        effect->setBlurRadius(20);
-        effect->setColor(nodeStyle.ShadowColor);
-
-        setGraphicsEffect(effect);
-    }
-
-    setOpacity(nodeStyle.Opacity);
+    applyStyle();
 
     setAcceptHoverEvents(true);
 
@@ -75,6 +75,34 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
         if (_nodeId == nodeId)
             setLockedState();
     });
+}
+
+void NodeGraphicsObject::applyStyle()
+{
+    // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
+    // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
+    QJsonObject nodeStyleJson
+        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
+
+    NodeStyle nodeStyle(nodeStyleJson);
+
+    // The library changes only its own shadow. Any other effect belongs to the application
+    // and stays as it is. If the style wants the shadow and the node has such an effect,
+    // the node gets no library shadow.
+    auto *effect = graphicsEffect();
+    auto *shadow = dynamic_cast<NodeShadowEffect *>(effect);
+
+    // The painted shadow is drawn by DefaultNodePainter.
+    bool const wantShadow = nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled;
+
+    if (wantShadow && !effect)
+        setGraphicsEffect(new NodeShadowEffect(nodeStyle.ShadowColor));
+    else if (shadow && wantShadow)
+        shadow->setColor(nodeStyle.ShadowColor);
+    else if (shadow)
+        setGraphicsEffect(nullptr);
+
+    setOpacity(nodeStyle.Opacity);
 }
 
 AbstractGraphModel &NodeGraphicsObject::graphModel() const
