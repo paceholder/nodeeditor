@@ -44,14 +44,15 @@ void DefaultVerticalNodeGeometry::recomputeSize(NodeId const nodeId) const
 {
     unsigned int height = _portSpacing; // maxHorizontalPortsExtent(nodeId);
 
+    QRectF const capRect = captionRect(nodeId);
+
     if (auto w = _graphModel.nodeData<QWidget *>(nodeId, NodeRole::Widget)) {
         height = std::max(height, static_cast<unsigned int>(w->height()));
         // The widget starts below the descent of the caption. See widgetPosition().
-        if (!captionRect(nodeId).isNull())
+        if (!capRect.isNull())
             height += _boldFontMetrics.descent();
     }
 
-    QRectF const capRect = captionRect(nodeId);
     QRectF const lblRect = labelRect(nodeId);
 
     height += capRect.height();

@@ -15,7 +15,6 @@ add_executable(test_nodes
   src/TestBasicGraphicsScene.cpp
   src/TestNodeGroup.cpp
   src/TestNodeLabelLayout.cpp
-  src/TestVerticalWidgetPosition.cpp
   src/TestNodeNickname.cpp
   src/TestEmbeddedWidgetOwnership.cpp
   src/TestUIInteraction.cpp
@@ -45,6 +44,7 @@ add_executable(test_nodes
   src/TestDelegateSignalThread.cpp
   src/TestRunOnDemand.cpp
   src/TestNodeHover.cpp
+  src/TestVerticalWidgetPosition.cpp
   include/ApplicationSetup.hpp
   include/TestGraphModel.hpp
   include/UITestHelper.hpp
