@@ -63,7 +63,12 @@ PopupKind openContextMenu(GraphicsView &view, QPointF scenePos)
 {
     PopupKind kind = PopupKind::None;
 
-    QTimer::singleShot(100, [&kind]() {
+    // Poll for the popup. The node menu blocks in exec(), so this runs inside it.
+    QTimer poll;
+    poll.setInterval(20);
+    QObject::connect(&poll, &QTimer::timeout, [&kind]() {
+        if (kind != PopupKind::None)
+            return;
         QWidget *popup = QApplication::activePopupWidget();
         if (!popup) {
             // Some platforms do not track popups. Look for a visible menu.
@@ -81,12 +86,13 @@ PopupKind openContextMenu(GraphicsView &view, QPointF scenePos)
                                                           : PopupKind::NodeMenu;
         popup->close();
     });
+    poll.start();
 
     QPoint const pos = view.mapFromScene(scenePos);
     QContextMenuEvent event(QContextMenuEvent::Mouse, pos, view.viewport()->mapToGlobal(pos));
     QApplication::sendEvent(view.viewport(), &event);
 
-    QTest::qWait(300);
+    QTest::qWaitFor([&kind]() { return kind != PopupKind::None; }, 3000);
     return kind;
 }
 
@@ -126,11 +132,13 @@ TEST_CASE("A context menu over an embedded widget is the widget menu, not the no
     {
         QPointF const target = proxy->mapToScene(proxy->boundingRect().center());
 
-        // A real right click focuses the widget first. The proxy shows
-        // the widget menu only when it has focus.
-        UITestHelper::simulateMousePress(&view, target);
-        UITestHelper::simulateMouseRelease(&view, target);
-        UITestHelper::waitForUI();
+        // The proxy shows the widget menu only when it has focus. A real
+        // click gives it focus, but that needs an active window. Activate
+        // the scene and set the focus directly, so no window manager is needed.
+        QEvent activate(QEvent::WindowActivate);
+        QApplication::sendEvent(&scene, &activate);
+        proxy->setFocus(Qt::MouseFocusReason);
+        REQUIRE(scene.focusItem() == proxy);
         REQUIRE(proxy->hasFocus());
 
         CHECK(openContextMenu(view, target) == PopupKind::LineEditMenu);
