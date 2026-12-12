@@ -247,3 +247,45 @@ TEST_CASE("A context menu over an embedded widget without its own menu shows no 
         CHECK(openContextMenu(view, target) == PopupKind::NodeMenu);
     }
 }
+
+TEST_CASE("The view deletes the node menu after it is closed", "[ui][context-menu]")
+{
+    auto app = applicationSetup();
+
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel<MenuLabelModel>();
+
+    DataFlowGraphModel model(registry);
+    DataFlowGraphicsScene scene(model);
+    GraphicsView view(&scene);
+    view.resize(800, 600);
+    view.show();
+    REQUIRE(QTest::qWaitForWindowExposed(&view));
+
+    NodeId const node = model.addNode(QStringLiteral("MenuLabelModel"));
+    model.setNodeData(node, NodeRole::Position, QPointF(0, 0));
+    UITestHelper::waitForUI();
+
+    // No style is loaded in tests, so the default opacity is 0.
+    auto *nodeItem = scene.nodeGraphicsObject(node);
+    nodeItem->setOpacity(1.0);
+
+    auto countMenus = []() {
+        int count = 0;
+        for (QWidget *widget : QApplication::allWidgets()) {
+            if (qobject_cast<QMenu *>(widget))
+                ++count;
+        }
+        return count;
+    };
+
+    QRectF const body = nodeItem->mapRectToScene(nodeItem->boundingRect());
+    QPointF const target(body.center().x(), body.top() + 2.0);
+    REQUIRE(view.itemAt(view.mapFromScene(target)) == nodeItem);
+
+    int const before = countMenus();
+    REQUIRE(openContextMenu(view, target) == PopupKind::NodeMenu);
+
+    // No event loop runs here, so a pending deleteLater() does not count.
+    CHECK(countMenus() == before);
+}

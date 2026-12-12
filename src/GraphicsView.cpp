@@ -23,6 +23,7 @@
 
 #include <QtCore/QDebug>
 #include <QtCore/QPointF>
+#include <QtCore/QPointer>
 #include <QtCore/QRectF>
 
 #include <QtOpenGL>
@@ -283,7 +284,11 @@ void GraphicsView::contextMenuEvent(QContextMenuEvent *event)
     }
 
     if (menu) {
+        // The view owns the menu. A menu may already delete itself on close,
+        // so the guard tells whether it is still alive.
+        QPointer<QMenu> guard(menu);
         menu->exec(event->globalPos());
+        delete guard.data();
     }
 
     return;
