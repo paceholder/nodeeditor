@@ -221,20 +221,21 @@ QPointF DefaultVerticalNodeGeometry::widgetPosition(NodeId const nodeId) const
 {
     QSize size = _graphModel.nodeData<QSize>(nodeId, NodeRole::Size);
 
-    // Signed, because the subtraction below can be negative. An unsigned value would wrap.
-    int captionHeight = captionRect(nodeId).height();
-    if (_graphModel.nodeData<bool>(nodeId, NodeRole::LabelVisible))
-        captionHeight += labelRect(nodeId).height() + _portSpacing / 2;
-
     if (auto w = _graphModel.nodeData<QWidget *>(nodeId, NodeRole::Widget)) {
+        // The widget is centered. It starts below the in-port captions, the label and the caption.
+        // captionPosition() is the bottom of the caption text.
+        double const x = (size.width() - w->width()) / 2.0;
+        double const top = captionPosition(nodeId).y();
+
         // If the widget wants to use as much vertical space as possible,
         // place it immediately after the caption.
-        if (w->sizePolicy().verticalPolicy() & QSizePolicy::ExpandFlag) {
-            return QPointF(_portSpacing + maxPortsTextAdvance(nodeId, PortType::In), captionHeight);
-        } else {
-            return QPointF(_portSpacing + maxPortsTextAdvance(nodeId, PortType::In),
-                           (captionHeight + size.height() - w->height()) / 2.0);
-        }
+        if (w->sizePolicy().verticalPolicy() & QSizePolicy::ExpandFlag)
+            return QPointF(x, top);
+
+        // Otherwise center it between the caption and the out-port captions.
+        double const bottom = size.height() - _portSpacing
+                              - portCaptionsHeight(nodeId, PortType::Out);
+        return QPointF(x, std::max(top, (top + bottom - w->height()) / 2.0));
     }
     return QPointF();
 }
