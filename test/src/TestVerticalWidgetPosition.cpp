@@ -7,6 +7,8 @@
 
 #include <catch2/catch_all.hpp>
 
+#include <QFont>
+#include <QFontMetrics>
 #include <QLineEdit>
 #include <QPointer>
 
@@ -33,6 +35,9 @@ public:
     QString caption() const override { return QStringLiteral("Caption"); }
     unsigned int nPorts(PortType) const override { return 1; }
     NodeDataType dataType(PortType, PortIndex) const override { return {"t", "t"}; }
+    QString portCaption(PortType, PortIndex) const override { return QStringLiteral("port"); }
+    bool portCaptionVisible(PortType, PortIndex) const override { return true; }
+    bool labelEditable() const override { return true; }
     void setInData(std::shared_ptr<NodeData>, PortIndex) override {}
     std::shared_ptr<NodeData> outData(PortIndex) override { return nullptr; }
     QWidget *embeddedWidget() override { return _edit; }
@@ -101,4 +106,89 @@ TEST_CASE("In the vertical layout a resized widget stays inside the node and cen
     CHECK(pos.x() >= 0.0);
     CHECK(pos.x() + w->width() <= size.width());
     CHECK(pos.x() == Approx((size.width() - w->width()) / 2.0));
+}
+
+TEST_CASE("In the vertical layout the widget fits between the caption and the out port captions",
+          "[graphics][geometry]")
+{
+    bool const expanding = GENERATE(false, true);
+    bool const label = GENERATE(false, true);
+    CAPTURE(expanding, label);
+    auto app = applicationSetup();
+
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel([expanding] { return std::make_unique<WidgetNode>(expanding); }, "Test");
+    DataFlowGraphModel model(registry);
+    BasicGraphicsScene scene(model);
+    scene.setOrientation(Qt::Vertical);
+
+    NodeId const id = model.addNode(QStringLiteral("WidgetNode"));
+    if (label) {
+        model.setNodeData(id, NodeRole::Label, QStringLiteral("Label"));
+        model.setNodeData(id, NodeRole::LabelVisible, true);
+        Q_EMIT model.nodeUpdated(id);
+    }
+
+    auto &geometry = scene.nodeGeometry();
+    QSize const size = geometry.size(id);
+    QWidget *w = model.delegateModel<WidgetNode>(id)->embeddedWidget();
+    QPointF const pos = geometry.widgetPosition(id);
+    double const captionBottom = geometry.captionPosition(id).y();
+    // The out port caption is drawn from its baseline.
+    double const outTextTop = geometry.portTextPosition(id, PortType::Out, 0).y()
+                              - QFontMetrics(QFont()).ascent();
+
+    CHECK(pos.y() >= captionBottom);
+    CHECK(pos.y() + w->height() <= outTextTop);
+    CHECK(pos.y() + w->height() <= size.height());
+    if (!expanding) {
+        // The node reserves exactly the widget height, so the widget starts right below the caption.
+        CHECK(pos.y() == Approx(captionBottom));
+    }
+}
+
+TEST_CASE("In the vertical layout a fixed widget is centered in extra vertical space",
+          "[graphics][geometry]")
+{
+    auto app = applicationSetup();
+
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel<WidgetNode>();
+    DataFlowGraphModel model(registry);
+    BasicGraphicsScene scene(model);
+    scene.setOrientation(Qt::Vertical);
+
+    NodeId const id = model.addNode(QStringLiteral("WidgetNode"));
+    auto &geometry = scene.nodeGeometry();
+    QSize const size = geometry.size(id);
+    double const top = geometry.captionPosition(id).y();
+
+    // Make the node 40 pixels taller. Half of that goes above the widget.
+    model.setNodeData(id, NodeRole::Size, QSize(size.width(), size.height() + 40));
+
+    CHECK(geometry.widgetPosition(id).y() == Approx(top + 20.0));
+}
+
+TEST_CASE("In the vertical layout a stale or empty node size does not move the widget far away",
+          "[graphics][geometry]")
+{
+    int const height = GENERATE(0, 5);
+    CAPTURE(height);
+    auto app = applicationSetup();
+
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel<WidgetNode>();
+    DataFlowGraphModel model(registry);
+    BasicGraphicsScene scene(model);
+    scene.setOrientation(Qt::Vertical);
+
+    NodeId const id = model.addNode(QStringLiteral("WidgetNode"));
+    auto &geometry = scene.nodeGeometry();
+    double const top = geometry.captionPosition(id).y();
+
+    model.setNodeData(id, NodeRole::Size, QSize(0, height));
+
+    double const y = geometry.widgetPosition(id).y();
+    CHECK(y >= top);
+    CHECK(y < top + 100.0);
 }

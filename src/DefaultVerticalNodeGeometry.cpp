@@ -233,8 +233,9 @@ QPointF DefaultVerticalNodeGeometry::widgetPosition(NodeId const nodeId) const
             return QPointF(x, top);
 
         // Otherwise center it between the caption and the out-port captions.
-        double const bottom = size.height() - _portSpacing
-                              - portCaptionsHeight(nodeId, PortType::Out);
+        // Signed, because a stale or empty stored size can make this negative.
+        double const bottom = static_cast<double>(size.height()) - static_cast<double>(_portSpacing)
+                              - static_cast<double>(portCaptionsHeight(nodeId, PortType::Out));
         return QPointF(x, std::max(top, (top + bottom - w->height()) / 2.0));
     }
     return QPointF();
