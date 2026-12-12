@@ -13,6 +13,7 @@
 
 #include <QtWidgets/QLineEdit>
 
+#include <QtWidgets/QGraphicsProxyWidget>
 #include <QtWidgets/QGraphicsScene>
 
 #include <QtGui/QBrush>
@@ -248,6 +249,13 @@ void GraphicsView::centerScene()
 void GraphicsView::contextMenuEvent(QContextMenuEvent *event)
 {
     QGraphicsView::contextMenuEvent(event);
+
+    // A click on an embedded widget goes to the widget. The node menu is not
+    // shown over it. A widget without its own menu shows no menu.
+    if (qgraphicsitem_cast<QGraphicsProxyWidget *>(itemAt(event->pos()))) {
+        return;
+    }
+
     QMenu *menu = nullptr;
     const QPointF scenePos = mapToScene(event->pos());
 
