@@ -244,7 +244,6 @@ public:
     /**
      * Can @return an instance of the scene context menu in subclass.
      * Default implementation returns `nullptr`.
-     * The caller owns the returned menu. The view deletes it after the menu closes.
      */
     virtual QMenu *createSceneMenu(QPointF const scenePos);
 
@@ -256,13 +255,11 @@ public:
 
     /**
      * @brief Creates the default menu when a node is selected.
-     * The caller owns the returned menu.
      */
     QMenu *createStdMenu(QPointF const scenePos);
 
     /**
      * @brief Creates the menu when a group is selected.
-     * The caller owns the returned menu.
      * @param groupGo reference to the GroupGraphicsObject related to the selected group.
      */
     QMenu *createGroupMenu(QPointF const scenePos, GroupGraphicsObject *groupGo);

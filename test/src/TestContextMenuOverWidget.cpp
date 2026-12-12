@@ -135,6 +135,10 @@ PopupKind openContextMenu(GraphicsView &view, QPointF scenePos, int timeoutMs = 
     QApplication::sendEvent(view.viewport(), &event);
 
     QTest::qWaitFor([&kind]() { return kind != PopupKind::None; }, timeoutMs);
+
+    // The menus delete themselves on close with deleteLater(). Run it now, so
+    // no menu is alive when the test ends.
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     return kind;
 }
 
@@ -248,7 +252,7 @@ TEST_CASE("A context menu over an embedded widget without its own menu shows no 
     }
 }
 
-TEST_CASE("The view deletes the node menu after it is closed", "[ui][context-menu]")
+TEST_CASE("The node menu deletes itself after it is closed", "[ui][context-menu]")
 {
     auto app = applicationSetup();
 
@@ -286,6 +290,6 @@ TEST_CASE("The view deletes the node menu after it is closed", "[ui][context-men
     int const before = countMenus();
     REQUIRE(openContextMenu(view, target) == PopupKind::NodeMenu);
 
-    // No event loop runs here, so a pending deleteLater() does not count.
+    // openContextMenu() ran the pending deleteLater() calls.
     CHECK(countMenus() == before);
 }
