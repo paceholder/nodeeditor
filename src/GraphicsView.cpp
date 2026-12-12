@@ -250,7 +250,8 @@ void GraphicsView::contextMenuEvent(QContextMenuEvent *event)
 {
     QGraphicsView::contextMenuEvent(event);
 
-    // An embedded widget shows its own menu.
+    // A click on an embedded widget goes to the widget. The node menu is not
+    // shown over it. A widget without its own menu shows no menu.
     if (qgraphicsitem_cast<QGraphicsProxyWidget *>(itemAt(event->pos()))) {
         return;
     }

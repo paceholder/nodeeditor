@@ -12,6 +12,7 @@
 
 #include <QContextMenuEvent>
 #include <QGraphicsProxyWidget>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QPointer>
@@ -56,10 +57,33 @@ private:
     QPointer<QLineEdit> _edit;
 };
 
+class MenuLabelModel : public NodeDelegateModel
+{
+public:
+    MenuLabelModel()
+        : _label(new QLabel(QStringLiteral("label")))
+    {}
+
+    ~MenuLabelModel() override { delete _label; }
+
+    QString name() const override { return QStringLiteral("MenuLabelModel"); }
+    QString caption() const override { return QStringLiteral("Label"); }
+
+    unsigned int nPorts(PortType) const override { return 0; }
+    NodeDataType dataType(PortType, PortIndex) const override { return {}; }
+    void setInData(std::shared_ptr<NodeData>, PortIndex) override {}
+    std::shared_ptr<NodeData> outData(PortIndex) override { return nullptr; }
+
+    QWidget *embeddedWidget() override { return _label; }
+
+private:
+    QPointer<QLabel> _label;
+};
+
 enum class PopupKind { None, LineEditMenu, NodeMenu };
 
 // Sends a context menu event at a scene position and tells which menu opened.
-PopupKind openContextMenu(GraphicsView &view, QPointF scenePos)
+PopupKind openContextMenu(GraphicsView &view, QPointF scenePos, int timeoutMs = 3000)
 {
     PopupKind kind = PopupKind::None;
 
@@ -92,7 +116,7 @@ PopupKind openContextMenu(GraphicsView &view, QPointF scenePos)
     QContextMenuEvent event(QContextMenuEvent::Mouse, pos, view.viewport()->mapToGlobal(pos));
     QApplication::sendEvent(view.viewport(), &event);
 
-    QTest::qWaitFor([&kind]() { return kind != PopupKind::None; }, 3000);
+    QTest::qWaitFor([&kind]() { return kind != PopupKind::None; }, timeoutMs);
     return kind;
 }
 
@@ -152,6 +176,55 @@ TEST_CASE("A context menu over an embedded widget is the widget menu, not the no
         REQUIRE(body.contains(target));
         REQUIRE(!widgetRect.contains(target));
         REQUIRE(view.itemAt(view.mapFromScene(target)) != nullptr);
+
+        CHECK(openContextMenu(view, target) == PopupKind::NodeMenu);
+    }
+}
+
+TEST_CASE("A context menu over an embedded widget without its own menu shows no menu",
+          "[ui][context-menu]")
+{
+    auto app = applicationSetup();
+
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel<MenuLabelModel>();
+
+    DataFlowGraphModel model(registry);
+    DataFlowGraphicsScene scene(model);
+    GraphicsView view(&scene);
+    view.resize(800, 600);
+    view.show();
+    REQUIRE(QTest::qWaitForWindowExposed(&view));
+
+    NodeId const node = model.addNode(QStringLiteral("MenuLabelModel"));
+    model.setNodeData(node, NodeRole::Position, QPointF(0, 0));
+    UITestHelper::waitForUI();
+
+    // No style is loaded in tests, so the default opacity is 0.
+    auto *nodeItem = scene.nodeGraphicsObject(node);
+    nodeItem->setOpacity(1.0);
+
+    auto *label = qobject_cast<QLabel *>(
+        model.delegateModel<MenuLabelModel>(node)->embeddedWidget());
+    REQUIRE(label != nullptr);
+    QGraphicsProxyWidget *proxy = label->graphicsProxyWidget();
+    REQUIRE(proxy != nullptr);
+
+    SECTION("Right click on the widget opens no menu")
+    {
+        QPointF const target = proxy->mapToScene(proxy->boundingRect().center());
+        REQUIRE(view.itemAt(view.mapFromScene(target)) == proxy);
+
+        CHECK(openContextMenu(view, target, 500) == PopupKind::None);
+    }
+
+    SECTION("Right click on the node outside the widget opens the node menu")
+    {
+        QRectF const body = nodeItem->mapRectToScene(nodeItem->boundingRect());
+        QRectF const widgetRect = proxy->mapRectToScene(proxy->boundingRect());
+        QPointF const target(body.center().x(), (body.top() + widgetRect.top()) / 2.0);
+        REQUIRE(body.contains(target));
+        REQUIRE(!widgetRect.contains(target));
 
         CHECK(openContextMenu(view, target) == PopupKind::NodeMenu);
     }

@@ -362,6 +362,10 @@ Connect to user interactions:
 Context Menus
 -------------
 
+A right click on an embedded widget goes to the widget. The node menu is not shown over it, and
+a widget without its own menu shows no menu. Right click the node body outside the widget to get
+the node menu.
+
 Override ``createSceneMenu()`` for custom right-click menus. The scene does not expose its
 model as ``DataFlowGraphModel``, so keep your own reference to reach the registry:
 
