@@ -62,10 +62,17 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
 
 void NodeGraphicsObject::applyStyle()
 {
+    QVariant const style = _graphModel.nodeData(_nodeId, NodeRole::Style);
+
+    // The style is parsed from JSON and node updates are frequent. Skip an unchanged style.
+    if (_hasLastStyle && style == _lastStyle)
+        return;
+    _lastStyle = style;
+    _hasLastStyle = true;
+
     // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
     // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
-    QJsonObject nodeStyleJson
-        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
+    QJsonObject nodeStyleJson = QJsonDocument::fromVariant(style).object();
 
     NodeStyle nodeStyle(nodeStyleJson);
 

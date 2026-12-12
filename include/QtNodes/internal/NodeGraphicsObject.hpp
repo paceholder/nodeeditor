@@ -118,6 +118,10 @@ private:
     // either nullptr or owned by parent QGraphicsItem
     QGraphicsProxyWidget *_proxyWidget;
 
+    /// Last style seen by applyStyle(), to skip the work when it did not change.
+    QVariant _lastStyle;
+    bool _hasLastStyle = false;
+
     std::weak_ptr<NodeGroup> _nodeGroup{};
 };
 } // namespace QtNodes

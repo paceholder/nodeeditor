@@ -706,3 +706,40 @@ TEST_CASE("A node follows a changed style: opacity and shadow update when the no
     CHECK(node->graphicsEffect() == nullptr);
     CHECK(node->opacity() == Catch::Approx(1.0));
 }
+
+TEST_CASE("A node update with an unchanged style leaves the node alone, a changed style applies",
+          "[graphics][shadows][style]")
+{
+    auto app = applicationSetup();
+
+    auto setStyle = [](TestGraphModel &model, NodeId id, bool shadow, float opacity) {
+        QtNodes::NodeStyle style;
+        style.ShadowEnabled = shadow;
+        style.PaintedShadowEnabled = false;
+        style.Opacity = opacity;
+        REQUIRE(model.setNodeData(id, NodeRole::Style, style.toJson().toVariantMap()));
+        Q_EMIT model.nodeUpdated(id);
+    };
+
+    TestGraphModel model;
+    auto const id = model.addNode("style");
+    BasicGraphicsScene scene(model);
+    auto *node = scene.nodeGraphicsObject(id);
+    REQUIRE(node != nullptr);
+
+    setStyle(model, id, true, 0.5f);
+    auto *effect = node->graphicsEffect();
+    REQUIRE(effect != nullptr);
+
+    // Same style again: the effect stays, and the node is not touched.
+    node->setOpacity(0.2);
+    Q_EMIT model.nodeUpdated(id);
+    CHECK(node->graphicsEffect() == effect);
+    CHECK(node->opacity() == Catch::Approx(0.2));
+
+    // A changed style still applies.
+    setStyle(model, id, true, 0.7f);
+    CHECK(node->opacity() == Catch::Approx(0.7));
+    setStyle(model, id, false, 0.7f);
+    CHECK(node->graphicsEffect() == nullptr);
+}
