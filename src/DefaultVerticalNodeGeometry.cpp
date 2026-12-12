@@ -44,11 +44,15 @@ void DefaultVerticalNodeGeometry::recomputeSize(NodeId const nodeId) const
 {
     unsigned int height = _portSpacing; // maxHorizontalPortsExtent(nodeId);
 
+    QRectF const capRect = captionRect(nodeId);
+
     if (auto w = _graphModel.nodeData<QWidget *>(nodeId, NodeRole::Widget)) {
         height = std::max(height, static_cast<unsigned int>(w->height()));
+        // The widget starts below the descent of the caption. See widgetPosition().
+        if (!capRect.isNull())
+            height += _boldFontMetrics.descent();
     }
 
-    QRectF const capRect = captionRect(nodeId);
     QRectF const lblRect = labelRect(nodeId);
 
     height += capRect.height();
@@ -221,20 +225,24 @@ QPointF DefaultVerticalNodeGeometry::widgetPosition(NodeId const nodeId) const
 {
     QSize size = _graphModel.nodeData<QSize>(nodeId, NodeRole::Size);
 
-    // Signed, because the subtraction below can be negative. An unsigned value would wrap.
-    int captionHeight = captionRect(nodeId).height();
-    if (_graphModel.nodeData<bool>(nodeId, NodeRole::LabelVisible))
-        captionHeight += labelRect(nodeId).height() + _portSpacing / 2;
-
     if (auto w = _graphModel.nodeData<QWidget *>(nodeId, NodeRole::Widget)) {
+        // The widget is centered. It starts below the in-port captions, the label and the caption.
+        // captionPosition() is the baseline of the caption. Skip the descent, so that letters
+        // like "g" do not go under the widget. recomputeSize() reserves the same descent.
+        double const x = (size.width() - w->width()) / 2.0;
+        double const descent = captionRect(nodeId).isNull() ? 0 : _boldFontMetrics.descent();
+        double const top = captionPosition(nodeId).y() + descent;
+
         // If the widget wants to use as much vertical space as possible,
         // place it immediately after the caption.
-        if (w->sizePolicy().verticalPolicy() & QSizePolicy::ExpandFlag) {
-            return QPointF(_portSpacing + maxPortsTextAdvance(nodeId, PortType::In), captionHeight);
-        } else {
-            return QPointF(_portSpacing + maxPortsTextAdvance(nodeId, PortType::In),
-                           (captionHeight + size.height() - w->height()) / 2.0);
-        }
+        if (w->sizePolicy().verticalPolicy() & QSizePolicy::ExpandFlag)
+            return QPointF(x, top);
+
+        // Otherwise center it between the caption and the out-port captions.
+        // Signed, because a stale or empty stored size can make this negative.
+        double const reserved = _portSpacing + portCaptionsHeight(nodeId, PortType::Out);
+        double const bottom = size.height() - reserved;
+        return QPointF(x, std::max(top, (top + bottom - w->height()) / 2.0));
     }
     return QPointF();
 }
