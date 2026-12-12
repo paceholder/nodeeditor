@@ -52,9 +52,6 @@ public:
 
     void setGeometryChanged();
 
-    /// Reads NodeRole::Style and updates the shadow effect and the opacity.
-    void applyStyle();
-
     /// Visits all attached connections and corrects
     /// their corresponding end points.
     void moveConnections() const;
@@ -102,6 +99,11 @@ private:
     void setLockedState();
     void updateGroupGeometry() const;
 
+    /// Reads NodeRole::Style and updates the shadow effect and the opacity.
+    void applyStyle();
+
+    friend class BasicGraphicsScene;
+
 private:
     NodeId _nodeId;
 
@@ -117,10 +119,6 @@ private:
 
     // either nullptr or owned by parent QGraphicsItem
     QGraphicsProxyWidget *_proxyWidget;
-
-    /// Last style seen by applyStyle(), to skip the work when it did not change.
-    QVariant _lastStyle;
-    bool _hasLastStyle = false;
 
     std::weak_ptr<NodeGroup> _nodeGroup{};
 };

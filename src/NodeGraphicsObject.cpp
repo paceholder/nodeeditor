@@ -62,31 +62,28 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
 
 void NodeGraphicsObject::applyStyle()
 {
-    QVariant const style = _graphModel.nodeData(_nodeId, NodeRole::Style);
-
-    // The style is parsed from JSON and node updates are frequent. Skip an unchanged style.
-    if (_hasLastStyle && style == _lastStyle)
-        return;
-    _lastStyle = style;
-    _hasLastStyle = true;
-
     // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
     // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
-    QJsonObject nodeStyleJson = QJsonDocument::fromVariant(style).object();
+    QJsonObject nodeStyleJson
+        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
 
     NodeStyle nodeStyle(nodeStyleJson);
 
+    // The application may install its own effect. Touch only the drop shadow of the library.
+    auto *effect = graphicsEffect();
+    auto *shadow = qobject_cast<QGraphicsDropShadowEffect *>(effect);
+
     // The painted shadow is drawn by DefaultNodePainter.
     if (nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled) {
-        auto effect = qobject_cast<QGraphicsDropShadowEffect *>(graphicsEffect());
         if (!effect) {
-            effect = new QGraphicsDropShadowEffect;
-            effect->setOffset(4, 4);
-            effect->setBlurRadius(20);
-            setGraphicsEffect(effect);
+            shadow = new QGraphicsDropShadowEffect;
+            shadow->setOffset(4, 4);
+            shadow->setBlurRadius(20);
+            setGraphicsEffect(shadow);
         }
-        effect->setColor(nodeStyle.ShadowColor);
-    } else if (graphicsEffect()) {
+        if (shadow)
+            shadow->setColor(nodeStyle.ShadowColor);
+    } else if (shadow) {
         setGraphicsEffect(nullptr);
     }
 
