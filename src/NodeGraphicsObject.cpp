@@ -20,6 +20,9 @@
 
 namespace QtNodes {
 
+// Marks the drop shadow effect that the library creates. Other effects belong to the application.
+constexpr QLatin1String shadowEffectName("QtNodesShadow");
+
 NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
     : _nodeId(nodeId)
     , _graphModel(scene.graphModel())
@@ -40,24 +43,7 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
 
     setCacheMode(QGraphicsItem::DeviceCoordinateCache);
 
-    // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
-    // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
-    QJsonObject nodeStyleJson
-        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
-
-    NodeStyle nodeStyle(nodeStyleJson);
-
-    // The painted shadow is drawn by DefaultNodePainter.
-    if (nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled) {
-        auto effect = new QGraphicsDropShadowEffect;
-        effect->setOffset(4, 4);
-        effect->setBlurRadius(20);
-        effect->setColor(nodeStyle.ShadowColor);
-
-        setGraphicsEffect(effect);
-    }
-
-    setOpacity(nodeStyle.Opacity);
+    applyStyle();
 
     setAcceptHoverEvents(true);
 
@@ -75,6 +61,41 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
         if (_nodeId == nodeId)
             setLockedState();
     });
+}
+
+void NodeGraphicsObject::applyStyle()
+{
+    // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
+    // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
+    QJsonObject nodeStyleJson
+        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
+
+    NodeStyle nodeStyle(nodeStyleJson);
+
+    // The library owns only the drop shadow that it created, marked by its object name.
+    // Any other effect belongs to the application and stays as it is. If the style wants
+    // the shadow and the node has such an effect, the node gets no library shadow.
+    auto *effect = graphicsEffect();
+    bool const ownShadow = effect && effect->objectName() == shadowEffectName
+                           && qobject_cast<QGraphicsDropShadowEffect *>(effect);
+
+    // The painted shadow is drawn by DefaultNodePainter.
+    if (nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled) {
+        if (!effect) {
+            auto *shadow = new QGraphicsDropShadowEffect;
+            shadow->setObjectName(QString(shadowEffectName));
+            shadow->setOffset(4, 4);
+            shadow->setBlurRadius(20);
+            shadow->setColor(nodeStyle.ShadowColor);
+            setGraphicsEffect(shadow);
+        } else if (ownShadow) {
+            static_cast<QGraphicsDropShadowEffect *>(effect)->setColor(nodeStyle.ShadowColor);
+        }
+    } else if (ownShadow) {
+        setGraphicsEffect(nullptr);
+    }
+
+    setOpacity(nodeStyle.Opacity);
 }
 
 AbstractGraphModel &NodeGraphicsObject::graphModel() const
