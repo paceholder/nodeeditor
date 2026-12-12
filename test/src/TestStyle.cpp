@@ -21,11 +21,13 @@
 #include <QtNodes/internal/NodeGroup.hpp>
 
 #include <QApplication>
+#include <QGraphicsEffect>
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPainter>
+#include <QPointer>
 #include <QSignalSpy>
 
 using QtNodes::BasicGraphicsScene;
@@ -666,4 +668,177 @@ TEST_CASE("A node larger than the view is drawn completely when the view is zoom
         }
     }
     CHECK(differentPixels == 0);
+}
+
+TEST_CASE("A node follows a changed style: opacity and shadow update when the node is updated",
+          "[graphics][shadows][style]")
+{
+    auto app = applicationSetup();
+
+    auto setStyle = [](TestGraphModel &model, NodeId id, bool shadow, float opacity) {
+        QtNodes::NodeStyle style;
+        style.ShadowEnabled = shadow;
+        style.PaintedShadowEnabled = false;
+        style.Opacity = opacity;
+        REQUIRE(model.setNodeData(id, NodeRole::Style, style.toJson().toVariantMap()));
+        // TestGraphModel does not emit a signal for the style role.
+        Q_EMIT model.nodeUpdated(id);
+    };
+
+    TestGraphModel model;
+    auto const id = model.addNode("style");
+    {
+        QtNodes::NodeStyle style;
+        style.ShadowEnabled = false;
+        style.Opacity = 1.0f;
+        REQUIRE(model.setNodeData(id, NodeRole::Style, style.toJson().toVariantMap()));
+    }
+
+    BasicGraphicsScene scene(model);
+    auto *node = scene.nodeGraphicsObject(id);
+    REQUIRE(node != nullptr);
+    CHECK(node->graphicsEffect() == nullptr);
+    CHECK(node->opacity() == Catch::Approx(1.0));
+
+    setStyle(model, id, true, 0.5f);
+    CHECK(node->graphicsEffect() != nullptr);
+    CHECK(node->opacity() == Catch::Approx(0.5));
+
+    setStyle(model, id, false, 1.0f);
+    CHECK(node->graphicsEffect() == nullptr);
+    CHECK(node->opacity() == Catch::Approx(1.0));
+}
+
+namespace {
+
+/// Delegate that can set its node style after the node exists.
+class LiveStyleModel : public StubDelegateModel
+{
+public:
+    LiveStyleModel()
+        : StubDelegateModel("Live", "Live")
+    {}
+
+    void changeStyle(NodeStyle const &style)
+    {
+        setNodeStyle(style);
+        Q_EMIT requestNodeUpdate();
+    }
+};
+
+NodeStyle shadowStyle(bool shadow, float opacity, QColor color = QColor(0, 0, 0))
+{
+    NodeStyle style;
+    style.ShadowEnabled = shadow;
+    style.PaintedShadowEnabled = false;
+    style.ShadowColor = color;
+    style.Opacity = opacity;
+    return style;
+}
+
+struct LiveNode
+{
+    LiveNode()
+        : model(makeRegistry())
+        , scene(model)
+    {
+        id = model.addNode("Live");
+        delegate = model.delegateModel<LiveStyleModel>(id);
+        node = scene.nodeGraphicsObject(id);
+        REQUIRE(delegate != nullptr);
+        REQUIRE(node != nullptr);
+    }
+
+    static std::shared_ptr<NodeDelegateModelRegistry> makeRegistry()
+    {
+        auto registry = std::make_shared<NodeDelegateModelRegistry>();
+        registry->registerModel<LiveStyleModel>("Test");
+        return registry;
+    }
+
+    DataFlowGraphModel model;
+    BasicGraphicsScene scene;
+    NodeId id{};
+    LiveStyleModel *delegate{};
+    NodeGraphicsObject *node{};
+};
+
+} // namespace
+
+TEST_CASE("A style set on the delegate model after node creation changes opacity and shadow",
+          "[graphics][shadows][style]")
+{
+    auto app = applicationSetup();
+    GlobalStyleGuard guard;
+
+    LiveNode live;
+    // The first style is the global default. Make it plain and update the node.
+    live.delegate->changeStyle(shadowStyle(false, 1.0f));
+    CHECK(live.node->graphicsEffect() == nullptr);
+    CHECK(live.node->opacity() == Catch::Approx(1.0));
+
+    live.delegate->changeStyle(shadowStyle(true, 0.5f));
+    CHECK(qobject_cast<QGraphicsDropShadowEffect *>(live.node->graphicsEffect()) != nullptr);
+    CHECK(live.node->opacity() == Catch::Approx(0.5));
+
+    live.delegate->changeStyle(shadowStyle(false, 1.0f));
+    CHECK(live.node->graphicsEffect() == nullptr);
+    CHECK(live.node->opacity() == Catch::Approx(1.0));
+}
+
+TEST_CASE("The shadow color follows the style color", "[graphics][shadows][style]")
+{
+    auto app = applicationSetup();
+    GlobalStyleGuard guard;
+
+    LiveNode live;
+    live.delegate->changeStyle(shadowStyle(true, 1.0f, QColor(255, 0, 0)));
+    auto *shadow = qobject_cast<QGraphicsDropShadowEffect *>(live.node->graphicsEffect());
+    REQUIRE(shadow != nullptr);
+    CHECK(shadow->color() == QColor(255, 0, 0));
+
+    live.delegate->changeStyle(shadowStyle(true, 1.0f, QColor(0, 0, 255)));
+    CHECK(live.node->graphicsEffect() == shadow);
+    CHECK(shadow->color() == QColor(0, 0, 255));
+}
+
+TEST_CASE("A graphics effect of the application is left alone by a style update",
+          "[graphics][shadows][style]")
+{
+    auto app = applicationSetup();
+    GlobalStyleGuard guard;
+
+    bool const shadowOn = GENERATE(false, true);
+    CAPTURE(shadowOn);
+
+    LiveNode live;
+    auto *blur = new QGraphicsBlurEffect;
+    live.node->setGraphicsEffect(blur);
+    QPointer<QGraphicsBlurEffect> guardBlur(blur);
+
+    live.delegate->changeStyle(shadowStyle(shadowOn, 0.5f));
+    REQUIRE(guardBlur != nullptr);
+    CHECK(live.node->graphicsEffect() == blur);
+    CHECK(live.node->opacity() == Catch::Approx(0.5));
+}
+
+TEST_CASE("A drop shadow effect of the application is left alone by a style update",
+          "[graphics][shadows][style]")
+{
+    auto app = applicationSetup();
+    GlobalStyleGuard guard;
+
+    bool const shadowOn = GENERATE(false, true);
+    CAPTURE(shadowOn);
+
+    LiveNode live;
+    auto *own = new QGraphicsDropShadowEffect;
+    own->setColor(QColor(1, 2, 3));
+    live.node->setGraphicsEffect(own);
+    QPointer<QGraphicsDropShadowEffect> guardOwn(own);
+
+    live.delegate->changeStyle(shadowStyle(shadowOn, 0.5f, QColor(200, 100, 50)));
+    REQUIRE(guardOwn != nullptr);
+    CHECK(live.node->graphicsEffect() == own);
+    CHECK(own->color() == QColor(1, 2, 3));
 }
