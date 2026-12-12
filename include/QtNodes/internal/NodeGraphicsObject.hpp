@@ -52,6 +52,9 @@ public:
 
     void setGeometryChanged();
 
+    /// Reads NodeRole::Style and updates the shadow effect and the opacity.
+    void applyStyle();
+
     /// Visits all attached connections and corrects
     /// their corresponding end points.
     void moveConnections() const;

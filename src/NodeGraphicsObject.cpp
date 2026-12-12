@@ -40,24 +40,7 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
 
     setCacheMode(QGraphicsItem::DeviceCoordinateCache);
 
-    // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
-    // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
-    QJsonObject nodeStyleJson
-        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
-
-    NodeStyle nodeStyle(nodeStyleJson);
-
-    // The painted shadow is drawn by DefaultNodePainter.
-    if (nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled) {
-        auto effect = new QGraphicsDropShadowEffect;
-        effect->setOffset(4, 4);
-        effect->setBlurRadius(20);
-        effect->setColor(nodeStyle.ShadowColor);
-
-        setGraphicsEffect(effect);
-    }
-
-    setOpacity(nodeStyle.Opacity);
+    applyStyle();
 
     setAcceptHoverEvents(true);
 
@@ -75,6 +58,32 @@ NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
         if (_nodeId == nodeId)
             setLockedState();
     });
+}
+
+void NodeGraphicsObject::applyStyle()
+{
+    // The model returns the style as a QVariantMap. Convert it like DefaultNodePainter does.
+    // QVariant::toJsonObject() gave an empty object on an older Qt version (#459).
+    QJsonObject nodeStyleJson
+        = QJsonDocument::fromVariant(_graphModel.nodeData(_nodeId, NodeRole::Style)).object();
+
+    NodeStyle nodeStyle(nodeStyleJson);
+
+    // The painted shadow is drawn by DefaultNodePainter.
+    if (nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled) {
+        auto effect = qobject_cast<QGraphicsDropShadowEffect *>(graphicsEffect());
+        if (!effect) {
+            effect = new QGraphicsDropShadowEffect;
+            effect->setOffset(4, 4);
+            effect->setBlurRadius(20);
+            setGraphicsEffect(effect);
+        }
+        effect->setColor(nodeStyle.ShadowColor);
+    } else if (graphicsEffect()) {
+        setGraphicsEffect(nullptr);
+    }
+
+    setOpacity(nodeStyle.Opacity);
 }
 
 AbstractGraphModel &NodeGraphicsObject::graphModel() const

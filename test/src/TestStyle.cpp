@@ -667,3 +667,42 @@ TEST_CASE("A node larger than the view is drawn completely when the view is zoom
     }
     CHECK(differentPixels == 0);
 }
+
+TEST_CASE("A node follows a changed style: opacity and shadow update when the node is updated",
+          "[graphics][shadows][style]")
+{
+    auto app = applicationSetup();
+
+    auto setStyle = [](TestGraphModel &model, NodeId id, bool shadow, float opacity) {
+        QtNodes::NodeStyle style;
+        style.ShadowEnabled = shadow;
+        style.PaintedShadowEnabled = false;
+        style.Opacity = opacity;
+        REQUIRE(model.setNodeData(id, NodeRole::Style, style.toJson().toVariantMap()));
+        // TestGraphModel does not emit a signal for the style role.
+        Q_EMIT model.nodeUpdated(id);
+    };
+
+    TestGraphModel model;
+    auto const id = model.addNode("style");
+    {
+        QtNodes::NodeStyle style;
+        style.ShadowEnabled = false;
+        style.Opacity = 1.0f;
+        REQUIRE(model.setNodeData(id, NodeRole::Style, style.toJson().toVariantMap()));
+    }
+
+    BasicGraphicsScene scene(model);
+    auto *node = scene.nodeGraphicsObject(id);
+    REQUIRE(node != nullptr);
+    CHECK(node->graphicsEffect() == nullptr);
+    CHECK(node->opacity() == Catch::Approx(1.0));
+
+    setStyle(model, id, true, 0.5f);
+    CHECK(node->graphicsEffect() != nullptr);
+    CHECK(node->opacity() == Catch::Approx(0.5));
+
+    setStyle(model, id, false, 1.0f);
+    CHECK(node->graphicsEffect() == nullptr);
+    CHECK(node->opacity() == Catch::Approx(1.0));
+}
