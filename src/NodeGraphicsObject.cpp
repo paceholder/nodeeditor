@@ -20,6 +20,9 @@
 
 namespace QtNodes {
 
+// Marks the drop shadow effect that the library creates. Other effects belong to the application.
+static QString const shadowEffectName = QStringLiteral("QtNodesShadow");
+
 NodeGraphicsObject::NodeGraphicsObject(BasicGraphicsScene &scene, NodeId nodeId)
     : _nodeId(nodeId)
     , _graphModel(scene.graphModel())
@@ -69,21 +72,26 @@ void NodeGraphicsObject::applyStyle()
 
     NodeStyle nodeStyle(nodeStyleJson);
 
-    // The application may install its own effect. Touch only the drop shadow of the library.
+    // The library owns only the drop shadow that it created, marked by its object name.
+    // Any other effect belongs to the application and stays as it is. If the style wants
+    // the shadow and the node has such an effect, the node gets no library shadow.
     auto *effect = graphicsEffect();
-    auto *shadow = qobject_cast<QGraphicsDropShadowEffect *>(effect);
+    bool const ownShadow = effect && effect->objectName() == shadowEffectName
+                           && qobject_cast<QGraphicsDropShadowEffect *>(effect);
 
     // The painted shadow is drawn by DefaultNodePainter.
     if (nodeStyle.ShadowEnabled && !nodeStyle.PaintedShadowEnabled) {
         if (!effect) {
-            shadow = new QGraphicsDropShadowEffect;
+            auto *shadow = new QGraphicsDropShadowEffect;
+            shadow->setObjectName(shadowEffectName);
             shadow->setOffset(4, 4);
             shadow->setBlurRadius(20);
-            setGraphicsEffect(shadow);
-        }
-        if (shadow)
             shadow->setColor(nodeStyle.ShadowColor);
-    } else if (shadow) {
+            setGraphicsEffect(shadow);
+        } else if (ownShadow) {
+            static_cast<QGraphicsDropShadowEffect *>(effect)->setColor(nodeStyle.ShadowColor);
+        }
+    } else if (ownShadow) {
         setGraphicsEffect(nullptr);
     }
 

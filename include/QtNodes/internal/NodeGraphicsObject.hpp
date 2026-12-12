@@ -104,7 +104,6 @@ private:
 
     friend class BasicGraphicsScene;
 
-private:
     NodeId _nodeId;
 
     AbstractGraphModel &_graphModel;

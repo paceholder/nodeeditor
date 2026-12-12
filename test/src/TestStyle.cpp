@@ -821,3 +821,24 @@ TEST_CASE("A graphics effect of the application is left alone by a style update"
     CHECK(live.node->graphicsEffect() == blur);
     CHECK(live.node->opacity() == Catch::Approx(0.5));
 }
+
+TEST_CASE("A drop shadow effect of the application is left alone by a style update",
+          "[graphics][shadows][style]")
+{
+    auto app = applicationSetup();
+    GlobalStyleGuard guard;
+
+    bool const shadowOn = GENERATE(false, true);
+    CAPTURE(shadowOn);
+
+    LiveNode live;
+    auto *own = new QGraphicsDropShadowEffect;
+    own->setColor(QColor(1, 2, 3));
+    live.node->setGraphicsEffect(own);
+    QPointer<QGraphicsDropShadowEffect> guardOwn(own);
+
+    live.delegate->changeStyle(shadowStyle(shadowOn, 0.5f, QColor(200, 100, 50)));
+    REQUIRE(guardOwn != nullptr);
+    CHECK(live.node->graphicsEffect() == own);
+    CHECK(own->color() == QColor(1, 2, 3));
+}
