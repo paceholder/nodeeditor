@@ -87,12 +87,20 @@ PopupKind openContextMenu(GraphicsView &view, QPointF scenePos, int timeoutMs = 
 {
     PopupKind kind = PopupKind::None;
 
+    // Records which menu is open and closes it.
+    auto closeMenu = [&kind](QWidget *popup) {
+        if (kind == PopupKind::None) {
+            // The line edit owns its menu. The node menu has no parent.
+            kind = qobject_cast<QLineEdit *>(popup->parent()) ? PopupKind::LineEditMenu
+                                                              : PopupKind::NodeMenu;
+        }
+        popup->close();
+    };
+
     // Poll for the popup. The node menu blocks in exec(), so this runs inside it.
     QTimer poll;
     poll.setInterval(20);
-    QObject::connect(&poll, &QTimer::timeout, [&kind]() {
-        if (kind != PopupKind::None)
-            return;
+    QObject::connect(&poll, &QTimer::timeout, [&]() {
         QWidget *popup = QApplication::activePopupWidget();
         if (!popup) {
             // Some platforms do not track popups. Look for a visible menu.
@@ -103,14 +111,24 @@ PopupKind openContextMenu(GraphicsView &view, QPointF scenePos, int timeoutMs = 
                 }
             }
         }
-        if (!popup)
-            return;
-        // The line edit owns its menu. The node menu has no parent.
-        kind = qobject_cast<QLineEdit *>(popup->parent()) ? PopupKind::LineEditMenu
-                                                          : PopupKind::NodeMenu;
-        popup->close();
+        if (popup)
+            closeMenu(popup);
     });
     poll.start();
+
+    // At the deadline, close every visible menu. Then exec() returns and the
+    // test fails instead of hanging.
+    QTimer deadline;
+    deadline.setSingleShot(true);
+    QObject::connect(&deadline, &QTimer::timeout, [&]() {
+        if (QWidget *popup = QApplication::activePopupWidget())
+            closeMenu(popup);
+        for (QWidget *widget : QApplication::allWidgets()) {
+            if (qobject_cast<QMenu *>(widget) && widget->isVisible())
+                closeMenu(widget);
+        }
+    });
+    deadline.start(timeoutMs);
 
     QPoint const pos = view.mapFromScene(scenePos);
     QContextMenuEvent event(QContextMenuEvent::Mouse, pos, view.viewport()->mapToGlobal(pos));
