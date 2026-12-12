@@ -13,6 +13,7 @@
 
 #include <QtWidgets/QLineEdit>
 
+#include <QtWidgets/QGraphicsProxyWidget>
 #include <QtWidgets/QGraphicsScene>
 
 #include <QtGui/QBrush>
@@ -248,6 +249,12 @@ void GraphicsView::centerScene()
 void GraphicsView::contextMenuEvent(QContextMenuEvent *event)
 {
     QGraphicsView::contextMenuEvent(event);
+
+    // An embedded widget shows its own menu.
+    if (qgraphicsitem_cast<QGraphicsProxyWidget *>(itemAt(event->pos()))) {
+        return;
+    }
+
     QMenu *menu = nullptr;
     const QPointF scenePos = mapToScene(event->pos());
 
