@@ -46,6 +46,9 @@ void DefaultVerticalNodeGeometry::recomputeSize(NodeId const nodeId) const
 
     if (auto w = _graphModel.nodeData<QWidget *>(nodeId, NodeRole::Widget)) {
         height = std::max(height, static_cast<unsigned int>(w->height()));
+        // The widget starts below the descent of the caption. See widgetPosition().
+        if (!captionRect(nodeId).isNull())
+            height += _boldFontMetrics.descent();
     }
 
     QRectF const capRect = captionRect(nodeId);
@@ -223,9 +226,11 @@ QPointF DefaultVerticalNodeGeometry::widgetPosition(NodeId const nodeId) const
 
     if (auto w = _graphModel.nodeData<QWidget *>(nodeId, NodeRole::Widget)) {
         // The widget is centered. It starts below the in-port captions, the label and the caption.
-        // captionPosition() is the bottom of the caption text.
+        // captionPosition() is the baseline of the caption. Skip the descent, so that letters
+        // like "g" do not go under the widget. recomputeSize() reserves the same descent.
         double const x = (size.width() - w->width()) / 2.0;
-        double const top = captionPosition(nodeId).y();
+        double const descent = captionRect(nodeId).isNull() ? 0 : _boldFontMetrics.descent();
+        double const top = captionPosition(nodeId).y() + descent;
 
         // If the widget wants to use as much vertical space as possible,
         // place it immediately after the caption.
@@ -234,8 +239,8 @@ QPointF DefaultVerticalNodeGeometry::widgetPosition(NodeId const nodeId) const
 
         // Otherwise center it between the caption and the out-port captions.
         // Signed, because a stale or empty stored size can make this negative.
-        double const bottom = static_cast<double>(size.height()) - static_cast<double>(_portSpacing)
-                              - static_cast<double>(portCaptionsHeight(nodeId, PortType::Out));
+        double const reserved = _portSpacing + portCaptionsHeight(nodeId, PortType::Out);
+        double const bottom = size.height() - reserved;
         return QPointF(x, std::max(top, (top + bottom - w->height()) / 2.0));
     }
     return QPointF();

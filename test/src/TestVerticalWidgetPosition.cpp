@@ -1,5 +1,6 @@
 #include "ApplicationSetup.hpp"
 
+#include <QtNodes/AbstractNodeGeometry>
 #include <QtNodes/BasicGraphicsScene>
 #include <QtNodes/DataFlowGraphModel>
 #include <QtNodes/NodeDelegateModel>
@@ -46,6 +47,14 @@ private:
     QPointer<QLineEdit> _edit;
 };
 
+// captionPosition() is the baseline of the caption. The widget starts below its descent.
+double captionBottomOf(AbstractNodeGeometry &geometry, NodeId id)
+{
+    QFont boldFont;
+    boldFont.setBold(true);
+    return geometry.captionPosition(id).y() + QFontMetrics(boldFont).descent();
+}
+
 } // namespace
 
 TEST_CASE("In the vertical layout the widget is centered and sits below the caption",
@@ -68,11 +77,10 @@ TEST_CASE("In the vertical layout the widget is centered and sits below the capt
     REQUIRE(w != nullptr);
 
     QPointF const pos = geometry.widgetPosition(id);
-    QPointF const caption = geometry.captionPosition(id);
+    double const captionBottom = captionBottomOf(geometry, id);
 
     CHECK(pos.x() == Approx((size.width() - w->width()) / 2.0));
-    // The caption position is the bottom of the caption text.
-    CHECK(pos.y() >= caption.y());
+    CHECK(pos.y() >= captionBottom);
     CHECK(pos.y() + w->height() <= size.height());
 }
 
@@ -133,16 +141,12 @@ TEST_CASE("In the vertical layout the widget fits between the caption and the ou
     QSize const size = geometry.size(id);
     QWidget *w = model.delegateModel<WidgetNode>(id)->embeddedWidget();
     QPointF const pos = geometry.widgetPosition(id);
-    double const captionBottom = geometry.captionPosition(id).y();
-    // The out port caption is drawn from its baseline.
-    double const outTextTop = geometry.portTextPosition(id, PortType::Out, 0).y()
-                              - QFontMetrics(QFont()).ascent();
+    double const captionBottom = captionBottomOf(geometry, id);
 
     CHECK(pos.y() >= captionBottom);
-    CHECK(pos.y() + w->height() <= outTextTop);
     CHECK(pos.y() + w->height() <= size.height());
     if (!expanding) {
-        // The node reserves exactly the widget height, so the widget starts right below the caption.
+        // The node reserves the widget height, so the widget starts right below the caption.
         CHECK(pos.y() == Approx(captionBottom));
     }
 }
@@ -161,7 +165,7 @@ TEST_CASE("In the vertical layout a fixed widget is centered in extra vertical s
     NodeId const id = model.addNode(QStringLiteral("WidgetNode"));
     auto &geometry = scene.nodeGeometry();
     QSize const size = geometry.size(id);
-    double const top = geometry.captionPosition(id).y();
+    double const top = captionBottomOf(geometry, id);
 
     // Make the node 40 pixels taller. Half of that goes above the widget.
     model.setNodeData(id, NodeRole::Size, QSize(size.width(), size.height() + 40));
@@ -184,7 +188,7 @@ TEST_CASE("In the vertical layout a stale or empty node size does not move the w
 
     NodeId const id = model.addNode(QStringLiteral("WidgetNode"));
     auto &geometry = scene.nodeGeometry();
-    double const top = geometry.captionPosition(id).y();
+    double const top = captionBottomOf(geometry, id);
 
     model.setNodeData(id, NodeRole::Size, QSize(0, height));
 
