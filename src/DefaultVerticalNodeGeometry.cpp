@@ -44,11 +44,14 @@ void DefaultVerticalNodeGeometry::recomputeSize(NodeId const nodeId) const
 {
     unsigned int height = _portSpacing; // maxHorizontalPortsExtent(nodeId);
 
+    QRectF const capRect = captionRect(nodeId);
+
     if (auto w = _graphModel.nodeData<QWidget *>(nodeId, NodeRole::Widget)) {
         height = std::max(height, static_cast<unsigned int>(w->height()));
+        // The widget starts below the caption. See widgetPosition().
+        height += captionClearance(nodeId);
     }
 
-    QRectF const capRect = captionRect(nodeId);
     QRectF const lblRect = labelRect(nodeId);
 
     height += capRect.height();
@@ -156,11 +159,11 @@ QPointF DefaultVerticalNodeGeometry::portTextPosition(NodeId const nodeId,
 
     switch (portType) {
     case PortType::In:
-        p.setY(5.0 + rect.height());
+        p.setY(_portSpacing + _fontMetrics.ascent());
         break;
 
     case PortType::Out:
-        p.setY(size.height() - 5.0);
+        p.setY(size.height() - _portSpacing - _fontMetrics.descent());
         break;
 
     default:
@@ -217,24 +220,36 @@ QRectF DefaultVerticalNodeGeometry::labelRect(NodeId const nodeId) const
     return _fontMetrics.boundingRect(nickname);
 }
 
+double DefaultVerticalNodeGeometry::captionClearance(NodeId const nodeId) const
+{
+    if (captionRect(nodeId).isNull())
+        return 0.0;
+
+    // captionPosition() is the baseline of the caption. Skip the descent, so that letters
+    // like "g" do not go under the widget, and keep a small gap.
+    return _boldFontMetrics.descent() + _portSpacing / 2.0;
+}
+
 QPointF DefaultVerticalNodeGeometry::widgetPosition(NodeId const nodeId) const
 {
     QSize size = _graphModel.nodeData<QSize>(nodeId, NodeRole::Size);
 
-    // Signed, because the subtraction below can be negative. An unsigned value would wrap.
-    int captionHeight = captionRect(nodeId).height();
-    if (_graphModel.nodeData<bool>(nodeId, NodeRole::LabelVisible))
-        captionHeight += labelRect(nodeId).height() + _portSpacing / 2;
-
     if (auto w = _graphModel.nodeData<QWidget *>(nodeId, NodeRole::Widget)) {
+        // The widget is centered. It starts below the caption, with some clearance.
+        // recomputeSize() reserves the same clearance.
+        double const x = (size.width() - w->width()) / 2.0;
+        double const top = captionPosition(nodeId).y() + captionClearance(nodeId);
+
         // If the widget wants to use as much vertical space as possible,
         // place it immediately after the caption.
-        if (w->sizePolicy().verticalPolicy() & QSizePolicy::ExpandFlag) {
-            return QPointF(_portSpacing + maxPortsTextAdvance(nodeId, PortType::In), captionHeight);
-        } else {
-            return QPointF(_portSpacing + maxPortsTextAdvance(nodeId, PortType::In),
-                           (captionHeight + size.height() - w->height()) / 2.0);
-        }
+        if (w->sizePolicy().verticalPolicy() & QSizePolicy::ExpandFlag)
+            return QPointF(x, top);
+
+        // Otherwise center it between the caption and the out-port captions.
+        // Signed, because a stale or empty stored size can make this negative.
+        double const reserved = _portSpacing + portCaptionsHeight(nodeId, PortType::Out);
+        double const bottom = size.height() - reserved;
+        return QPointF(x, std::max(top, (top + bottom - w->height()) / 2.0));
     }
     return QPointF();
 }
@@ -321,7 +336,7 @@ unsigned int DefaultVerticalNodeGeometry::portCaptionsHeight(NodeId const nodeId
         PortCount nInPorts = _graphModel.nodeData<PortCount>(nodeId, NodeRole::InPortCount);
         for (PortIndex i = 0; i < nInPorts; ++i) {
             if (_graphModel.portData<bool>(nodeId, PortType::In, i, PortRole::CaptionVisible)) {
-                h += _portSpacing;
+                h += _portSpacing + _fontMetrics.height();
                 break;
             }
         }
@@ -332,7 +347,7 @@ unsigned int DefaultVerticalNodeGeometry::portCaptionsHeight(NodeId const nodeId
         PortCount nOutPorts = _graphModel.nodeData<PortCount>(nodeId, NodeRole::OutPortCount);
         for (PortIndex i = 0; i < nOutPorts; ++i) {
             if (_graphModel.portData<bool>(nodeId, PortType::Out, i, PortRole::CaptionVisible)) {
-                h += _portSpacing;
+                h += _portSpacing + _fontMetrics.height();
                 break;
             }
         }
