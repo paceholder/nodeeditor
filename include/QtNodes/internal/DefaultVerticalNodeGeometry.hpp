@@ -54,6 +54,9 @@ private:
 
     unsigned int portCaptionsHeight(NodeId const nodeId, PortType const portType) const;
 
+    /// Space between the caption baseline and the top of the embedded widget.
+    double captionClearance(NodeId const nodeId) const;
+
 private:
     // Some variables are mutable because we need to change drawing
     // metrics corresponding to fontMetrics but this doesn't change
