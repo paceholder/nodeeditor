@@ -171,6 +171,12 @@ you choose.
    style.ShadowEnabled = false;     // or: no shadow at all
    StyleCollection::setNodeStyle(style);
 
+The node re-reads its style on every node update (``requestNodeUpdate()``, ``nodeUpdated``)
+and applies the opacity and the shadow again. An opacity set by hand with ``setOpacity()``
+on the node item is overwritten. Change the opacity through the style. A graphics effect
+that your application installed on a node is left alone, and then the node gets no
+``QGraphicsDropShadowEffect`` from the style.
+
 In a graph model, return ``style.toJson().toVariantMap()`` for
 ``NodeRole::Style``. Limits of the default shadow:
 
