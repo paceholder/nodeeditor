@@ -183,6 +183,15 @@ Q_SIGNALS:
      */
     void embeddedWidgetSizeUpdated();
 
+    /**
+     * Emitted by setNodeStyle() when the node style changes after the node
+     * was created. `DataFlowGraphModel` emits `nodeStyleUpdated` for the
+     * node, so that the scene can refresh style-dependent decorations
+     * (for example the drop shadow effect color). This is separate from
+     * `requestNodeUpdate()`/`nodeUpdated`, which recompute the node size.
+     */
+    void nodeStyleChanged();
+
     /// Request an update of the node's UI.
     /**
      * Emit this signal whenever some internal state change requires

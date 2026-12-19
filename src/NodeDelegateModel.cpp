@@ -54,6 +54,7 @@ NodeStyle const &NodeDelegateModel::nodeStyle() const
 void NodeDelegateModel::setNodeStyle(NodeStyle const &style)
 {
     _nodeStyle = style;
+    Q_EMIT nodeStyleChanged();
 }
 
 QPixmap NodeDelegateModel::processingStatusIcon() const

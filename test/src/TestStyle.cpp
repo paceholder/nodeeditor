@@ -21,6 +21,7 @@
 #include <QtNodes/internal/NodeGroup.hpp>
 
 #include <QApplication>
+#include <QGraphicsDropShadowEffect>
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -583,6 +584,42 @@ TEST_CASE("The graphics effect of a node and the painted shadow", "[graphics][sh
         auto *node = scene.nodeGraphicsObject(id);
         REQUIRE(node != nullptr);
         CHECK((node->graphicsEffect() != nullptr) == (shadowEnabled && !paintedShadowEnabled));
+    }
+
+    SECTION("Changing the shadow color of an existing node updates its graphics effect")
+    {
+        DataFlowGraphModel model(makeRegistry());
+        auto const id = model.addNode("Styled");
+        REQUIRE(model.nodeExists(id));
+
+        // Prepare a black, unpainted shadow before the scene creates the
+        // graphics object, so that the object starts out with an effect.
+        auto *delegate = model.delegateModel<StyledModel>(id);
+        REQUIRE(delegate != nullptr);
+        NodeStyle style = delegate->nodeStyle();
+        style.ShadowEnabled = true;
+        style.PaintedShadowEnabled = false;
+        style.ShadowColor = QColor(0, 0, 0);
+        delegate->setNodeStyle(style);
+
+        BasicGraphicsScene scene(model);
+        auto *node = scene.nodeGraphicsObject(id);
+        REQUIRE(node != nullptr);
+        auto *effect = qobject_cast<QGraphicsDropShadowEffect *>(node->graphicsEffect());
+        REQUIRE(effect != nullptr);
+        CHECK(effect->color() == QColor(0, 0, 0));
+
+        // The reported case (#232): change only the shadow color afterwards.
+        style.ShadowColor = QColor(255, 0, 0);
+        delegate->setNodeStyle(style);
+        effect = qobject_cast<QGraphicsDropShadowEffect *>(node->graphicsEffect());
+        REQUIRE(effect != nullptr);
+        CHECK(effect->color() == QColor(255, 0, 0));
+
+        // Turning the shadow off afterwards removes the effect entirely.
+        style.ShadowEnabled = false;
+        delegate->setNodeStyle(style);
+        CHECK(node->graphicsEffect() == nullptr);
     }
 }
 

@@ -111,6 +111,10 @@ void DataFlowGraphModel::connectDelegateModel(NodeId const nodeId, NodeDelegateM
     connect(model, &NodeDelegateModel::embeddedWidgetSizeUpdated, this, [nodeId, this]() {
         Q_EMIT nodeUpdated(nodeId);
     });
+
+    connect(model, &NodeDelegateModel::nodeStyleChanged, this, [nodeId, this]() {
+        Q_EMIT nodeStyleUpdated(nodeId);
+    });
 }
 
 NodeId DataFlowGraphModel::addNode(QString const nodeType)

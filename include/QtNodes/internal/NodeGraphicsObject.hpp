@@ -97,6 +97,7 @@ protected:
 private:
     void embedQWidget();
     void setLockedState();
+    void updateStyleEffects();
     void updateGroupGeometry() const;
 
 private:

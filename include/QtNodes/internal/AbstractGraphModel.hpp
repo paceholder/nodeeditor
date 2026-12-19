@@ -274,6 +274,12 @@ Q_SIGNALS:
 
     void nodeUpdated(NodeId const nodeId);
 
+    /// Emitted when the style of a node changes (see
+    /// NodeDelegateModel::setNodeStyle()). Unlike nodeUpdated(), this does
+    /// not recompute the node size; it only lets the scene refresh
+    /// style-dependent decorations such as the drop shadow effect.
+    void nodeStyleUpdated(NodeId const nodeId);
+
     void nodeFlagsUpdated(NodeId const nodeId);
 
     void nodePositionUpdated(NodeId const nodeId);
