@@ -61,6 +61,8 @@ context menu.
   one.
 - "Random Number" takes three seconds and shows ``NodeProcessingStatus`` with progress.
 - Connections take their color from the data type (``UseDataDefinedColors``).
+- The result node adds "Copy result" to its menu. Right click the node outside the number. See
+  :ref:`node-actions`.
 
 A second program, ``headless_calculator``, uses the same nodes without a window. It loads a
 saved graph from JSON, sets an input and reads the result:

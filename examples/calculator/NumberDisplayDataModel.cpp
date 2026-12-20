@@ -1,5 +1,9 @@
 #include "NumberDisplayDataModel.hpp"
 
+#include <QAction>
+
+#include <QtGui/QClipboard>
+#include <QtGui/QGuiApplication>
 #include <QtWidgets/QLabel>
 
 NumberDisplayDataModel::NumberDisplayDataModel()
@@ -65,6 +69,22 @@ QWidget *NumberDisplayDataModel::embeddedWidget()
     }
 
     return _label;
+}
+
+QList<QAction *> NumberDisplayDataModel::contextActions()
+{
+    // Create the action once. The node owns it.
+    if (!_copyResult) {
+        _copyResult = new QAction(tr("Copy result"), this);
+        connect(_copyResult, &QAction::triggered, this, [this]() {
+            if (_numberData)
+                QGuiApplication::clipboard()->setText(_numberData->numberAsText());
+        });
+    }
+
+    _copyResult->setEnabled(_numberData != nullptr);
+
+    return {_copyResult};
 }
 
 double NumberDisplayDataModel::number() const

@@ -46,10 +46,15 @@ public:
 
     QWidget *embeddedWidget() override;
 
+    /// The scene adds these actions to the node menu.
+    QList<QAction *> contextActions() override;
+
     double number() const;
 
 private:
     std::shared_ptr<DecimalData> _numberData;
 
     QPointer<QLabel> _label;
+
+    QAction *_copyResult = nullptr;
 };
