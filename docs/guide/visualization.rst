@@ -47,7 +47,12 @@ scene:
    :alt: Two views of one scene: the whole graph and a zoomed-in part
    :align: center
 
-Both views show the same nodes. An edit in one view appears in the other at once.
+Both views show the same nodes.
+
+**Known Qt bug.** Qt caches a picture of each node for each view, but it shares one "this node
+changed" mark between the views. The first view that repaints clears the mark, and the other view
+can keep the old picture. So a selection or a new caption can show in one view only. Turning the
+cache off is not a fix: it makes every view much slower.
 
 The model holds the data. The scene is the controller: it creates the graphics items, handles
 the editing and owns the undo stack. A view only shows the scene. Some things must exist once
@@ -70,6 +75,32 @@ see `issue #606 <https://github.com/paceholder/nodeeditor/issues/606>`_.
 A second scene on the same model can have other painters, for example to compare two
 connection styles (``examples/connection_shapes/``). Use this only for simple graphs: without
 embedded widgets, and keeping in mind that each scene has its own undo history.
+
+.. _detail-level:
+
+Detail Levels and the Minimap
+-----------------------------
+
+Each view has a detail level. Use it for a small view of a large graph, such as a minimap:
+
+.. code-block:: cpp
+
+   GraphicsView minimap(&scene);
+   minimap.setDetailLevel(DetailLevel::Minimal);
+
+- ``DetailLevel::Full`` is the default. The view draws everything, as before.
+- ``DetailLevel::Minimal`` draws plain shapes: a rectangle for each node and group, a thin line
+  for each connection. No text, ports or embedded widgets.
+- The level does not depend on the zoom. Other views of the scene do not change.
+
+At ``Minimal`` the view draws the items itself. It calls ``paintMinimal()`` of the node and
+connection painters, not ``paint()``. So it never touches Qt's item cache, and the bug above does
+not affect the other views. The view keeps one picture of the graph instead. It draws the picture
+again after a change in the scene, or when its own zoom, position or size changes.
+
+The level changes only the drawing. A view at ``Minimal`` still lets the user select and move
+nodes. For a read-only minimap, override the mouse and key handlers of the view. See
+:ref:`example-minimap`.
 
 Graphics Objects
 ----------------
@@ -118,6 +149,10 @@ Replace the default node appearance by subclassing ``AbstractNodePainter``:
    // Register with scene
    scene.setNodePainter(std::make_unique<MyNodePainter>());
 
+A view at the minimal :ref:`detail level <detail-level>` calls ``paintMinimal()`` instead of
+``paint()``. The default draws a rectangle in the node colors. Override it to give the node
+another shape in a minimap.
+
 .. image:: /_static/screenshots/custom-painter.png
    :alt: Nodes with custom painting
    :width: 400px
@@ -142,6 +177,10 @@ It replaces the default painter completely. The painter has two functions:
 
 Build the path in one helper and use it in both functions. Then the drawing and the hit area
 always agree.
+
+A view at the minimal :ref:`detail level <detail-level>` calls a third function,
+``paintMinimal()``. The default draws a thin Bezier curve. A painter with its own route should
+override it, so that the minimap shows the same route.
 
 **What the painter can read** from the ``ConnectionGraphicsObject``:
 

@@ -46,6 +46,7 @@ add_executable(test_nodes
   src/TestNodeHover.cpp
   src/TestContextMenuOverWidget.cpp
   src/TestNodeMenu.cpp
+  src/TestDetailLevel.cpp
   src/TestVerticalWidgetPosition.cpp
   include/ApplicationSetup.hpp
   include/TestGraphModel.hpp

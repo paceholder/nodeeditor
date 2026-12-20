@@ -168,6 +168,9 @@ protected:
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
 
 public:
+    /// The current color of the group area.
+    QColor fillColor() const { return _currentFillColor; }
+
     /**
    * @brief _currentFillColor Holds the current color of the group background.
    */

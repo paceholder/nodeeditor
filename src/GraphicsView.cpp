@@ -1,5 +1,7 @@
 #include "GraphicsView.hpp"
 
+#include "AbstractConnectionPainter.hpp"
+#include "AbstractNodePainter.hpp"
 #include "BasicGraphicsScene.hpp"
 #include "ConnectionGraphicsObject.hpp"
 #include "Definitions.hpp"
@@ -17,6 +19,7 @@
 #include <QtWidgets/QGraphicsScene>
 
 #include <QtGui/QBrush>
+#include <QtGui/QPainter>
 #include <QtGui/QPen>
 
 #include <QtWidgets/QMenu>
@@ -31,8 +34,11 @@
 #include <cmath>
 
 using QtNodes::BasicGraphicsScene;
+using QtNodes::ConnectionGraphicsObject;
 using QtNodes::DataFlowGraphModel;
+using QtNodes::DetailLevel;
 using QtNodes::GraphicsView;
+using QtNodes::GroupGraphicsObject;
 using QtNodes::NodeDelegateModel;
 using QtNodes::NodeGraphicsObject;
 
@@ -102,7 +108,21 @@ QString const redoActionName = QStringLiteral("QtNodesRedoAction");
 
 void GraphicsView::setScene(BasicGraphicsScene *scene)
 {
+    if (QGraphicsScene *previous = QGraphicsView::scene())
+        disconnect(previous, &QGraphicsScene::changed, this, nullptr);
+
     QGraphicsView::setScene(scene);
+
+    // Draw the minimal picture again after any change in the scene.
+    _minimalPictureValid = false;
+    if (scene) {
+        connect(scene, &QGraphicsScene::changed, this, [this]() {
+            if (_detailLevel != DetailLevel::Full) {
+                _minimalPictureValid = false;
+                viewport()->update();
+            }
+        });
+    }
 
     for (QString const &name : {undoActionName, redoActionName}) {
         qDeleteAll(findChildren<QAction *>(name, Qt::FindDirectChildrenOnly));
@@ -619,6 +639,79 @@ void GraphicsView::showEvent(QShowEvent *event)
     QGraphicsView::showEvent(event);
 
     centerScene();
+}
+
+namespace {
+
+/// Draws the items for `DetailLevel::Minimal`. Calls the minimal functions of the painters.
+void drawMinimal(QPainter *painter, BasicGraphicsScene &scene, QRectF const &exposed)
+{
+    auto const items = scene.items(exposed, Qt::IntersectsItemBoundingRect, Qt::AscendingOrder);
+    for (QGraphicsItem const *item : items) {
+        if (!item->isVisible())
+            continue;
+
+        painter->save();
+        painter->setTransform(item->sceneTransform(), true);
+
+        if (auto const *node = qgraphicsitem_cast<NodeGraphicsObject const *>(item))
+            scene.nodePainter().paintMinimal(painter, *node);
+        else if (auto const *connection = qgraphicsitem_cast<ConnectionGraphicsObject const *>(item))
+            scene.connectionPainter().paintMinimal(painter, *connection);
+        else if (auto const *group = qgraphicsitem_cast<GroupGraphicsObject const *>(item))
+            painter->fillRect(group->rect(), group->fillColor());
+
+        painter->restore();
+    }
+}
+
+} // namespace
+
+void GraphicsView::setDetailLevel(DetailLevel level)
+{
+    _detailLevel = level;
+    _minimalPictureValid = false;
+    viewport()->update();
+}
+
+void GraphicsView::paintEvent(QPaintEvent *event)
+{
+    if (_detailLevel == DetailLevel::Full || !nodeScene()) {
+        QGraphicsView::paintEvent(event);
+        return;
+    }
+
+    // The view draws the items itself. Qt's item painting would use the cached pictures of the
+    // nodes, and a change would then reach only one of the views.
+    QRect const area = viewport()->rect();
+    qreal const ratio = viewport()->devicePixelRatioF();
+    QTransform const transform = viewportTransform();
+
+    if (!_minimalPictureValid || _minimalPictureTransform != transform
+        || _minimalPicture.size() != area.size() * ratio) {
+        _minimalPicture = QPixmap(area.size() * ratio);
+        _minimalPicture.setDevicePixelRatio(ratio);
+        _minimalPicture.fill(Qt::transparent);
+
+        QPainter picturePainter(&_minimalPicture);
+        picturePainter.setRenderHint(QPainter::Antialiasing);
+        picturePainter.setTransform(transform);
+
+        QRectF const visible = mapToScene(area).boundingRect();
+        drawBackground(&picturePainter, visible);
+        drawMinimal(&picturePainter, *nodeScene(), visible);
+
+        _minimalPictureTransform = transform;
+        _minimalPictureValid = true;
+    }
+
+    QPainter painter(viewport());
+    painter.setClipRect(event->rect());
+    painter.drawPixmap(0, 0, _minimalPicture);
+
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setTransform(transform);
+    drawForeground(&painter, mapToScene(event->rect()).boundingRect());
 }
 
 BasicGraphicsScene *GraphicsView::nodeScene()
