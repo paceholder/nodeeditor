@@ -156,6 +156,9 @@ Implement ``nodeData()`` and ``setNodeData()`` to provide node information:
    * - ``LabelEditable``
      - ``bool``
      - Whether F2 opens the label editor
+   * - ``Actions``
+     - ``QList<QAction *>``
+     - Extra actions for the node menu. The model keeps the ownership
 
 **Example implementation:**
 

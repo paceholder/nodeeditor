@@ -263,8 +263,10 @@ void GraphicsView::contextMenuEvent(QContextMenuEvent *event)
 
     for (QGraphicsItem *item : clickedItems) {
         if (auto *nodeItem = qgraphicsitem_cast<NodeGraphicsObject *>(item)) {
-            Q_UNUSED(nodeItem);
-            menu = nodeScene()->createStdMenu(scenePos);
+            // The scene may return no menu. Then nothing is shown.
+            menu = nodeScene()->createNodeMenu(nodeItem->nodeId(), scenePos);
+            if (!menu)
+                return;
             break;
         }
 

@@ -38,6 +38,7 @@ Q_NAMESPACE_EXPORT(NODE_EDITOR_PUBLIC)
         ProgressValue = 14,    ///< 'QString' for the progress value
         Label = 15,            ///< `QString` label, drawn above the caption.
         LabelEditable = 16,    ///< `bool` to indicate label editing support (F2).
+        Actions = 17,          ///< `QList<QAction *>`, extra actions for the node menu.
     };
 
 Q_ENUM_NS(NodeRole)

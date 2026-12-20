@@ -147,6 +147,8 @@ NodeDelegateModel Methods
      - Hide a port. It keeps its place, is not drawn and takes no connection (default: true)
    * - ``resizable()``
      - Allow node resizing (default: false)
+   * - ``contextActions()``
+     - Actions for the node menu (default: none). See `Node Actions`_
    * - ``save()`` / ``load()``
      - Custom serialization
 
@@ -180,7 +182,7 @@ returns ``false``.
    * - ``InPortCount``, ``OutPortCount``, ``Widget``
      - The delegate
      - Ignored, returns ``false``
-   * - ``LabelEditable``, ``ProgressValue``
+   * - ``LabelEditable``, ``ProgressValue``, ``Actions``
      - The delegate
      - Ignored, returns ``false``
 
@@ -409,6 +411,32 @@ Follow these rules:
   ``QObject`` and becomes null when the object is destroyed, whoever destroys it. If the proxy
   has already deleted the widget, the destructor ``delete`` does nothing. With a raw pointer
   it would delete the widget twice and crash.
+
+Node Actions
+------------
+
+A node type can add its own actions to the node menu. Return them from ``contextActions()``:
+
+.. code-block:: cpp
+
+   QList<QAction *> ImageNode::contextActions()
+   {
+       if (!_reload) {
+           _reload = new QAction("Reload image", this);  // The node owns the action
+           connect(_reload, &QAction::triggered, this, &ImageNode::reload);
+       }
+       _reload->setEnabled(!_path.isEmpty());
+       return {_reload};
+   }
+
+Create each action once and return the same one on every call. The library calls this function
+each time the menu opens, so you can update the state of the action here.
+
+The actions belong to the clicked node. The default actions, such as Copy and Cut, work on all
+selected nodes.
+
+The actions appear below the default ones. The scene can also build another menu from them. See
+:ref:`context-menus`.
 
 Validation State
 ----------------

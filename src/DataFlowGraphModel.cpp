@@ -3,6 +3,7 @@
 #include "ConnectionIdHash.hpp"
 #include "Definitions.hpp"
 
+#include <QAction>
 #include <QDebug>
 #include <QJsonArray>
 
@@ -361,6 +362,10 @@ QVariant DataFlowGraphModel::nodeData(NodeId nodeId, NodeRole role) const
     case NodeRole::ProgressValue:
         result = model->progressValue();
         break;
+
+    case NodeRole::Actions:
+        result = QVariant::fromValue(model->contextActions());
+        break;
     }
 
     return result;
@@ -457,6 +462,9 @@ bool DataFlowGraphModel::setNodeData(NodeId nodeId, NodeRole role, QVariant valu
         break;
 
     case NodeRole::ProgressValue:
+        break;
+
+    case NodeRole::Actions:
         break;
     }
 
