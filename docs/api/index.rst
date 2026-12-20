@@ -98,7 +98,8 @@ Quick Reference
      - Values
    * - ``NodeRole``
      - Type, Position, Size, Caption, CaptionVisible, Style, InternalData,
-       InPortCount, OutPortCount, Widget, ValidationState, ProcessingStatus
+       InPortCount, OutPortCount, Widget, ValidationState, LabelVisible,
+       ProcessingStatus, ProgressValue, Label, LabelEditable, Actions
    * - ``PortRole``
      - Data, DataType, ConnectionPolicyRole, CaptionVisible, Caption, Visible
    * - ``NodeFlag``

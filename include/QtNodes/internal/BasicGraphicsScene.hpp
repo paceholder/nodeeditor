@@ -248,6 +248,17 @@ public:
     virtual QMenu *createSceneMenu(QPointF const scenePos);
 
     /**
+     * @brief Creates the context menu of a node.
+     *
+     * Override it to add actions to the default menu or to return another menu.
+     * Return `nullptr` to show no menu. The default implementation returns
+     * `createStdMenu()` and adds the actions from `NodeRole::Actions`.
+     *
+     * The view does not delete the menu. Set `Qt::WA_DeleteOnClose` on a new menu.
+     */
+    virtual QMenu *createNodeMenu(NodeId const nodeId, QPointF const scenePos);
+
+    /**
      * @brief Freezes and unfreezes the model and connections of the selected nodes.
      * @param isFreeze reference for freezing or unfreezing the model and connections of the selected nodes.
      */
@@ -275,7 +286,8 @@ Q_SIGNALS:
     void connectionHovered(ConnectionId const connectionId, QPoint const screenPos);
     void connectionHoverLeft(ConnectionId const connectionId);
 
-    /// Signal allows showing custom context menu upon clicking a node.
+    /// A right click on a node. Emitted before the view shows the menu of
+    /// `createNodeMenu()`. Override that function to customize the menu.
     void nodeContextMenu(NodeId const nodeId, QPointF const pos);
     /// Signals to call Graphics View's zoomFit methods
     void zoomFitAllClicked();

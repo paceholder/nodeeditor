@@ -14,6 +14,7 @@
 
 #include <QUndoStack>
 
+#include <QAction>
 #include <QHeaderView>
 #include <QLineEdit>
 #include <QTreeWidget>
@@ -873,6 +874,20 @@ BasicGraphicsScene::restoreGroup(QJsonObject const &groupJson,
 std::unordered_map<GroupId, std::shared_ptr<NodeGroup>> const &BasicGraphicsScene::groups() const
 {
     return _groups;
+}
+
+QMenu *BasicGraphicsScene::createNodeMenu(NodeId const nodeId, QPointF const scenePos)
+{
+    QMenu *menu = createStdMenu(scenePos);
+
+    // The node keeps the ownership of its actions.
+    auto const actions = _graphModel.nodeData<QList<QAction *>>(nodeId, NodeRole::Actions);
+    if (!actions.isEmpty()) {
+        menu->addSeparator();
+        menu->addActions(actions);
+    }
+
+    return menu;
 }
 
 QMenu *BasicGraphicsScene::createStdMenu(QPointF const scenePos)

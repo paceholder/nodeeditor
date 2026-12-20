@@ -5,8 +5,11 @@
 #include "NodeData.hpp"
 #include "NodeStyle.hpp"
 #include "Serializable.hpp"
+#include <QtCore/QList>
 #include <QtGui/QColor>
 #include <QtWidgets/QWidget>
+
+class QAction;
 
 namespace QtNodes {
 
@@ -151,6 +154,14 @@ public:
      * we'll gonna have a dangling pointer.
      */
     virtual QWidget *embeddedWidget() = 0;
+
+    /**
+     * Returns the actions of this node. The scene adds them to the node menu.
+     *
+     * The node owns the actions. Create each action once, with the node as its
+     * parent, and return the same action on every call.
+     */
+    virtual QList<QAction *> contextActions() { return {}; }
 
     virtual bool resizable() const { return false; }
 

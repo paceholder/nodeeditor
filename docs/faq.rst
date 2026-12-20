@@ -213,13 +213,19 @@ curves, create a custom ``AbstractConnectionPainter``.
 
 **Can I add custom context menus?**
 
-Override ``createSceneMenu()`` in your scene subclass:
+Yes. See :ref:`context-menus`.
+
+- To add actions to the menu of a node type, return them from
+  ``NodeDelegateModel::contextActions()``.
+- To change the whole menu of a node, override ``createNodeMenu()`` in your scene subclass.
+- To change the menu of the empty canvas, override ``createSceneMenu()``:
 
 .. code-block:: cpp
 
    QMenu* MyScene::createSceneMenu(QPointF scenePos) override
    {
        auto* menu = new QMenu();
+       menu->setAttribute(Qt::WA_DeleteOnClose);
        menu->addAction("Custom Action", [=]() { ... });
        return menu;
    }

@@ -353,11 +353,13 @@ Connect to user interactions:
        // Open an editor for the connection
    });
 
-   // Context menus
+   // A right click on a node. To change the menu, see "Context Menus" below.
    connect(&scene, &BasicGraphicsScene::nodeContextMenu,
            [](NodeId id, QPointF scenePos) {
-       // Show custom context menu for this node
+       // React to the click
    });
+
+.. _context-menus:
 
 Context Menus
 -------------
@@ -366,7 +368,47 @@ A right click on an embedded widget goes to the widget. The node menu is not sho
 a widget without its own menu shows no menu. Right click the node body outside the widget to get
 the node menu. If a widget fills the whole node body, use the caption or the border.
 
-Override ``createSceneMenu()`` for custom right-click menus. The scene does not expose its
+If a node type needs its own actions, return them from ``NodeDelegateModel::contextActions()``.
+The scene adds them to the node menu. No scene subclass is needed. See :doc:`data-flow`.
+
+In a custom graph model, return them for ``NodeRole::Actions``. Include ``<QAction>`` in that file,
+because Qt 5 needs the complete type:
+
+.. code-block:: cpp
+
+   case NodeRole::Actions:
+       return QVariant::fromValue(QList<QAction *>{_renameActions.at(nodeId)});
+
+Override ``createNodeMenu()`` to change the whole menu of a node. Call the base class to keep the
+default actions and the actions of the node:
+
+.. code-block:: cpp
+
+   QMenu *MyScene::createNodeMenu(NodeId const nodeId, QPointF const scenePos)
+   {
+       QMenu *menu = DataFlowGraphicsScene::createNodeMenu(nodeId, scenePos);
+
+       menu->addSeparator();
+       menu->addAction("Show details", [this, nodeId]() { showDetails(nodeId); });
+
+       return menu;
+   }
+
+You can also build a new menu. The actions of the node are available for any node type:
+
+.. code-block:: cpp
+
+   auto *menu = new QMenu();
+   menu->setAttribute(Qt::WA_DeleteOnClose);
+   menu->addActions(_model.nodeData<QList<QAction *>>(nodeId, NodeRole::Actions));
+
+Set ``Qt::WA_DeleteOnClose`` on a new menu, because the view does not delete it.
+
+Return ``nullptr`` to show no menu. The signal ``nodeContextMenu`` is emitted before the menu
+opens. If you show your own menu from that signal, return ``nullptr`` here. Otherwise the user
+gets both menus.
+
+Override ``createSceneMenu()`` for the menu of the empty canvas. The scene does not expose its
 model as ``DataFlowGraphModel``, so keep your own reference to reach the registry:
 
 .. code-block:: cpp
@@ -382,6 +424,7 @@ model as ``DataFlowGraphModel``, so keep your own reference to reach the registr
        QMenu *createSceneMenu(QPointF const scenePos) override
        {
            auto *menu = new QMenu();
+           menu->setAttribute(Qt::WA_DeleteOnClose);
 
            auto registry = _model.dataModelRegistry();
            auto const &categoryOf = registry->registeredModelsCategoryAssociation();
