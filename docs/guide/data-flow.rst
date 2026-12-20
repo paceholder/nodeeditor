@@ -415,6 +415,8 @@ Follow these rules:
   has already deleted the widget, the destructor ``delete`` does nothing. With a raw pointer
   it would delete the widget twice and crash.
 
+.. _node-actions:
+
 Node Actions
 ------------
 
@@ -422,15 +424,24 @@ A node type can add its own actions to the node menu. Return them from ``context
 
 .. code-block:: cpp
 
-   QList<QAction *> ImageNode::contextActions()
+   QList<QAction *> ResultNode::contextActions()
    {
-       if (!_reload) {
-           _reload = new QAction("Reload image", this);  // The node owns the action
-           connect(_reload, &QAction::triggered, this, &ImageNode::reload);
+       if (!_copyResult) {
+           _copyResult = new QAction("Copy result", this);  // The node owns the action
+           connect(_copyResult, &QAction::triggered, this, [this]() {
+               if (_number)
+                   QGuiApplication::clipboard()->setText(_number->numberAsText());
+           });
        }
-       _reload->setEnabled(!_path.isEmpty());
-       return {_reload};
+       _copyResult->setEnabled(_number != nullptr);
+       return {_copyResult};
    }
+
+.. image:: /_static/screenshots/node-actions.png
+   :alt: Node menu with the action "Copy result" below Copy and Cut
+   :width: 500px
+
+The picture shows the result node of ``examples/calculator/``.
 
 Create each action once and return the same one on every call. The library calls this function
 each time the menu opens, so you can update the state of the action here.
