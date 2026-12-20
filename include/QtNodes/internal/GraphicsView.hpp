@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QtGui/QPixmap>
+#include <QtGui/QTransform>
 #include <QtWidgets/QGraphicsView>
 
 #include "Definitions.hpp"
@@ -48,6 +50,12 @@ public:
 
     double getScale() const;
 
+    /// Sets how much of the graph this view draws. Use `DetailLevel::Minimal` for a small view
+    /// of a large graph, such as a minimap. The other views of the scene do not change.
+    void setDetailLevel(DetailLevel level);
+
+    DetailLevel detailLevel() const { return _detailLevel; }
+
     BasicGraphicsScene *getNodeScene() { return nodeScene(); }
 
 public Q_SLOTS:
@@ -92,6 +100,8 @@ protected:
 
     void showEvent(QShowEvent *event) override;
 
+    void paintEvent(QPaintEvent *event) override;
+
 protected:
     BasicGraphicsScene *nodeScene();
 
@@ -109,6 +119,13 @@ private:
 
     QPointF _clickPos;
     ScaleRange _scaleRange;
+    DetailLevel _detailLevel = DetailLevel::Full;
+
+    /// The graph at `DetailLevel::Minimal`. Qt caches only items, and this level does not paint
+    /// the items. The frame of a minimap and other foreground are drawn over it.
+    QPixmap _minimalPicture;
+    QTransform _minimalPictureTransform;
+    bool _minimalPictureValid = false;
 
     QLineEdit *_labelEdit = nullptr;
     NodeId _editingNodeId = InvalidNodeId;

@@ -22,5 +22,9 @@ public:
     virtual void paint(QPainter *painter, ConnectionGraphicsObject const &cgo) const = 0;
 
     virtual QPainterPath getPainterStroke(ConnectionGraphicsObject const &cgo) const = 0;
+
+    /// Paints the connection in a view at `DetailLevel::Minimal`, such as a minimap. The default
+    /// is a thin curve.
+    virtual void paintMinimal(QPainter *painter, ConnectionGraphicsObject const &cgo) const;
 };
 } // namespace QtNodes
