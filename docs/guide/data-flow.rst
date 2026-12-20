@@ -404,6 +404,9 @@ Follow these rules:
 
 - Create the widget lazily in ``embeddedWidget()``, as above. The temporary model never calls
   it, so it never makes a widget.
+- Return the same widget on every call. The library calls ``embeddedWidget()`` many times per
+  node. ``return new QComboBox();`` leaks widgets, and the node size is computed from a widget
+  that is not the one shown.
 - Delete the widget in the model destructor. This frees a widget that was never shown.
 - Keep the widget in a ``QPointer``. A ``QPointer`` does not delete anything. It follows the
   ``QObject`` and becomes null when the object is destroyed, whoever destroys it. If the proxy

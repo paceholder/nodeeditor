@@ -89,6 +89,20 @@ Ensure your ``embeddedWidget()`` returns a valid widget:
        return _widget;
    }
 
+Return the same widget on every call. The library calls this function many times per node.
+
+**A popup or dialog opens in the wrong place**
+
+``NodeRole::Position`` is in scene coordinates. A separate window needs screen coordinates.
+Convert the position through the view:
+
+.. code-block:: cpp
+
+   QPointF scenePos = model.nodeData(nodeId, NodeRole::Position).toPointF();
+   popup->move(view->viewport()->mapToGlobal(view->mapFromScene(scenePos)));
+
+The embedded widget of a node needs no conversion. The library positions it.
+
 **Data doesn't propagate to connected nodes**
 
 Make sure you emit ``dataUpdated`` when output changes:

@@ -136,7 +136,12 @@ public:
     virtual std::shared_ptr<NodeData> outData(PortIndex const port) = 0;
 
     /**
-     * It is recommented to preform lazy initialization for the embedded widget
+     * Returns the widget shown in the node, or `nullptr`.
+     *
+     * The library calls this function many times per node. Return the same widget
+     * on every call. Do not create a new one each time.
+     *
+     * It is recommended to perform lazy initialization for the embedded widget
      * and create it inside this function, not in the constructor of the current
      * model.
      *

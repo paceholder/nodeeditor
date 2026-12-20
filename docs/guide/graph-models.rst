@@ -115,7 +115,7 @@ Implement ``nodeData()`` and ``setNodeData()`` to provide node information:
      - Node type identifier (e.g., "AddNode", "ImageFilter")
    * - ``Position``
      - ``QPointF``
-     - Position on the canvas
+     - Position in scene coordinates
    * - ``Size``
      - ``QSize``
      - Layout size of the node. The geometry computes it, and the model only stores it and
