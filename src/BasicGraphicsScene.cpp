@@ -133,12 +133,7 @@ BasicGraphicsScene::BasicGraphicsScene(AbstractGraphModel &graphModel, QObject *
 
 BasicGraphicsScene::~BasicGraphicsScene()
 {
-    // A group that is still referenced elsewhere must not delete its item after the scene
-    // is gone. Delete the items now, while the scene is alive.
-    for (auto &entry : _groups) {
-        if (entry.second)
-            entry.second->setGraphicsObject(nullptr);
-    }
+    clearGroups(false);
 }
 
 AbstractGraphModel const &BasicGraphicsScene::graphModel() const
@@ -191,27 +186,33 @@ QUndoStack &BasicGraphicsScene::undoStack()
     return *_undoStack;
 }
 
+void BasicGraphicsScene::clearGroups(bool unlockNodes)
+{
+    // A caller can keep a shared_ptr to the group after it leaves the scene.
+    for (auto const &entry : _groups) {
+        auto &group = *entry.second;
+        for (auto *node : group.childNodes()) {
+            if (!node)
+                continue;
+
+            node->unsetNodeGroup();
+            // Unlocking reads node flags. After a reset the model can already be empty.
+            if (unlockNodes)
+                node->lock(false);
+        }
+        group.childNodes().clear();
+        group.setGraphicsObject(nullptr);
+    }
+    _groups.clear();
+}
+
 void BasicGraphicsScene::setGroupingEnabled(bool enabled)
 {
     if (_groupingEnabled == enabled)
         return;
 
     if (!enabled) {
-        for (auto &groupEntry : _groups) {
-            auto &group = groupEntry.second;
-            if (!group)
-                continue;
-
-            for (auto *node : group->childNodes()) {
-                if (!node)
-                    continue;
-
-                node->unsetNodeGroup();
-                node->lock(false);
-            }
-        }
-
-        _groups.clear();
+        clearGroups(true);
         _nextGroupId = 0;
     }
 
@@ -440,7 +441,7 @@ void BasicGraphicsScene::onNodeClicked(NodeId const nodeId)
 void BasicGraphicsScene::onModelReset()
 {
     // The groups own graphics items that clear() would delete a second time.
-    _groups.clear();
+    clearGroups(false);
 
     _connectionGraphicsObjects.clear();
     _nodeGraphicsObjects.clear();
@@ -604,6 +605,7 @@ void BasicGraphicsScene::removeNodeFromGroup(NodeId nodeId)
     if (group) {
         group->removeNode(nodeIt->second.get());
         if (group->empty()) {
+            group->setGraphicsObject(nullptr);
             _groups.erase(group->id());
         }
     }

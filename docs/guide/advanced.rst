@@ -318,11 +318,8 @@ A group is a box around some nodes. It moves its nodes together and gives them a
    :alt: A group named Operators around the Addition and Multiplication nodes
    :align: center
 
-Groups are off by default. Turn them on for the scene:
-
-.. code-block:: cpp
-
-   scene.setGroupingEnabled(true);
+Grouping is enabled by default. ``scene.setGroupingEnabled(false)`` removes all groups
+and leaves their nodes in the scene.
 
 Create a group from the selected nodes with ``Ctrl+G`` or with "Create group from selection"
 in the context menu. In code:
@@ -345,8 +342,13 @@ What a user can do with a group:
   file. ``BasicGraphicsScene::loadGroupFile()`` adds it to the scene again. The ``calculator``
   example has a menu entry for it.
 
-A group disappears when its last node is deleted. There is no gesture to take a single node out
+A group disappears when its last node leaves. There is no gesture to take a single node out
 of a group in 3.x.
+
+``createGroup()`` returns a weak pointer. If you keep a shared pointer after the scene
+removes the group, the group keeps its name and id. It has no nodes or graphics item.
+``empty()`` returns true and ``groupGraphicsObject()`` throws ``std::logic_error``.
+This also applies after a model reset or destruction of the scene.
 
 **Groups belong to the scene, not to the model.** ``DataFlowGraphicsScene::save()`` writes them
 in the ``"groups"`` array of the scene file. ``DataFlowGraphModel::save()`` does not. The model

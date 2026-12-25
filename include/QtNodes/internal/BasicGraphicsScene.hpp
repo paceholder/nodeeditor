@@ -309,6 +309,8 @@ private:
      */
     void traverseGraphAndPopulateGraphicsObjects();
 
+    void clearGroups(bool unlockNodes);
+
     /// Redraws adjacent nodes for given `connectionId`
     void updateAttachedNodes(ConnectionId const connectionId, PortType const portType);
 

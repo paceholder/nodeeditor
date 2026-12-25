@@ -4,6 +4,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 
+#include <stdexcept>
 #include <utility>
 
 using QtNodes::DataFlowGraphModel;
@@ -49,9 +50,9 @@ QByteArray NodeGroup::saveToFile() const
     groupJson["nodes"] = nodesJson;
 
     QJsonArray connectionsJson;
-    auto groupConnections = _groupGraphicsObject->connections();
-    for (auto const &connection : groupConnections) {
-        connectionsJson.append(toJson(*connection));
+    if (_groupGraphicsObject) {
+        for (auto const &connection : _groupGraphicsObject->connections())
+            connectionsJson.append(toJson(*connection));
     }
     groupJson["connections"] = connectionsJson;
 
@@ -67,11 +68,15 @@ QtNodes::GroupId NodeGroup::id() const
 
 GroupGraphicsObject &NodeGroup::groupGraphicsObject()
 {
+    if (!_groupGraphicsObject)
+        throw std::logic_error("The group has no graphics item");
     return *_groupGraphicsObject;
 }
 
 GroupGraphicsObject const &NodeGroup::groupGraphicsObject() const
 {
+    if (!_groupGraphicsObject)
+        throw std::logic_error("The group has no graphics item");
     return *_groupGraphicsObject;
 }
 
