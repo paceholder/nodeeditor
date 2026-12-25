@@ -2,6 +2,8 @@
 #include "TestGraphModel.hpp"
 
 #include <QtNodes/BasicGraphicsScene>
+#include <QtNodes/ConnectionIdUtils>
+#include <QtNodes/internal/ConnectionGraphicsObject.hpp>
 
 #include <catch2/catch_all.hpp>
 
@@ -13,6 +15,7 @@ using QtNodes::BasicGraphicsScene;
 using QtNodes::ConnectionId;
 using QtNodes::NodeId;
 using QtNodes::NodeRole;
+using QtNodes::PortType;
 
 TEST_CASE("BasicGraphicsScene functionality", "[graphics]")
 {
@@ -151,4 +154,54 @@ TEST_CASE("A cleared scene no longer listens to the lock state of the model",
     // The deleted node graphics object must not stay connected to the model.
     CHECK_FALSE(model.hasFlagsListener());
     Q_EMIT model.nodeFlagsUpdated(id);
+}
+
+TEST_CASE("Deleting the attached node cancels a draft connection", "[graphics][draft]")
+{
+    auto app = applicationSetup();
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    NodeId const id = model.addNode();
+    auto const port = GENERATE(PortType::In, PortType::Out);
+    auto const &draft = scene.makeDraftConnection(QtNodes::makeIncompleteConnectionId(id, port, 0));
+    REQUIRE(scene.mouseGrabberItem() == draft.get());
+
+    REQUIRE(model.deleteNode(id));
+
+    CHECK_FALSE(draft);
+    CHECK(scene.mouseGrabberItem() == nullptr);
+}
+
+TEST_CASE("Deleting a hover target leaves the draft connection active", "[graphics][draft]")
+{
+    auto app = applicationSetup();
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    NodeId const source = model.addNode();
+    NodeId const target = model.addNode();
+    auto const &draft = scene.makeDraftConnection(
+        QtNodes::makeIncompleteConnectionId(source, PortType::Out, 0));
+    draft->connectionState().setLastHoveredNode(target);
+
+    REQUIRE(model.deleteNode(target));
+
+    REQUIRE(draft);
+    CHECK(scene.mouseGrabberItem() == draft.get());
+    CHECK(draft->connectionState().lastHoveredNode() == QtNodes::InvalidNodeId);
+}
+
+TEST_CASE("A model reset cancels a draft connection", "[graphics][draft]")
+{
+    auto app = applicationSetup();
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    NodeId const id = model.addNode();
+    auto const &draft = scene.makeDraftConnection(
+        QtNodes::makeIncompleteConnectionId(id, PortType::Out, 0));
+
+    Q_EMIT model.modelReset();
+
+    CHECK_FALSE(draft);
+    CHECK(scene.mouseGrabberItem() == nullptr);
+    CHECK(scene.nodeGraphicsObject(id) != nullptr);
 }
