@@ -178,6 +178,13 @@ void BasicGraphicsScene::setNodePainter(std::unique_ptr<AbstractNodePainter> new
 
 void BasicGraphicsScene::setConnectionPainter(std::unique_ptr<AbstractConnectionPainter> newPainter)
 {
+    // Let Qt query the old bounds before the new painter changes the stroke.
+    for (auto const &entry : _connectionGraphicsObjects)
+        entry.second->setGeometryChanged();
+
+    if (_draftConnection)
+        _draftConnection->setGeometryChanged();
+
     _connectionPainter = std::move(newPainter);
 }
 

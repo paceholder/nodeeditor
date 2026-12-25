@@ -39,6 +39,9 @@ public:
 
     QRectF boundingRect() const override;
 
+    /// Call before a change that affects the bounds.
+    void setGeometryChanged();
+
     QPainterPath shape() const override;
 
     QPointF const &endPoint(PortType portType) const;

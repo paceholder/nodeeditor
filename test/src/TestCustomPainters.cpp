@@ -4,6 +4,7 @@
 
 #include <catch2/catch_all.hpp>
 
+#include <QtNodes/ConnectionIdUtils>
 #include <QtNodes/internal/AbstractConnectionPainter.hpp>
 #include <QtNodes/internal/AbstractNodePainter.hpp>
 #include <QtNodes/internal/BasicGraphicsScene.hpp>
@@ -285,4 +286,71 @@ TEST_CASE("The bounds of a connection contain its hit area and lines for any sty
     QRectF const bounds = cgo->boundingRect();
     CHECK(bounds.contains(cgo->shape().boundingRect()));
     CHECK(bounds.contains(QRectF(out, in).adjusted(-reach, -reach, reach, reach)));
+}
+
+TEST_CASE("Replacing the connection painter repaints visible connections", "[painters]")
+{
+    auto app = applicationSetup();
+
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    auto installPainter = [&scene] {
+        auto painter = std::make_unique<TestConnectionPainter>();
+        auto *ptr = painter.get();
+        scene.setConnectionPainter(std::move(painter));
+        return ptr;
+    };
+
+    auto *first = installPainter();
+    NodeId const source = model.addNode("Source");
+    NodeId const target = model.addNode("Target");
+    model.setNodeData(target, NodeRole::Position, QPointF(300, 0));
+    model.addConnection(ConnectionId{source, 0, target, 0});
+
+    GraphicsView view(&scene);
+    view.resize(800, 600);
+    view.show();
+    REQUIRE(QTest::qWaitForWindowExposed(&view));
+    REQUIRE(QTest::qWaitFor([&] { return first->paintCallCount > 0; }));
+    QCoreApplication::processEvents();
+
+    auto *replacement = installPainter();
+    CHECK(QTest::qWaitFor([&] { return replacement->paintCallCount > 0; }, 1000));
+}
+
+TEST_CASE("Replacing the connection painter updates the scene bounds", "[painters]")
+{
+    auto app = applicationSetup();
+
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    NodeId const source = model.addNode("Source");
+    ConnectionGraphicsObject *connection = nullptr;
+
+    SECTION("Established connection")
+    {
+        NodeId const target = model.addNode("Target");
+        model.setNodeData(target, NodeRole::Position, QPointF(300, 0));
+        ConnectionId const id{source, 0, target, 0};
+        model.addConnection(id);
+        connection = scene.connectionGraphicsObject(id);
+    }
+
+    SECTION("Draft connection")
+    {
+        auto const id = QtNodes::makeIncompleteConnectionId(source, QtNodes::PortType::Out, 0);
+        connection = scene.makeDraftConnection(id).get();
+        connection->setEndPoint(QtNodes::PortType::In, QPointF(300, 0));
+    }
+
+    REQUIRE(connection != nullptr);
+    QCoreApplication::processEvents();
+    auto const route = DetourConnectionPainter::route(*connection);
+    QPointF const detour = connection->mapToScene(route.pointAtPercent(0.5));
+    REQUIRE_FALSE(scene.sceneRect().contains(detour));
+
+    scene.setConnectionPainter(std::make_unique<DetourConnectionPainter>());
+    QCoreApplication::processEvents();
+    CHECK(scene.sceneRect().contains(detour));
+    CHECK(scene.items(detour).contains(connection));
 }

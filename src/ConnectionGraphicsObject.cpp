@@ -153,6 +153,11 @@ QRectF ConnectionGraphicsObject::boundingRect() const
     return commonRect.adjusted(-margin, -margin, margin, margin);
 }
 
+void ConnectionGraphicsObject::setGeometryChanged()
+{
+    prepareGeometryChange();
+}
+
 QPainterPath ConnectionGraphicsObject::shape() const
 {
 #ifdef DEBUG_DRAWING
