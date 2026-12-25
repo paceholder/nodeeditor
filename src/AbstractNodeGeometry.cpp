@@ -5,8 +5,6 @@
 
 #include <QMargins>
 
-#include <cmath>
-
 namespace QtNodes {
 
 AbstractNodeGeometry::AbstractNodeGeometry(AbstractGraphModel &graphModel)
@@ -35,15 +33,12 @@ PortIndex AbstractNodeGeometry::checkPortHit(NodeId const nodeId,
                                              PortType const portType,
                                              QPointF const nodePoint) const
 {
-    auto const &nodeStyle = StyleCollection::nodeStyle();
+    double const tolerance = 2.0 * StyleCollection::nodeStyle().ConnectionPointDiameter;
+    if (portType == PortType::None || tolerance <= 0.0)
+        return InvalidPortIndex;
 
     PortIndex result = InvalidPortIndex;
-
-    if (portType == PortType::None)
-        return result;
-
-    double const tolerance = 2.0 * nodeStyle.ConnectionPointDiameter;
-
+    double bestDistanceSquared = tolerance * tolerance;
     size_t const n = _graphModel.nodeData<unsigned int>(nodeId,
                                                         (portType == PortType::Out)
                                                             ? NodeRole::OutPortCount
@@ -53,14 +48,13 @@ PortIndex AbstractNodeGeometry::checkPortHit(NodeId const nodeId,
         if (!_graphModel.portVisible(nodeId, portType, portIndex))
             continue;
 
-        auto pp = portPosition(nodeId, portType, portIndex);
-
-        QPointF p = pp - nodePoint;
-        auto distance = std::sqrt(QPointF::dotProduct(p, p));
-
-        if (distance < tolerance) {
+        QPointF const delta = portPosition(nodeId, portType, portIndex) - nodePoint;
+        double const distanceSquared = QPointF::dotProduct(delta, delta);
+        if (distanceSquared < bestDistanceSquared) {
             result = portIndex;
-            break;
+            bestDistanceSquared = distanceSquared;
+            if (distanceSquared == 0.0)
+                break;
         }
     }
 

@@ -70,6 +70,8 @@ public:
     /// Position for an embedded widget. Return any value if you don't embed.
     virtual QPointF widgetPosition(NodeId const nodeId) const = 0;
 
+    /// Returns the nearest visible port inside the hit radius, or InvalidPortIndex.
+    /// At equal distances the lower port index wins.
     virtual PortIndex checkPortHit(NodeId const nodeId,
                                    PortType const portType,
                                    QPointF const nodePoint) const;
