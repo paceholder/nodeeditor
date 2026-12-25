@@ -7,6 +7,7 @@
 #include "ConnectionIdUtils.hpp"
 #include "ConnectionState.hpp"
 #include "ConnectionStyle.hpp"
+#include "DefaultConnectionPainter.hpp"
 #include "NodeConnectionInteraction.hpp"
 #include "NodeGraphicsObject.hpp"
 #include "StyleCollection.hpp"
@@ -22,6 +23,7 @@
 #include <QtCore/QDebug>
 
 #include <stdexcept>
+#include <typeinfo>
 
 namespace QtNodes {
 
@@ -123,12 +125,19 @@ QRectF ConnectionGraphicsObject::boundingRect() const
 
     QRectF commonRect = basicRect.united(c1c2Rect);
 
-    // A custom painter may draw outside the default curve: another route, an arrow. The bounds
-    // must contain all of it, so they also contain the painter's stroke.
-    QPainterPath const stroke = nodeScene()->connectionPainter().getPainterStroke(*this);
-    commonRect = commonRect.united(stroke.boundingRect());
-
     auto const &connectionStyle = StyleCollection::connectionStyle();
+    auto const &painter = nodeScene()->connectionPainter();
+    // Only the built-in painter is known to follow this cubic. A subclass can change the route.
+    if (typeid(painter) == typeid(DefaultConnectionPainter)) {
+        // The curve and its sampled hit path stay inside the control point rectangle.
+        double const pad = DefaultConnectionPainter::boundsPadding(connectionStyle);
+        commonRect.adjust(-pad, -pad, pad, pad);
+    } else if (auto const *bounds = dynamic_cast<ConnectionPainterBounds const *>(&painter)) {
+        commonRect = commonRect.united(bounds->getPainterBounds(*this));
+    } else {
+        commonRect = commonRect.united(painter.getPainterStroke(*this).boundingRect());
+    }
+
     float const diam = connectionStyle.pointDiameter();
     QPointF const cornerOffset(diam, diam);
 

@@ -10,12 +10,17 @@ namespace QtNodes {
 
 class ConnectionGeometry;
 class ConnectionGraphicsObject;
+class ConnectionStyle;
 
-class DefaultConnectionPainter : public AbstractConnectionPainter
+class NODE_EDITOR_PUBLIC DefaultConnectionPainter : public AbstractConnectionPainter
 {
 public:
     void paint(QPainter *painter, ConnectionGraphicsObject const &cgo) const override;
     QPainterPath getPainterStroke(ConnectionGraphicsObject const &cgo) const override;
+
+    /// Margin around the default curve's control points for drawing and picking.
+    static double boundsPadding(ConnectionStyle const &style);
+
 private:
     QPainterPath cubicPath(ConnectionGraphicsObject const &connection) const;
     void drawSketchLine(QPainter *painter, ConnectionGraphicsObject const &cgo) const;

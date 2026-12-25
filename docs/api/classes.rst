@@ -71,6 +71,9 @@ Connection Classes
 .. doxygenclass:: QtNodes::AbstractConnectionPainter
    :members:
 
+.. doxygenclass:: QtNodes::ConnectionPainterBounds
+   :members:
+
 .. doxygenclass:: QtNodes::DefaultConnectionPainter
    :members:
 
