@@ -57,11 +57,13 @@ public:
 
     /**
    * @brief Returns a reference to this group's graphical object.
+   * @throws std::logic_error if the group has no graphics item.
    */
     GroupGraphicsObject &groupGraphicsObject();
 
     /**
    * @brief Returns a const reference to this group's graphical object.
+   * @throws std::logic_error if the group has no graphics item.
    */
     GroupGraphicsObject const &groupGraphicsObject() const;
 
