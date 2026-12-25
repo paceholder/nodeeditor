@@ -132,7 +132,9 @@ A connection painter decides how a connection looks. Subclass
 
    scene.setConnectionPainter(std::make_unique<MyConnectionPainter>());
 
-It replaces the default painter completely. The painter has two functions:
+It replaces the default painter completely. Existing connections, including a draft,
+keep their endpoints and use the new painter for their bounds and hit area.
+The painter has two functions:
 
 - ``paint()`` draws the connection.
 - ``getPainterStroke()`` returns the area of the connection. The scene uses it for hover,
