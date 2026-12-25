@@ -385,6 +385,15 @@ void BasicGraphicsScene::onNodeDeleted(NodeId const nodeId)
 {
     auto it = _nodeGraphicsObjects.find(nodeId);
     if (it != _nodeGraphicsObjects.end()) {
+        // A draft is not in the model, so it gets no connectionDeleted signal.
+        if (_draftConnection) {
+            auto const &id = _draftConnection->connectionId();
+            if (id.outNodeId == nodeId || id.inNodeId == nodeId)
+                resetDraftConnection();
+            else if (_draftConnection->connectionState().lastHoveredNode() == nodeId)
+                _draftConnection->connectionState().resetLastHoveredNode();
+        }
+
         removeNodeFromGroup(nodeId);
         _nodeGraphicsObjects.erase(it);
 
@@ -439,6 +448,9 @@ void BasicGraphicsScene::onNodeClicked(NodeId const nodeId)
 
 void BasicGraphicsScene::onModelReset()
 {
+    // Release the draft before QGraphicsScene::clear() deletes the remaining items.
+    resetDraftConnection();
+
     // The groups own graphics items that clear() would delete a second time.
     _groups.clear();
 

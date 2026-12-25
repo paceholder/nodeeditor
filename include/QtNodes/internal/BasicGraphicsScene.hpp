@@ -85,6 +85,8 @@ public:
      * @brief Creates a "draft" instance of ConnectionGraphicsObject.
      *
      * The scene caches a "draft" connection which has one loose end.
+     * A model reset or deletion of the attached node cancels the draft.
+     * Deleting a node under the loose end leaves the draft active.
      * After attachment the "draft" instance is deleted and instead a
      * normal "full" connection is created.
      * Function @returns the "draft" instance for further geometry
