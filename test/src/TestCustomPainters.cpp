@@ -4,6 +4,7 @@
 
 #include <catch2/catch_all.hpp>
 
+#include <QtNodes/ConnectionIdUtils>
 #include <QtNodes/internal/AbstractConnectionPainter.hpp>
 #include <QtNodes/internal/AbstractNodePainter.hpp>
 #include <QtNodes/internal/BasicGraphicsScene.hpp>
@@ -235,4 +236,41 @@ TEST_CASE("The bounds of a connection contain the stroke of a custom painter", "
 
     QRectF const strokeRect = scene.connectionPainter().getPainterStroke(*cgo).boundingRect();
     CHECK(cgo->boundingRect().contains(strokeRect));
+}
+
+TEST_CASE("Replacing the connection painter updates the scene bounds", "[painters]")
+{
+    auto app = applicationSetup();
+
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    NodeId const source = model.addNode("Source");
+    ConnectionGraphicsObject *connection = nullptr;
+
+    SECTION("Established connection")
+    {
+        NodeId const target = model.addNode("Target");
+        model.setNodeData(target, NodeRole::Position, QPointF(300, 0));
+        ConnectionId const id{source, 0, target, 0};
+        model.addConnection(id);
+        connection = scene.connectionGraphicsObject(id);
+    }
+
+    SECTION("Draft connection")
+    {
+        auto const id = QtNodes::makeIncompleteConnectionId(source, QtNodes::PortType::Out, 0);
+        connection = scene.makeDraftConnection(id).get();
+        connection->setEndPoint(QtNodes::PortType::In, QPointF(300, 0));
+    }
+
+    REQUIRE(connection != nullptr);
+    QCoreApplication::processEvents();
+    auto const route = DetourConnectionPainter::route(*connection);
+    QPointF const detour = connection->mapToScene(route.pointAtPercent(0.5));
+    REQUIRE_FALSE(scene.sceneRect().contains(detour));
+
+    scene.setConnectionPainter(std::make_unique<DetourConnectionPainter>());
+    QCoreApplication::processEvents();
+    CHECK(scene.sceneRect().contains(detour));
+    CHECK(scene.items(detour).contains(connection));
 }

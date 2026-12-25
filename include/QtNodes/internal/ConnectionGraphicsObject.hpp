@@ -76,6 +76,8 @@ protected:
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
 
 private:
+    friend class BasicGraphicsScene;
+
     void initializePosition();
 
     void addGraphicsEffect();
