@@ -253,10 +253,10 @@ TEST_CASE("Connection bounds can skip the stroke while picking still uses it", "
     NodeId const source = model.addNode("Source");
     ConnectionGraphicsObject *connection = nullptr;
 
-    SECTION("Established connection")
+    SECTION("Established connection in an indexed scene")
     {
+        scene.setItemIndexMethod(QGraphicsScene::BspTreeIndex);
         NodeId const target = model.addNode("Target");
-        model.setNodeData(target, NodeRole::Position, QPointF(300, 0));
         ConnectionId const id{source, 0, target, 0};
         model.addConnection(id);
         connection = scene.connectionGraphicsObject(id);
@@ -269,8 +269,16 @@ TEST_CASE("Connection bounds can skip the stroke while picking still uses it", "
     }
 
     REQUIRE(connection != nullptr);
+    NodeId const target = connection->connectionId().inNodeId;
     for (QPointF const &end : {QPointF(300, 0), QPointF(-200, 150)}) {
-        connection->setEndPoint(QtNodes::PortType::In, end);
+        if (target == QtNodes::InvalidNodeId) {
+            connection->setEndPoint(QtNodes::PortType::In, end);
+        } else {
+            REQUIRE(model.setNodeData(target, NodeRole::Position, end));
+        }
+        QCoreApplication::processEvents();
+        CHECK((connection->in().x() < connection->out().x()) == (end.x() < 0));
+
         probe->strokeCalls = 0;
         QRectF const bounds = connection->boundingRect();
         CHECK(bounds.contains(probe->getPainterBounds(*connection)));
@@ -280,8 +288,11 @@ TEST_CASE("Connection bounds can skip the stroke while picking still uses it", "
         auto const shape = connection->shape();
         CHECK(probe->strokeCalls == 1);
         CHECK(bounds.contains(shape.boundingRect()));
-        CHECK(shape.contains(DetourConnectionPainter::route(*connection).pointAtPercent(0.5)));
-        CHECK_FALSE(shape.contains(bounds.center()));
+        auto const route = DetourConnectionPainter::route(*connection);
+        QPointF const hit = connection->mapToScene(route.pointAtPercent(0.5));
+        QPointF const miss = connection->mapToScene(bounds.center());
+        CHECK(scene.items(hit).contains(connection));
+        CHECK_FALSE(scene.items(miss).contains(connection));
     }
 }
 
