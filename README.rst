@@ -101,6 +101,7 @@ Current State (v3)
 * JSON-based interface styles
 * Saving scenes to JSON files
 * Custom Node Geometry
+* Custom connection painters with optional bounds for fast scene queries
 * Vertical and Horizontal graph layouts
 * Undo/Redo, Duplication (CTRL+D)
 

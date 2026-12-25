@@ -135,13 +135,21 @@ A connection painter decides how a connection looks. Subclass
 It replaces the default painter completely. The painter has two functions:
 
 - ``paint()`` draws the connection.
-- ``getPainterStroke()`` returns the area of the connection. The scene uses it for hover,
-  selection and clicks. The bounds of the connection item contain it too, so return an area
-  that covers everything ``paint()`` draws: the line, its width, arrows. Do not call
-  ``cgo.boundingRect()`` or ``cgo.shape()`` from it. They call ``getPainterStroke()``.
+- ``getPainterStroke()`` returns the hit area for hover, selection and clicks. By default
+  its bounds must cover everything the painter draws, including the line width and arrows.
 
 Build the path in one helper and use it in both functions. Then the drawing and the hit area
 always agree.
+
+Qt often asks for a bounding rectangle before it needs the exact hit area. By default,
+a custom painter's stroke supplies that rectangle. If building the stroke is expensive,
+also inherit from ``QtNodes::ConnectionPainterBounds`` and implement ``getPainterBounds()``.
+Both interfaces are in ``<QtNodes/AbstractConnectionPainter>``.
+
+Return a rectangle in item coordinates that covers the entire drawing and hit area,
+including caps, joins, arrows and selection highlights. It can be larger than the stroke.
+Keep it up to date as the endpoints move, including while dragging a new connection.
+Calling ``cgo.boundingRect()`` or ``cgo.shape()`` from these geometry functions can recurse.
 
 **What the painter can read** from the ``ConnectionGraphicsObject``:
 
@@ -176,7 +184,8 @@ Example: a Bezier like the default one, with an arrow in the middle that points 
 
 .. code-block:: cpp
 
-   class ArrowConnectionPainter : public QtNodes::AbstractConnectionPainter
+   class ArrowConnectionPainter : public QtNodes::AbstractConnectionPainter,
+                                  public QtNodes::ConnectionPainterBounds
    {
    public:
        void paint(QPainter *painter, ConnectionGraphicsObject const &cgo) const override
@@ -211,6 +220,12 @@ Example: a Bezier like the default one, with an arrow in the middle that points 
            QPainterPathStroker stroker;
            stroker.setWidth(16.0); // covers the line and the arrow
            return stroker.createStroke(route(cgo));
+       }
+
+       QRectF getPainterBounds(ConnectionGraphicsObject const &cgo) const override
+       {
+           // The control points bound the curve. Allow room for the hit area and arrow.
+           return route(cgo).controlPointRect().adjusted(-16, -16, 16, 16);
        }
 
    private:
