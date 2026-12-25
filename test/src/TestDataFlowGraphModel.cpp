@@ -184,6 +184,34 @@ public:
 
 } // namespace
 
+TEST_CASE("Overlapping port hit areas pick the nearest visible port", "[graphics][ports]")
+{
+    auto app = applicationSetup();
+    auto registry = std::make_shared<NodeDelegateModelRegistry>();
+    registry->registerModel(createTestNode, "Test");
+    registry->registerModel([] { return std::make_unique<HiddenPortNode>(); }, "Test");
+    DataFlowGraphModel model(registry);
+    QtNodes::BasicGraphicsScene scene(model);
+    scene.setOrientation(Qt::Vertical);
+
+    // Two inputs without captions or type names are only one port spacing apart.
+    NodeId const id = model.addNode("TestNode");
+    auto const &geometry = scene.nodeGeometry();
+    QPointF const first = geometry.portPosition(id, PortType::In, 0);
+    QPointF const second = geometry.portPosition(id, PortType::In, 1);
+    QPointF const middle = (first + second) / 2;
+    CHECK(geometry.checkPortHit(id, PortType::In, first) == 0);
+    CHECK(geometry.checkPortHit(id, PortType::In, middle) == 0);
+    CHECK(geometry.checkPortHit(id, PortType::In, middle + QPointF(1, 0)) == 1);
+    CHECK(geometry.checkPortHit(id, PortType::In, second) == 1);
+    CHECK(geometry.checkPortHit(id, PortType::In, second + QPointF(0, 100))
+          == QtNodes::InvalidPortIndex);
+
+    NodeId const hidden = model.addNode("HiddenPortNode");
+    QPointF const hiddenPort = geometry.portPosition(hidden, PortType::In, 1);
+    CHECK(geometry.checkPortHit(hidden, PortType::In, hiddenPort) == 0);
+}
+
 TEST_CASE("A port that is not visible keeps its place, is not hit and takes no connection",
           "[dataflow]")
 {
