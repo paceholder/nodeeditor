@@ -7,6 +7,7 @@
 #include "ConnectionIdUtils.hpp"
 #include "ConnectionState.hpp"
 #include "ConnectionStyle.hpp"
+#include "DefaultConnectionPainter.hpp"
 #include "NodeConnectionInteraction.hpp"
 #include "NodeGraphicsObject.hpp"
 #include "StyleCollection.hpp"
@@ -22,6 +23,7 @@
 #include <QtCore/QDebug>
 
 #include <stdexcept>
+#include <typeinfo>
 
 namespace QtNodes {
 
@@ -130,6 +132,15 @@ QRectF ConnectionGraphicsObject::boundingRect() const
 
     auto const &connectionStyle = StyleCollection::connectionStyle();
     float const diam = connectionStyle.pointDiameter();
+    double const pad = DefaultConnectionPainter::boundsPadding(connectionStyle);
+    if (pad > diam) {
+        auto const &activePainter = nodeScene()->connectionPainter();
+        if (typeid(activePainter) == typeid(DefaultConnectionPainter)) {
+            double const farPad = qMax(pad, 2.0 * diam);
+            return commonRect.adjusted(-pad, -pad, farPad, farPad);
+        }
+    }
+
     QPointF const cornerOffset(diam, diam);
 
     // Expand rect by port circle diameter
