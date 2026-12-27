@@ -7,6 +7,7 @@
 #include "ConnectionIdUtils.hpp"
 #include "ConnectionState.hpp"
 #include "ConnectionStyle.hpp"
+#include "DefaultConnectionPainter.hpp"
 #include "NodeConnectionInteraction.hpp"
 #include "NodeGraphicsObject.hpp"
 #include "StyleCollection.hpp"
@@ -21,11 +22,28 @@
 
 #include <QtCore/QDebug>
 
+#include <algorithm>
 #include <stdexcept>
+#include <typeinfo>
 
 namespace QtNodes {
 
 namespace {
+
+// Keep these two equal to the constants in DefaultConnectionPainter.cpp.
+double constexpr hitAreaWidth = 10.0;
+int constexpr conversionIconSize = 22;
+
+/// Space around the curve for the ports, the lines and the hit area.
+double boundsMargin(ConnectionStyle const &style)
+{
+    // The selection halo is two lines wide. A full pen width also covers square line ends.
+    return std::max({hitAreaWidth / 2.0,
+                     conversionIconSize / 2.0,
+                     double(style.pointDiameter()),
+                     2.0 * style.lineWidth(),
+                     double(style.constructionLineWidth())});
+}
 
 /// The transform of the view that sent the event. The widget of a scene event is the viewport
 /// of the view, not the view. The view is the parent of the viewport.
@@ -124,19 +142,15 @@ QRectF ConnectionGraphicsObject::boundingRect() const
     QRectF commonRect = basicRect.united(c1c2Rect);
 
     // A custom painter may draw outside the default curve: another route, an arrow. The bounds
-    // must contain all of it, so they also contain the painter's stroke.
-    QPainterPath const stroke = nodeScene()->connectionPainter().getPainterStroke(*this);
-    commonRect = commonRect.united(stroke.boundingRect());
+    // must contain its stroke. The default curve never leaves the control point rectangle, so
+    // skip its stroke: it is slow to build, and Qt asks for the bounds often.
+    auto const &painter = nodeScene()->connectionPainter();
+    if (typeid(painter) != typeid(DefaultConnectionPainter))
+        commonRect = commonRect.united(painter.getPainterStroke(*this).boundingRect());
 
-    auto const &connectionStyle = StyleCollection::connectionStyle();
-    float const diam = connectionStyle.pointDiameter();
-    QPointF const cornerOffset(diam, diam);
+    double const margin = boundsMargin(StyleCollection::connectionStyle());
 
-    // Expand rect by port circle diameter
-    commonRect.setTopLeft(commonRect.topLeft() - cornerOffset);
-    commonRect.setBottomRight(commonRect.bottomRight() + 2 * cornerOffset);
-
-    return commonRect;
+    return commonRect.adjusted(-margin, -margin, margin, margin);
 }
 
 QPainterPath ConnectionGraphicsObject::shape() const

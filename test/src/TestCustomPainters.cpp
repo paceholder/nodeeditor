@@ -10,6 +10,7 @@
 #include <QtNodes/internal/ConnectionGraphicsObject.hpp>
 #include <QtNodes/internal/GraphicsView.hpp>
 #include <QtNodes/internal/NodeGraphicsObject.hpp>
+#include <QtNodes/internal/StyleCollection.hpp>
 
 #include <QImage>
 #include <QPainter>
@@ -235,4 +236,53 @@ TEST_CASE("The bounds of a connection contain the stroke of a custom painter", "
 
     QRectF const strokeRect = scene.connectionPainter().getPainterStroke(*cgo).boundingRect();
     CHECK(cgo->boundingRect().contains(strokeRect));
+}
+
+TEST_CASE("The bounds of a connection contain its hit area and lines for any style", "[painters]")
+{
+    auto app = applicationSetup();
+
+    struct RestoreStyle
+    {
+        QtNodes::ConnectionStyle saved{QtNodes::StyleCollection::connectionStyle()};
+        ~RestoreStyle() { QtNodes::StyleCollection::setConnectionStyle(saved); }
+    } restore;
+
+    // Distance from the curve that the item must cover.
+    qreal reach = 11.0;
+
+    SECTION("Small ports")
+    {
+        QtNodes::ConnectionStyle::setConnectionStyle(R"({"ConnectionStyle":{"PointDiameter":1}})");
+    }
+    SECTION("A wide line with its selection halo")
+    {
+        QtNodes::ConnectionStyle::setConnectionStyle(
+            R"({"ConnectionStyle":{"PointDiameter":1,"LineWidth":24}})");
+        reach = 24.0;
+    }
+    SECTION("A wide draft line")
+    {
+        QtNodes::ConnectionStyle::setConnectionStyle(
+            R"({"ConnectionStyle":{"PointDiameter":1,"ConstructionLineWidth":32}})");
+        reach = 16.0;
+    }
+
+    TestGraphModel model;
+    BasicGraphicsScene scene(model);
+    ConnectionId const id{model.addNode("Source"), 0, model.addNode("Target"), 0};
+    model.addConnection(id);
+
+    auto *cgo = scene.connectionGraphicsObject(id);
+    REQUIRE(cgo != nullptr);
+
+    // A straight connection has no slack from its control points.
+    QPointF const out(0, 0);
+    QPointF const in(300, 0);
+    cgo->setEndPoint(QtNodes::PortType::Out, out);
+    cgo->setEndPoint(QtNodes::PortType::In, in);
+
+    QRectF const bounds = cgo->boundingRect();
+    CHECK(bounds.contains(cgo->shape().boundingRect()));
+    CHECK(bounds.contains(QRectF(out, in).adjusted(-reach, -reach, reach, reach)));
 }

@@ -11,6 +11,14 @@
 
 namespace QtNodes {
 
+namespace {
+
+// The bounds in ConnectionGraphicsObject.cpp use the same two values.
+double constexpr hitAreaWidth = 10.0;
+int constexpr conversionIconSize = 22;
+
+} // namespace
+
 QPainterPath DefaultConnectionPainter::cubicPath(ConnectionGraphicsObject const &connection) const
 {
     QPointF const &in = connection.endPoint(PortType::In);
@@ -160,7 +168,7 @@ void DefaultConnectionPainter::drawNormalLine(QPainter *painter,
         {
             QIcon icon(":convert.png");
 
-            QPixmap pixmap = icon.pixmap(QSize(22, 22));
+            QPixmap pixmap = icon.pixmap(QSize(conversionIconSize, conversionIconSize));
             painter->drawPixmap(cubic.pointAtPercent(0.50)
                                     - QPoint(pixmap.width() / 2, pixmap.height() / 2),
                                 pixmap);
@@ -219,7 +227,7 @@ QPainterPath DefaultConnectionPainter::getPainterStroke(
     }
 
     QPainterPathStroker stroker;
-    stroker.setWidth(10.0);
+    stroker.setWidth(hitAreaWidth);
 
     return stroker.createStroke(result);
 }
