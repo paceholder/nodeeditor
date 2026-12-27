@@ -203,8 +203,8 @@ For ports on all sides, create a custom ``AbstractNodeGeometry``.
 
 **Can I group nodes?**
 
-Yes, since 3.1.4. Call ``BasicGraphicsScene::setGroupingEnabled(true)``. See
-:ref:`node-groups` for what groups do and their limits in 3.x.
+Yes, since 3.1.4. Grouping is enabled by default. Select nodes and press ``Ctrl+G``.
+See :ref:`node-groups` for what groups do and their limits in 3.x.
 
 **Can I have curved connections?**
 

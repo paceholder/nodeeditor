@@ -311,7 +311,7 @@ GraphicsView Features
    view.onCopySelectedObjects();
    view.onPasteObjects();
    view.onDuplicateSelectedObjects();  // Ctrl+D
-   view.onGroupSelectedObjects();      // Ctrl+G, needs setGroupingEnabled(true)
+   view.onGroupSelectedObjects();      // Ctrl+G, grouping is enabled by default
 
 Scene Signals
 -------------

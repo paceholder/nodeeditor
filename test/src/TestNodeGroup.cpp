@@ -21,12 +21,14 @@
 #include <QJsonObject>
 #include <QGraphicsSceneMouseEvent>
 #include <QPointF>
+#include <QPointer>
 #include <QSignalSpy>
 #include <QUndoStack>
 
 #include <algorithm>
 #include <memory>
 #include <set>
+#include <stdexcept>
 #include <unordered_map>
 #include <vector>
 
@@ -559,7 +561,7 @@ TEST_CASE("A node stays unselectable while its model lock or its group lock is s
     }
 }
 
-TEST_CASE("A model reset with a group does not leave dangling group items", "[node-group][lifetime]")
+TEST_CASE("A retained group releases its item and nodes when removed", "[node-group][lifetime]")
 {
     auto app = applicationSetup();
 
@@ -572,14 +574,43 @@ TEST_CASE("A model reset with a group does not leave dangling group items", "[no
     NodeId const b = createNode(model, *scene);
     std::vector<NodeGraphicsObject *> nodes{scene->nodeGraphicsObject(a),
                                             scene->nodeGraphicsObject(b)};
-    REQUIRE(scene->createGroup(nodes, QStringLiteral("Reset")).lock());
+    auto group = scene->createGroup(nodes, QStringLiteral("Pair")).lock();
+    REQUIRE(group);
+    QPointer<QtNodes::GroupGraphicsObject> item = &group->groupGraphicsObject();
 
-    Q_EMIT model.modelReset();
+    SECTION("The model is reset")
+    {
+        Q_EMIT model.modelReset();
+    }
+
+    SECTION("Grouping is disabled")
+    {
+        scene->setGroupingEnabled(false);
+        CHECK(nodes.front()->nodeGroup().expired());
+        CHECK(nodes.front()->flags().testFlag(QGraphicsItem::ItemIsSelectable));
+    }
+
+    SECTION("The last node leaves")
+    {
+        scene->removeNodeFromGroup(a);
+        REQUIRE(item);
+        scene->removeNodeFromGroup(b);
+    }
 
     CHECK(scene->groups().empty());
+    CHECK(item.isNull());
+    REQUIRE(group->empty());
 
-    // Destroying the scene used to delete the group item a second time.
+    // The caller can keep the group even after the scene has gone.
     scene.reset();
+    CHECK(group->nodeIDs().empty());
+    CHECK_THROWS_AS(group->groupGraphicsObject(), std::logic_error);
+    NodeGroup const &retained = *group;
+    CHECK_THROWS_AS(retained.groupGraphicsObject(), std::logic_error);
+    auto const json = QJsonDocument::fromJson(group->saveToFile()).object();
+    CHECK(json["name"].toString() == QStringLiteral("Pair"));
+    CHECK(json["nodes"].toArray().isEmpty());
+    CHECK(json["connections"].toArray().isEmpty());
 }
 
 TEST_CASE("A node is in at most one group", "[node-group][lifetime]")
@@ -651,6 +682,7 @@ TEST_CASE("A group does not have the scene as QObject parent", "[node-group][lif
 
     // A group kept past the life of the scene is released without a crash.
     scene.reset();
+    CHECK(group->empty());
     group.reset();
 }
 
