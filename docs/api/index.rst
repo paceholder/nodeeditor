@@ -43,8 +43,6 @@ Quick Reference
      - Interface for custom node rendering
    * - ``AbstractConnectionPainter``
      - Interface for custom connection rendering
-   * - ``ConnectionPainterBounds``
-     - Optional bounds for a custom connection painter
    * - ``AbstractNodeGeometry``
      - Interface for custom node layout
 

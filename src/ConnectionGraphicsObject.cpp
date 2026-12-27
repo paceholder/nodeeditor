@@ -125,19 +125,12 @@ QRectF ConnectionGraphicsObject::boundingRect() const
 
     QRectF commonRect = basicRect.united(c1c2Rect);
 
-    auto const &connectionStyle = StyleCollection::connectionStyle();
     auto const &painter = nodeScene()->connectionPainter();
-    // Only the built-in painter is known to follow this cubic. A subclass can change the route.
-    if (typeid(painter) == typeid(DefaultConnectionPainter)) {
-        // The curve and its sampled hit path stay inside the control point rectangle.
-        double const pad = DefaultConnectionPainter::boundsPadding(connectionStyle);
-        commonRect.adjust(-pad, -pad, pad, pad);
-    } else if (auto const *bounds = dynamic_cast<ConnectionPainterBounds const *>(&painter)) {
-        commonRect = commonRect.united(bounds->getPainterBounds(*this));
-    } else {
+    // The default curve stays inside the control point rectangle. A subclass can change the route.
+    if (typeid(painter) != typeid(DefaultConnectionPainter))
         commonRect = commonRect.united(painter.getPainterStroke(*this).boundingRect());
-    }
 
+    auto const &connectionStyle = StyleCollection::connectionStyle();
     float const diam = connectionStyle.pointDiameter();
     QPointF const cornerOffset(diam, diam);
 

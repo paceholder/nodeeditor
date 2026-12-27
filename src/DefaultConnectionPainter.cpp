@@ -9,23 +9,7 @@
 
 #include <QtGui/QIcon>
 
-#include <algorithm>
-
 namespace QtNodes {
-
-namespace {
-constexpr double strokeWidth = 10.0;
-constexpr int conversionIconSize = 22;
-} // namespace
-
-double DefaultConnectionPainter::boundsPadding(ConnectionStyle const &style)
-{
-    // A full pen width also covers square caps at an angle and the selection halo.
-    return std::max({strokeWidth,
-                     2.0 * style.lineWidth(),
-                     double(style.constructionLineWidth()),
-                     style.useDataDefinedColors() ? conversionIconSize / 2.0 : 0.0});
-}
 
 QPainterPath DefaultConnectionPainter::cubicPath(ConnectionGraphicsObject const &connection) const
 {
@@ -176,7 +160,7 @@ void DefaultConnectionPainter::drawNormalLine(QPainter *painter,
         {
             QIcon icon(":convert.png");
 
-            QPixmap pixmap = icon.pixmap(QSize(conversionIconSize, conversionIconSize));
+            QPixmap pixmap = icon.pixmap(QSize(22, 22));
             painter->drawPixmap(cubic.pointAtPercent(0.50)
                                     - QPoint(pixmap.width() / 2, pixmap.height() / 2),
                                 pixmap);
@@ -235,7 +219,7 @@ QPainterPath DefaultConnectionPainter::getPainterStroke(
     }
 
     QPainterPathStroker stroker;
-    stroker.setWidth(strokeWidth);
+    stroker.setWidth(10.0);
 
     return stroker.createStroke(result);
 }
