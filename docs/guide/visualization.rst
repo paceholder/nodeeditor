@@ -246,6 +246,8 @@ Control node layout by subclassing ``AbstractNodeGeometry``:
    class MyNodeGeometry : public QtNodes::AbstractNodeGeometry
    {
    public:
+       using AbstractNodeGeometry::AbstractNodeGeometry;
+
        QRectF boundingRect(NodeId nodeId) const override;
        QPointF portPosition(NodeId, PortType, PortIndex) const override;
        QPointF captionPosition(NodeId) const override;
@@ -253,7 +255,11 @@ Control node layout by subclassing ``AbstractNodeGeometry``:
        // ... other layout methods
    };
 
-   scene.setNodeGeometry(std::make_unique<MyNodeGeometry>());
+   scene.setNodeGeometry(std::make_unique<MyNodeGeometry>(scene.graphModel()));
+
+``setNodeGeometry()`` also updates nodes already in the scene. It recomputes their sizes,
+moves the embedded widgets and updates connection endpoints. The scene keeps the same
+widgets, groups, selection and orientation.
 
 The library provides two built-in geometries:
 

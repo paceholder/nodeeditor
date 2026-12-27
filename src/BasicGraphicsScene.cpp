@@ -183,7 +183,19 @@ void BasicGraphicsScene::setConnectionPainter(std::unique_ptr<AbstractConnection
 
 void BasicGraphicsScene::setNodeGeometry(std::unique_ptr<AbstractNodeGeometry> newGeom)
 {
+    // The bounding rect can change as soon as the geometry is replaced.
+    for (auto const &entry : _nodeGraphicsObjects)
+        entry.second->setGeometryChanged();
+
     _nodeGeometry = std::move(newGeom);
+
+    // Keep the graphics objects, embedded widgets, groups and selection.
+    for (NodeId const nodeId : _graphModel.allNodeIds())
+        onNodeUpdated(nodeId);
+
+    // A draft is not among the connections of the model.
+    if (_draftConnection)
+        _draftConnection->move();
 }
 
 QUndoStack &BasicGraphicsScene::undoStack()
@@ -296,18 +308,12 @@ void BasicGraphicsScene::setOrientation(Qt::Orientation const orientation)
 
         switch (_orientation) {
         case Qt::Horizontal:
-            _nodeGeometry = std::make_unique<DefaultHorizontalNodeGeometry>(_graphModel);
+            setNodeGeometry(std::make_unique<DefaultHorizontalNodeGeometry>(_graphModel));
             break;
 
         case Qt::Vertical:
-            _nodeGeometry = std::make_unique<DefaultVerticalNodeGeometry>(_graphModel);
+            setNodeGeometry(std::make_unique<DefaultVerticalNodeGeometry>(_graphModel));
             break;
-        }
-
-        // Only the geometry changes. Keep the graphics objects, so that the embedded widgets,
-        // the groups and the selection stay as they are.
-        for (NodeId const nodeId : _graphModel.allNodeIds()) {
-            onNodeUpdated(nodeId);
         }
     }
 }

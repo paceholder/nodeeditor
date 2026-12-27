@@ -5,9 +5,15 @@
 #include <catch2/catch_all.hpp>
 
 #include <QtNodes/BasicGraphicsScene>
+#include <QtNodes/ConnectionIdUtils>
 #include <QtNodes/DataFlowGraphModel>
+#include <QtNodes/DefaultHorizontalNodeGeometry>
 #include <QtNodes/NodeDelegateModelRegistry>
+#include <QtNodes/internal/ConnectionGraphicsObject.hpp>
+#include <QtNodes/internal/NodeGraphicsObject.hpp>
 
+#include <QGraphicsProxyWidget>
+#include <QPointer>
 #include <QSignalSpy>
 
 using QtNodes::BasicGraphicsScene;
@@ -15,6 +21,7 @@ using QtNodes::DataFlowGraphModel;
 using QtNodes::NodeDelegateModelRegistry;
 using QtNodes::NodeId;
 using QtNodes::NodeRole;
+using QtNodes::PortIndex;
 using QtNodes::PortType;
 
 namespace {
@@ -64,6 +71,19 @@ public:
     }
 };
 
+class FixedGeometry : public QtNodes::DefaultHorizontalNodeGeometry
+{
+public:
+    using DefaultHorizontalNodeGeometry::DefaultHorizontalNodeGeometry;
+
+    void recomputeSize(NodeId id) const override { storeSize(id, QSize(320, 180)); }
+    QPointF widgetPosition(NodeId) const override { return QPointF(30, 60); }
+    QPointF portPosition(NodeId, PortType type, PortIndex) const override
+    {
+        return QPointF(type == PortType::In ? 0 : 320, 90);
+    }
+};
+
 std::shared_ptr<NodeDelegateModelRegistry> makeRegistry()
 {
     auto registry = std::make_shared<NodeDelegateModelRegistry>();
@@ -79,6 +99,43 @@ QSize sizeOf(DataFlowGraphModel &model, NodeId id)
 }
 
 } // namespace
+
+TEST_CASE("Replacing the node geometry lays out existing items in place", "[graphics][geometry]")
+{
+    auto app = applicationSetup();
+    DataFlowGraphModel model(makeRegistry());
+    NodeId const source = model.addNode("SizeReportingSource");
+    NodeId const target = model.addNode("TestDisplayNode");
+    model.setNodeData(target, NodeRole::Position, QPointF(500, 20));
+    QtNodes::ConnectionId const id{source, 0, target, 0};
+    model.addConnection(id);
+    BasicGraphicsScene scene(model);
+
+    auto *node = scene.nodeGraphicsObject(source);
+    node->setSelected(true);
+    auto *widget = model.delegateModel<SizeReportingSource>(source)->embeddedWidget();
+    QPointer<QGraphicsProxyWidget> proxy = widget->graphicsProxyWidget();
+    REQUIRE(proxy);
+    auto const &draft = scene.makeDraftConnection(
+        QtNodes::makeIncompleteConnectionId(source, PortType::Out, 0));
+    QPointF const looseEnd = draft->mapToScene(draft->in());
+
+    scene.setNodeGeometry(std::make_unique<FixedGeometry>(model));
+
+    REQUIRE(scene.nodeGraphicsObject(source) == node);
+    CHECK(node->isSelected());
+    CHECK(sizeOf(model, source) == QSize(320, 180));
+    CHECK(sizeOf(model, target) == QSize(320, 180));
+    REQUIRE(proxy);
+    CHECK(proxy->pos() == QPointF(30, 60));
+    auto *connection = scene.connectionGraphicsObject(id);
+    REQUIRE(connection);
+    CHECK(connection->mapToScene(connection->out()) == QPointF(320, 90));
+    CHECK(connection->mapToScene(connection->in()) == QPointF(500, 110));
+    REQUIRE(draft);
+    CHECK(draft->mapToScene(draft->out()) == QPointF(320, 90));
+    CHECK(draft->mapToScene(draft->in()) == looseEnd);
+}
 
 TEST_CASE("A node recomputes its size when its delegate inserts or deletes ports",
           "[graphics][dynamic-ports]")

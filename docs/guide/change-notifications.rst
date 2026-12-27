@@ -330,7 +330,9 @@ What Your Code Must Call
   size that changed, so a model that reacts to the write cannot start a loop.
 - The scene calls ``recomputeSize()`` when a node is created and in each ``onNodeUpdated``.
   Nothing else calls it, so a size that depends on other state needs a ``nodeUpdated``.
-- ``setOrientation()`` replaces the geometry with a default one.
+- ``setNodeGeometry()`` calls ``onNodeUpdated()`` for each existing node. A change of
+  orientation with ``setOrientation()`` installs the corresponding default geometry in the
+  same way.
 
 Pitfalls
 --------
