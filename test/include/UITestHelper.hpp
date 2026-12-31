@@ -41,6 +41,15 @@ namespace UITestHelper
         QTest::qWait(10);
     }
 
+    inline void simulateWheelScroll(QGraphicsView* view, QPointF scenePos, int delta = 120)
+    {
+        QPointF viewPos = view->mapFromScene(scenePos);
+        QWheelEvent wheelEvent(viewPos.toPoint(), view->mapToGlobal(viewPos.toPoint()), 
+                              QPoint(0, 0), QPoint(0, delta),
+                              Qt::NoButton, Qt::NoModifier, Qt::ScrollPhase::NoScrollPhase, false);
+        QApplication::sendEvent(view->viewport(), &wheelEvent);
+    }
+
     inline void waitForUI(int ms = 10)
     {
         QTest::qWait(ms);

@@ -7,6 +7,7 @@
 #include <QtWidgets/QApplication>
 
 #include "TextDisplayDataModel.hpp"
+#include "TextEditorDataModel.hpp"
 #include "TextSourceDataModel.hpp"
 
 using QtNodes::DataFlowGraphicsScene;
@@ -20,6 +21,7 @@ static std::shared_ptr<NodeDelegateModelRegistry> registerDataModels()
 
     ret->registerModel<TextSourceDataModel>();
     ret->registerModel<TextDisplayDataModel>();
+    ret->registerModel<TextEditorDataModel>();
 
     return ret;
 }

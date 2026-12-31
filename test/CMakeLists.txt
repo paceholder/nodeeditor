@@ -23,6 +23,7 @@ add_executable(test_nodes
   src/TestDataFlow.cpp
   src/TestNodeValidation.cpp
   src/TestCustomPainters.cpp
+  src/TestScrollOverWidget.cpp
   src/TestCopyPaste.cpp
   src/TestSerializedItemCommands.cpp
   src/TestVersion.cpp
