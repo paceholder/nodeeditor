@@ -283,6 +283,14 @@ void GraphicsView::contextMenuEvent(QContextMenuEvent *event)
 
 void GraphicsView::wheelEvent(QWheelEvent *event)
 {
+    // Call base method if the mouse is over a QGraphicsProxyWidget
+    if (QGraphicsItem *item = itemAt(event->position().toPoint())) {
+        if (qgraphicsitem_cast<QGraphicsProxyWidget *>(item)) {
+            QGraphicsView::wheelEvent(event);
+            return;
+        }
+    }
+
     QPoint delta = event->angleDelta();
 
     if (delta.y() == 0) {
