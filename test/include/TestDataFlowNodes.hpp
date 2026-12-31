@@ -4,6 +4,7 @@
 #include <QtNodes/NodeDelegateModel>
 
 #include <QLineEdit>
+#include <QSpinBox>
 #include <QLabel>
 #include <QPointer>
 #include <QString>
@@ -34,6 +35,28 @@ public:
 
 private:
     QString _text;
+};
+
+// Number data type for testing
+class NumberData : public NodeData
+{
+public:
+    NumberData()
+        : _number(0.0)
+    {}
+
+    NumberData(int const number)
+        : _number(number)
+    {}
+
+    NodeDataType type() const override { return NodeDataType{"number", "Number"}; }
+
+    int number() const { return _number; }
+
+    QString numberAsText() const { return QString::number(_number); }
+
+private:
+    int _number;
 };
 
 
@@ -159,4 +182,56 @@ public:
 private:
     QPointer<QLabel> _label;
     std::shared_ptr<TestData> _receivedData;
+};
+
+// Simple spinbox node that outputs an integer value
+class TestSpinBoxNode : public NodeDelegateModel
+{
+    Q_OBJECT
+
+public:
+    TestSpinBoxNode(){
+        _spinBox = new QSpinBox();
+        connect(_spinBox, &QSpinBox::valueChanged, this, &TestSpinBoxNode::onValueChanged);
+    }
+
+    QString caption() const override { return "Test SpinBox"; }
+    QString name() const override { return "TestSpinBoxNode"; }
+    static QString Name() { return "TestSpinBoxNode"; }
+
+    unsigned int nPorts(PortType portType) const override
+    {
+        return (portType == PortType::Out) ? 1 : 0;
+    }
+
+    NodeDataType dataType(PortType portType, PortIndex portIndex) const override
+    {
+        Q_UNUSED(portIndex);
+        if (portType == PortType::Out) {
+            return NumberData{}.type();
+        }
+        return NodeDataType{};
+    }
+
+    std::shared_ptr<NodeData> outData(PortIndex const portIndex) override
+    {
+        Q_UNUSED(portIndex);
+        return std::make_shared<NumberData>(_spinBox->value());
+    }
+
+    void setInData(std::shared_ptr<NodeData>, PortIndex const) override {}
+
+    QWidget* embeddedWidget() override { return _spinBox; }
+
+    QString getCurrentValue() const { return QString::number(_spinBox->value()); }
+    void setValue(int value) { _spinBox->setValue(value); }
+
+private Q_SLOTS:
+    void onValueChanged()
+    {
+        Q_EMIT dataUpdated(0);
+    }
+
+private:
+    QSpinBox* _spinBox;
 };
