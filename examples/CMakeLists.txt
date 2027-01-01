@@ -24,4 +24,6 @@ add_subdirectory(connection_shapes)
 
 add_subdirectory(hidden_ports)
 
+add_subdirectory(minimap)
+
 add_subdirectory(plugins)

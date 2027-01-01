@@ -44,6 +44,16 @@ Q_NAMESPACE_EXPORT(NODE_EDITOR_PUBLIC)
 Q_ENUM_NS(NodeRole)
 
 /**
+ * How much of the graph a view draws.
+ */
+enum class DetailLevel {
+    Full,    ///< Everything. The default.
+    Minimal, ///< Plain shapes of nodes, connections and groups. No painters, text or widgets.
+};
+
+Q_ENUM_NS(DetailLevel)
+
+/**
  * Specific flags regulating node features and appearance.
  */
 enum NodeFlag {

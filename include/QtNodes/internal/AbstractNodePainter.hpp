@@ -25,5 +25,9 @@ public:
    * `NodeGraphicsObject::graphModel()`
    */
     virtual void paint(QPainter *painter, NodeGraphicsObject &ngo) const = 0;
+
+    /// Paints the node in a view at `DetailLevel::Minimal`, such as a minimap. The default is a
+    /// plain rectangle in the node colors.
+    virtual void paintMinimal(QPainter *painter, NodeGraphicsObject const &ngo) const;
 };
 } // namespace QtNodes

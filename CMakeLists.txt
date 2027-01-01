@@ -72,8 +72,10 @@ if (QT_VERSION_MAJOR EQUAL 5 AND QT_VERSION VERSION_LESS 5.15.2)
 endif()
 
 set(CPP_SOURCE_FILES
+  src/AbstractConnectionPainter.cpp
   src/AbstractGraphModel.cpp
   src/AbstractNodeGeometry.cpp
+  src/AbstractNodePainter.cpp
   src/BasicGraphicsScene.cpp
   src/ConnectionGraphicsObject.cpp
   src/ConnectionIdUtils.cpp

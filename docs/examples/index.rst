@@ -20,6 +20,8 @@ default). Each one is a separate program in ``build/bin/``, named like its folde
    * - **Look**
      - :ref:`example-styles`, :ref:`example-connection-colors`, :ref:`example-custom-painter`,
        :ref:`example-connection-shapes`
+   * - **Views**
+     - :ref:`example-minimap`
    * - **Integration**
      - :ref:`example-plugins`
 
@@ -263,6 +265,31 @@ right-angle route goes around.
   and several views: see :ref:`one-model-one-scene`.
 
 Guide: :doc:`/guide/visualization`
+
+Views
+-----
+
+.. _example-minimap:
+
+Minimap
+~~~~~~~
+
+``examples/minimap/`` -- a minimap (bird's-eye view) in the corner of the view. It shows the whole
+graph, with a frame around the part that the main view shows. Drag the frame to pan the main view,
+or press outside the frame to move the main view there.
+
+.. image:: /_static/screenshots/minimap.png
+   :width: 500px
+
+- ``Minimap`` is a second ``GraphicsView`` of the same scene, at ``DetailLevel::Minimal``. Nodes
+  are plain rectangles there, without captions, ports or embedded widgets.
+- It overrides the mouse, wheel, key and context menu handlers. The user cannot edit the graph
+  in the minimap. The mouse only moves the main view.
+- It draws the frame in ``drawForeground()``. A pan of the main view only moves the frame.
+
+Copy ``Minimap.hpp`` and ``Minimap.cpp`` to use it in your application.
+
+Guide: :ref:`detail-level`
 
 Integration
 -----------
